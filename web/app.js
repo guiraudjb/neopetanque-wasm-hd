@@ -142,7 +142,7 @@
     fixDirtyForce = true;
     btnRes.textContent = is720p ? '720p' : '1080p';
     btnRes.classList.toggle('active', !is720p);
-    if (running) setStatus(is720p ? '720p 16:9 · 60 FPS' : '1080p 16:9 · 60 FPS', 'running');
+    if (running) setStatus(is720p ? '720p 16:9 · 30 FPS' : '1080p 16:9 · 30 FPS', 'running');
   }
 
   let Module = null;
@@ -164,8 +164,8 @@
   let hudHideTimer = null;
   let prevHelpCombo = false;
 
-  // 60 Hz pacing
-  const FRAME_MS = 1000 / 60;
+  // 30 FPS pacing (logique interne 60 Hz = 2 pas par image -> vitesse 100 % normale, charge GPU /2)
+  const FRAME_MS = 1000 / 30;
   let lastTick = 0;
   let accum = 0;
   let fpsCount = 0;
@@ -653,7 +653,7 @@
     lastTick = now;
     accum += dt;
 
-    // Tolérance 3.5 ms pour absorber la gigue vsync 60 Hz sur TV sans sauter d'image (tout en bloquant le 120 Hz)
+    // Tolérance 3.5 ms pour caler exactement à 30 FPS sur écran 60 Hz / 120 Hz sans sauter d'image
     if (accum >= FRAME_MS - 3.5 && window.__neoNextFrame) {
       accum -= FRAME_MS;
       if (accum < 0) accum = 0;
@@ -911,7 +911,7 @@
       lastTick = performance.now();
       screenOverlay.classList.add('hidden');
       audioUnlockBanner.classList.remove('hidden');
-      setStatus(is720p ? '720p 16:9 · 60 FPS' : '1080p 16:9 · 60 FPS', 'running');
+      setStatus(is720p ? '720p 16:9 · 30 FPS' : '1080p 16:9 · 30 FPS', 'running');
 
       requestAnimationFrame(rafLoop);
       Module._web_start_game();

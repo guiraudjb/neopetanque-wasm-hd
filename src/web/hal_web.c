@@ -363,15 +363,24 @@ static void maj_entrees(void)
 
 void attendre_image(void)
 {
-    int packed;
-    web_build_display_list();
-    js_present_frame();
-    packed = js_wait_vblank();
-    js_in_p1 = (u8)(packed & 0xff);
-    js_in_p2 = (u8)((packed >> 8) & 0xff);
-    js_in_stat = (u8)((packed >> 16) & 0xff);
-    images++;
-    maj_entrees();
+    static u8 demi = 0;
+    demi ^= 1;
+    if (demi) {
+        /* 1 rendu complet + 1 attente Asyncify (33.33 ms = 30 FPS exacts) tous les 2 pas 60 Hz */
+        int packed;
+        web_build_display_list();
+        js_present_frame();
+        packed = js_wait_vblank();
+        js_in_p1 = (u8)(packed & 0xff);
+        js_in_p2 = (u8)((packed >> 8) & 0xff);
+        js_in_stat = (u8)((packed >> 16) & 0xff);
+        images++;
+        maj_entrees();
+    } else {
+        /* 2e pas de physique/logique 60 Hz immédiat sans rendu -> vitesse de jeu 100 % normale */
+        images++;
+        maj_entrees();
+    }
 }
 
 /* ---------------------------------------------------------------- exports WASM */
