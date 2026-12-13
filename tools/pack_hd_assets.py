@@ -16,6 +16,7 @@ Sorties :
   web/assets/hd/atlas_0.webp, atlas_1.webp, ...  (max 2048x2048, marge 2 px anti-bavure)
   web/assets/hd/manifest.json                    (index O(1) par SPR_* def 0..296)
 """
+import hashlib
 import json
 import math
 import os
@@ -678,7 +679,12 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir):
     for idx, target_idx in aliases.items():
         manifest_sprites[idx] = placements[target_idx]
 
+    h = hashlib.sha256()
+    for name in atlas_names:
+        with open(os.path.join(out_dir, name), "rb") as af:
+            h.update(af.read())
     manifest = {
+        "v": h.hexdigest()[:10],
         "scale": SCALE,
         "atlases": atlas_names,
         "sprites": manifest_sprites,

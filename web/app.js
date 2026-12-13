@@ -91,7 +91,7 @@
   // DOM
   const arcadeRoot = document.getElementById('arcade-stage');
   const canvas = document.getElementById('screen');
-  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha: false });
   const screenOverlay = document.getElementById('screen-overlay');
   const overlayTitle = document.getElementById('overlay-title');
   const overlayDesc = document.getElementById('overlay-desc');
@@ -843,9 +843,9 @@
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
-        // createImageBitmap verrouille l'atlas en texture GPU (évite le redécodage WebP à la volée sur TV LG)
-        if (typeof window.createImageBitmap === 'function') {
-          window.createImageBitmap(img).then(resolve).catch(() => resolve(img));
+        // Pré-décoder en mémoire avant le démarrage (évite les bugs de sous-rectangles ImageBitmap sur webOS)
+        if (typeof img.decode === 'function') {
+          img.decode().then(() => resolve(img)).catch(() => resolve(img));
         } else {
           resolve(img);
         }
@@ -868,7 +868,7 @@
       setStatus('Chargement WASM & manifeste HD…', 'idle');
       const [mod, manifestRes, musRes] = await Promise.all([
         window.createNeoPetanqueModule(),
-        fetch('assets/hd/manifest.json'),
+        fetch(`assets/hd/manifest.json?t=${Date.now()}`, { cache: 'no-store' }),
         fetch('assets/musiques.json'),
       ]);
       if (!manifestRes.ok) throw new Error('assets/hd/manifest.json introuvable');
@@ -879,14 +879,15 @@
       hdSprites = manifest.sprites;
       wideSet = new Set(manifest.wide || []);
       tileWideSet = new Set(manifest.tileWide || []);
+      const assetVer = manifest.v || String(Date.now());
 
-      // Charger les atlas WebP HD en parallèle avec barre de progression
+      // Charger les atlas WebP HD en parallèle avec versionnement anti-cache
       const total = manifest.atlases.length;
       let loaded = 0;
       overlayDesc.textContent = `Chargement des sprites HD 1080p (0/${total})…`;
       hdAtlases = await Promise.all(
         manifest.atlases.map(async (name) => {
-          const img = await loadImage(`assets/hd/${name}`);
+          const img = await loadImage(`assets/hd/${name}?v=${assetVer}`);
           loaded++;
           loadProgress.style.width = `${Math.round((loaded / total) * 100)}%`;
           overlayDesc.textContent = `Chargement des sprites HD 1080p (${loaded}/${total})…`;
