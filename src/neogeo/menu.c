@@ -73,7 +73,7 @@ static void options_dessiner(u8 onglet, u8 ligne, u8 confirm)
         }
     } else if (onglet == 1) {
         static const char *const LIB[4] = { "FORMAT DEFAUT", "CHRONO COUP", "VITESSE JAUGE", "DEFI J2 EN 1J" };
-        static const char *const CHR[NB_CHRONOS] = { "20 SEC ", "12 SEC ", "SANS   " };
+        static const char *const CHR[NB_CHRONOS] = { "40 SEC ", "20 SEC ", "SANS   " };
         static const char *const JAU[NB_JAUGES]  = { "LENTE  ", "NORMALE", "RAPIDE " };
         const char *val[4];
         val[0] = FORMATS[p->format];
@@ -460,7 +460,7 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
     libre_appliquer_format(opt, arcade ? FORMAT_5MENES : p->format);
     opt->jauge = arcade ? 55 : prefs_vitesse_jauge(p->jauge);
     opt->sans_chrono = (!arcade && p->chrono == CHRONO_SANS) ? 1 : 0;
-    if (!arcade && p->chrono == CHRONO_12S) opt->vif = 1;
+    if (!arcade && p->chrono == CHRONO_20S) opt->vif = 1;
 
     ligne = libre_sauter(0, 1, mvs_2j, opt->mode == MODE_2J);
     scene_decor(opt->terrain);
@@ -508,7 +508,7 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
             case 5: {
                 u8 fmt = (u8)((libre_format_courant(opt) + NB_FORMATS + sens) % NB_FORMATS);
                 libre_appliquer_format(opt, fmt);
-                if (!arcade && p->chrono == CHRONO_12S) opt->vif = 1;
+                if (!arcade && p->chrono == CHRONO_20S) opt->vif = 1;
                 break;
             }
             }

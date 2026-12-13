@@ -18,7 +18,7 @@ static void defauts(Prefs *p)
     p->musique = 1;
     p->bruitages = 1;
     p->format = FORMAT_13PTS;
-    p->chrono = CHRONO_20S;
+    p->chrono = CHRONO_40S;
     p->jauge = JAUGE_NORMALE_OPT;
     p->defi_1j = 1;
     p->cinematiques = 1;
@@ -32,7 +32,7 @@ static void borner(Prefs *p)
     p->musique = p->musique ? 1 : 0;
     p->bruitages = p->bruitages ? 1 : 0;
     if (p->format >= NB_FORMATS) p->format = FORMAT_13PTS;
-    if (p->chrono >= NB_CHRONOS) p->chrono = CHRONO_20S;
+    if (p->chrono >= NB_CHRONOS) p->chrono = CHRONO_40S;
     if (p->jauge >= NB_JAUGES) p->jauge = JAUGE_NORMALE_OPT;
     p->defi_1j = p->defi_1j ? 1 : 0;
     p->cinematiques = p->cinematiques ? 1 : 0;

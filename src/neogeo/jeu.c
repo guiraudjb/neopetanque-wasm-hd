@@ -65,8 +65,8 @@ static const char *const NOMS_EFFET[NB_EFFETS] = { "SANS EFFET  ", "EFFET GAUCHE
    semble le traverser. */
 #define TAILLE_BOULE FX(0.16)
 #define TAILLE_BUT   FX(0.08)
-#define TEMPS_COUP (20 * 60)        /* 20 s pour jouer chaque coup (joueur humain) */
-#define TEMPS_COUP_VIF (12 * 60)    /* arcade : 12 s */
+#define TEMPS_COUP (40 * 60)        /* 40 s par défaut pour jouer chaque coup (joueur humain) */
+#define TEMPS_COUP_VIF (20 * 60)    /* rapide / arcade : 20 s */
 /* Durées des temps morts (images) : normales, puis en arcade (J.opt.vif). */
 #define VIF(lent, rapide) (J.opt.vif ? (rapide) : (lent))
 #define NB_TRACE 7                  /* points de la trajectoire prévue */
@@ -283,7 +283,7 @@ static void preparer_tour(void)
         J.lancer = LANCER_DEMI_PORTEE;
         J.effet = EFFET_SANS;
     }
-    J.chrono = VIF(TEMPS_COUP, TEMPS_COUP_VIF);
+    J.chrono = (J.opt.arcade || prefs_get()->chrono == CHRONO_20S) ? TEMPS_COUP_VIF : TEMPS_COUP;
     J.maintien = 0;
     J.calme = 0;
     J.saut = -1;
