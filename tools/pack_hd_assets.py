@@ -661,6 +661,56 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir):
         used_h = min(ATLAS_MAX, y + row_h + PAD)
         atlases.append(cur_img.crop((0, 0, ATLAS_MAX, max(16, used_h))))
 
+    # Pré-calculer 16 frames de rotation (64x64) pour boules & cochonnet directement dans le dernier atlas
+    # -> zéro canvas détaché (zéro stall GPU sur LG webOS), zéro setTransform, zéro texture supplémentaire.
+    rot_manifest = {}
+    ROT_SZ = 64
+    ROT_STRIDE = ROT_SZ + PAD
+    ROT_COUNT = 16
+    rot_defs = [idx for idx in (14, 15, 16) if idx in placements]
+    if rot_defs:
+        def rotate_premult(src_im, deg, out_sz):
+            if src_im.width < out_sz * 2:
+                src_im = resize_premult(src_im, out_sz * 2, out_sz * 2)
+            a = np.array(src_im, dtype=np.float32)
+            af = a[..., 3:4] / 255.0
+            pm = np.concatenate([a[..., :3] * af, a[..., 3:4]], axis=-1)
+            pm_im = Image.fromarray(np.clip(pm, 0, 255).astype(np.uint8), "RGBA")
+            rot_im = pm_im.rotate(-deg, resample=Image.BICUBIC, expand=False)
+            rot_im = rot_im.resize((out_sz, out_sz), Image.LANCZOS)
+            r = np.array(rot_im, dtype=np.float32)
+            ra = r[..., 3:4]
+            out = np.zeros_like(r, dtype=np.uint8)
+            m = ra[..., 0] > 0.5
+            out[m, :3] = np.clip(r[m, :3] * 255.0 / np.maximum(ra[m], 1.0), 0, 255).astype(np.uint8)
+            out[m, 3] = np.clip(ra[m, 0], 0, 255).astype(np.uint8)
+            return Image.fromarray(out, "RGBA")
+
+        last_idx = len(atlases) - 1
+        last_im = atlases[last_idx]
+        need_h = len(rot_defs) * ROT_STRIDE + PAD
+        if last_im.height + need_h <= ATLAS_MAX:
+            y0 = last_im.height + PAD
+            expanded = Image.new("RGBA", (ATLAS_MAX, last_im.height + need_h), (0, 0, 0, 0))
+            expanded.paste(last_im, (0, 0))
+            target_idx = last_idx
+            target_im = expanded
+        else:
+            y0 = PAD
+            target_idx = len(atlases)
+            target_im = Image.new("RGBA", (ATLAS_MAX, need_h + PAD), (0, 0, 0, 0))
+            atlases.append(target_im)
+
+        for row_i, did in enumerate(rot_defs):
+            a_i, sx, sy, sw, sh = placements[did]
+            src_crop = atlases[a_i].crop((sx, sy, sx + sw, sy + sh))
+            ry = y0 + row_i * ROT_STRIDE
+            for k in range(ROT_COUNT):
+                frame_im = rotate_premult(src_crop, k * 360.0 / ROT_COUNT, ROT_SZ)
+                target_im.paste(frame_im, (PAD + k * ROT_STRIDE, ry))
+            rot_manifest[str(did)] = [target_idx, PAD, ry, ROT_SZ, ROT_STRIDE, ROT_COUNT]
+        atlases[target_idx] = target_im
+
     atlas_names = []
     total_bytes = 0
     for i, a_im in enumerate(atlases):
@@ -690,6 +740,7 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir):
         "sprites": manifest_sprites,
         "wide": sorted(wide_ids),
         "tileWide": sorted(tile_wide_ids),
+        "rot": rot_manifest,
     }
     m_path = os.path.join(out_dir, "manifest.json")
     with open(m_path, "w", encoding="utf-8") as f:
