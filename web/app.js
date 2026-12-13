@@ -5,16 +5,17 @@
 (() => {
   'use strict';
 
-  const CANVAS_W = 1440;
-  const CANVAS_H = 1080;
+  let CANVAS_W = 1920;
+  let CANVAS_H = 1080;
   const VIRT_W = 320;
   const VIRT_H = 224;
-  const SX = CANVAS_W / VIRT_W;       // 4.5
-  const SY = CANVAS_H / VIRT_H;       // 4.82142857...
+  // Échelle uniforme -> zéro déformation, terrain/décors natifs en 16:9 plein écran
+  let SCALE_U = CANVAS_H / VIRT_H;
+  let OX = (CANVAS_W - VIRT_W * SCALE_U) / 2;
   const FIX_COLS = 40;
   const FIX_ROWS = 28;
-  const CELL_W = CANVAS_W / FIX_COLS; // 36 px
-  const CELL_H = CANVAS_H / FIX_ROWS; // 38.57 px
+  let CELL_W = (VIRT_W * SCALE_U) / FIX_COLS;
+  let CELL_H = CANVAS_H / FIX_ROWS;
 
   // Offsets exacts de HdFramePacket (src/web/hal_web.c)
   const OFF_BG_RGBA     = 0;
@@ -102,6 +103,7 @@
   const statusText = document.getElementById('status-text');
   const fpsCounter = document.getElementById('fps-counter');
   const gamepadBadge = document.getElementById('gamepad-badge');
+  const btnRes = document.getElementById('btn-res');
   const btnAudio = document.getElementById('btn-audio');
   const btnTouchToggle = document.getElementById('btn-touch-toggle');
   const btnFullscreen = document.getElementById('btn-fullscreen');
@@ -111,14 +113,45 @@
   const virtualStick = document.getElementById('virtual-stick');
   const stickPuck = document.getElementById('stick-puck');
 
+  // Filtrage bilinéaire GPU matériel (évite le ralentissement Lanczos CPU sur TV LG webOS)
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingQuality = 'low';
+
+  // Calque texte hors-écran mis en cache (redessiné uniquement quand le texte change -> 100x plus rapide sur TV)
+  const fixCanvas = document.createElement('canvas');
+  const fixCtx = fixCanvas.getContext('2d');
+  const lastFixCh = new Uint8Array(FIX_ROWS * FIX_COLS);
+  const lastFixPal = new Uint8Array(FIX_ROWS * FIX_COLS);
+  let fixDirtyForce = true;
+  let is720p = isSmartTV && !isXbox;
+
+  function applyResolution(use720p) {
+    is720p = !!use720p;
+    CANVAS_W = is720p ? 1280 : 1920;
+    CANVAS_H = is720p ? 720 : 1080;
+    canvas.width = CANVAS_W;
+    canvas.height = CANVAS_H;
+    SCALE_U = CANVAS_H / VIRT_H;
+    OX = (CANVAS_W - VIRT_W * SCALE_U) / 2;
+    CELL_W = (VIRT_W * SCALE_U) / FIX_COLS;
+    CELL_H = CANVAS_H / FIX_ROWS;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'low';
+    fixCanvas.width = Math.ceil(VIRT_W * SCALE_U);
+    fixCanvas.height = CANVAS_H;
+    fixDirtyForce = true;
+    btnRes.textContent = is720p ? '720p' : '1080p';
+    btnRes.classList.toggle('active', !is720p);
+    if (running) setStatus(is720p ? '720p 16:9 · 60 FPS' : '1080p 16:9 · 60 FPS', 'running');
+  }
 
   let Module = null;
   let pktPtr = 0;
   let logoDef = -1;
   let hdAtlases = [];
   let hdSprites = [];
+  let wideSet = new Set();
+  let tileWideSet = new Set();
   let running = false;
 
   // Inputs
@@ -242,8 +275,9 @@
     gain.gain.linearRampToValueAtTime(baseVol, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(Math.max(0.0005, baseVol * 0.55), now + 0.25);
 
+    let lpf = null;
     if (ch === 1) {
-      const lpf = audioCtx.createBiquadFilter();
+      lpf = audioCtx.createBiquadFilter();
       lpf.type = 'lowpass';
       lpf.frequency.setValueAtTime(420, now);
       osc.connect(lpf);
@@ -252,6 +286,9 @@
       osc.connect(gain);
     }
     gain.connect(masterGain);
+    osc.onended = () => {
+      try { osc.disconnect(); gain.disconnect(); if (lpf) lpf.disconnect(); } catch {}
+    };
     osc.start(now);
     musicVoices[ch] = { osc, gain };
   }
@@ -310,6 +347,7 @@
       src.buffer = buf;
       src.connect(g);
       g.connect(masterGain);
+      src.onended = () => { try { src.disconnect(); g.disconnect(); } catch {} };
       src.start();
     } catch {}
   }
@@ -387,14 +425,16 @@
       const outH = u16[o16 + 4];
       const miroir = u8[off + 10];
 
-      const dx = x * SX;
-      const dy = y * SY;
-      const dw = outW * SX;
-      const dh = outH * SY;
-      if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
-
       const atlas = hdAtlases[rect[0]];
       if (!atlas) continue;
+
+      const isWide = wideSet.has(def);
+      const isTileWide = tileWideSet.has(def);
+      const dx = isWide ? 0 : (OX + x * SCALE_U);
+      const dy = y * SCALE_U;
+      const dw = isWide ? CANVAS_W : (outW * SCALE_U);
+      const dh = outH * SCALE_U;
+      if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
 
       if (miroir) {
         ctx.save();
@@ -404,6 +444,20 @@
         ctx.restore();
       } else {
         ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], dx, dy, dw, dh);
+      }
+
+      // Étendre les bandes de vitesse / sol cinématique sur les marges 16:9 gauche/droite
+      if (isTileWide && dw > 0) {
+        if (x <= 0) {
+          for (let tx = dx - dw; tx + dw > 0; tx -= dw) {
+            ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], tx, dy, dw, dh);
+          }
+        }
+        if (x + outW >= VIRT_W) {
+          for (let tx = dx + dw; tx < CANVAS_W; tx += dw) {
+            ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], tx, dy, dw, dh);
+          }
+        }
       }
 
       // Reflet lumineux animé sur le logo titre HD
@@ -422,42 +476,63 @@
       }
     }
 
-    // 3. Calque fixe 40x28 en typographie vectorielle HD 1080p
+    // 3. Calque fixe 40x28 mis en cache sur fixCanvas (redessiné uniquement si modifié -> zéro lag CPU TV)
     const fgBase = base32 + (OFF_FIX_PAL_FG >>> 2);
     const shBase = base32 + (OFF_FIX_PAL_SH >>> 2);
+    let textDirty = fixDirtyForce;
     for (let p = 0; p < 16; p++) {
       const f = u32[fgBase + p];
       const s = u32[shBase + p];
-      if (f !== palFgRaw[p]) { palFgRaw[p] = f; palFgCss[p] = u32ToCss(f); }
-      if (s !== palShRaw[p]) { palShRaw[p] = s; palShCss[p] = u32ToCss(s); }
+      if (f !== palFgRaw[p]) { palFgRaw[p] = f; palFgCss[p] = u32ToCss(f); textDirty = true; }
+      if (s !== palShRaw[p]) { palShRaw[p] = s; palShCss[p] = u32ToCss(s); textDirty = true; }
     }
-
-    ctx.font = '800 31px "DejaVu Sans Mono", "JetBrains Mono", "Liberation Mono", ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 6;
 
     const chBase = pktPtr + OFF_FIX_CH;
     const palBase = pktPtr + OFF_FIX_PAL;
-    for (let row = 0; row < FIX_ROWS; row++) {
-      const rowOff = row * FIX_COLS;
-      const cy = row * CELL_H + CELL_H * 0.54;
-      for (let col = 0; col < FIX_COLS; col++) {
-        const ch = u8[chBase + rowOff + col];
-        if (ch <= 32 || ch >= 128) continue;
-        const pal = u8[palBase + rowOff + col] & 15;
-        const cx = col * CELL_W + CELL_W * 0.5;
-        const txt = String.fromCharCode(ch);
-        const sh = palShCss[pal];
-        ctx.fillStyle = sh;
-        ctx.fillText(txt, cx + 3.5, cy + 3.5);
-        ctx.strokeStyle = sh;
-        ctx.strokeText(txt, cx, cy);
-        ctx.fillStyle = palFgCss[pal];
-        ctx.fillText(txt, cx, cy);
+    if (!textDirty) {
+      for (let k = 0; k < FIX_ROWS * FIX_COLS; k++) {
+        if (u8[chBase + k] !== lastFixCh[k] || u8[palBase + k] !== lastFixPal[k]) {
+          textDirty = true;
+          break;
+        }
       }
     }
+
+    if (textDirty) {
+      fixDirtyForce = false;
+      fixCtx.clearRect(0, 0, fixCanvas.width, fixCanvas.height);
+      const fontPx = Math.round(CELL_H * 0.80);
+      const shOff = is720p ? 2.5 : 3.5;
+      fixCtx.font = `800 ${fontPx}px "DejaVu Sans Mono", "JetBrains Mono", "Liberation Mono", ui-monospace, monospace`;
+      fixCtx.textAlign = 'center';
+      fixCtx.textBaseline = 'middle';
+      fixCtx.lineJoin = 'round';
+      fixCtx.lineWidth = is720p ? 4 : 6;
+
+      for (let row = 0; row < FIX_ROWS; row++) {
+        const rowOff = row * FIX_COLS;
+        const cy = row * CELL_H + CELL_H * 0.54;
+        for (let col = 0; col < FIX_COLS; col++) {
+          const idx = rowOff + col;
+          const ch = u8[chBase + idx];
+          const pal = u8[palBase + idx] & 15;
+          lastFixCh[idx] = ch;
+          lastFixPal[idx] = pal;
+          if (ch <= 32 || ch >= 128) continue;
+          const cx = col * CELL_W + CELL_W * 0.5;
+          const txt = String.fromCharCode(ch);
+          const sh = palShCss[pal];
+          fixCtx.fillStyle = sh;
+          fixCtx.fillText(txt, cx + shOff, cy + shOff);
+          fixCtx.strokeStyle = sh;
+          fixCtx.strokeText(txt, cx, cy);
+          fixCtx.fillStyle = palFgCss[pal];
+          fixCtx.fillText(txt, cx, cy);
+        }
+      }
+    }
+
+    ctx.drawImage(fixCanvas, OX, 0);
 
     fpsCount++;
   };
@@ -685,6 +760,9 @@
   }
 
   function setupUI() {
+    applyResolution(isSmartTV && !isXbox);
+    btnRes.addEventListener('click', () => applyResolution(!is720p));
+
     if (isSmartTV) {
       arcadeRoot.classList.add('tv-mode');
       setTouchEnabled(false);
@@ -767,6 +845,8 @@
 
       Module = mod;
       hdSprites = manifest.sprites;
+      wideSet = new Set(manifest.wide || []);
+      tileWideSet = new Set(manifest.tileWide || []);
 
       // Charger les atlas WebP HD en parallèle avec barre de progression
       const total = manifest.atlases.length;
@@ -798,7 +878,7 @@
       lastTick = performance.now();
       screenOverlay.classList.add('hidden');
       audioUnlockBanner.classList.remove('hidden');
-      setStatus('1080p · 60 FPS', 'running');
+      setStatus(is720p ? '720p 16:9 · 60 FPS' : '1080p 16:9 · 60 FPS', 'running');
 
       requestAnimationFrame(rafLoop);
       Module._web_start_game();

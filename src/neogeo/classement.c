@@ -55,9 +55,15 @@ void classement_fond_init(void)
     for (i = 0; i < NB_CONFETTIS; i++) {
         Confetti *c = &confettis[i];
         rng = rng * 1664525u + 1013904223u;
+#ifdef WEB_WASM
+        c->x0 = (s16)(-26 + (i * 368) / NB_CONFETTIS + ((rng >> 16) % 15) - 7);
+        if (c->x0 < -32) c->x0 = -32;
+        if (c->x0 > 346) c->x0 = 346;
+#else
         c->x0 = (s16)(18 + (i * 284) / NB_CONFETTIS + ((rng >> 16) % 15) - 7);
         if (c->x0 < 16) c->x0 = 16;
         if (c->x0 > 300) c->x0 = 300;
+#endif
         rng = rng * 1664525u + 1013904223u;
         c->y8 = (s16)((((i * 240) / NB_CONFETTIS) + ((rng >> 16) % 24)) * 8);
         c->vy = (u8)(3 + (i % 5));                  /* 0,37 à 0,87 px/image : chute douce */
@@ -86,8 +92,13 @@ void classement_fond_animer(u32 t, u16 hw_base)
         c->y8 = (s16)(c->y8 + c->vy);
         if (c->y8 > 232 * 8) c->y8 = -12 * 8;
         y = (s16)(c->y8 >> 3);
+#ifdef WEB_WASM
+        if (x < -38) x = -38;
+        if (x > 352) x = 352;
+#else
         if (x < 0) x = 0;
         if (x > 304) x = 304;
+#endif
         if (sv < 0) sv = (s8)-sv;
         hz = (u8)(2 + ((u16)sv * 11) / 127);        /* effet papier qui tournoie en flottant */
         if (spr == SPR_ETINCELLE_1 && ((t + i * 3) & 8)) spr = SPR_ETINCELLE_2;

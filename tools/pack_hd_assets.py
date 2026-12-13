@@ -34,8 +34,14 @@ SRC_BRUT = os.path.join(REPO_SRC, "assets/brut")
 SRC_ASSETS = os.path.join(REPO_SRC, "assets")
 OUT_DIR = os.path.join(REPO_HD, "web/assets/hd")
 
-SCALE = 4.5          # 320x224 -> 1440x1008 (affiché en 1440x1080)
-SOL_SCALE = 3.0      # sol3d / abords : 960x384 (très net + léger en mémoire GPU TV)
+SCALE = 4.0          # icônes, logo, portraits (4.5x pour portraits)
+ANIM_SCALE = 2.8     # 72 frames d'animation joueurs -> 269x314 (net + 2.6x moins de VRAM TV)
+INTRO_SCALE = 2.6    # 28 frames d'intro -> 458x500 (visages nets + 3x moins de VRAM TV)
+SPRITE_SCALE = 3.5   # célébrations & passants -> 224x392
+PROC_SCALE = 3.0     # cinématiques & HUD HD
+VIRT_WIDE_W = 1920.0 / (1080.0 / 224.0)  # 398.222 unités virtuelles sur toute la largeur 16:9
+SOL_W = 640          # sol3d / abords 16:9 plein écran (léger en VRAM LG webOS, zéro freeze)
+SOL_H = 216
 ATLAS_MAX = 2048
 PAD = 2
 
@@ -97,7 +103,7 @@ def chroma_key_hd(im, fond_extra=None):
     return Image.fromarray(np.dstack([out_rgb.clip(0, 255).astype(np.uint8), np.array(a_img)]), "RGBA")
 
 
-def resize_premult(rgba, nw, nh):
+def resize_premult(rgba, nw, nh, sharpen=False):
     """Redimensionnement LANCZOS en alpha prémultiplié (zéro frange sombre ou rose)."""
     arr = np.array(rgba).astype(np.float32)
     a = arr[..., 3:4] / 255.0
@@ -106,10 +112,15 @@ def resize_premult(rgba, nw, nh):
     out = np.array(pre).astype(np.float32)
     a2 = out[..., 3:4]
     out[..., :3] = np.where(a2 > 1.0, out[..., :3] * 255.0 / np.maximum(a2, 1.0), 0.0)
-    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
+    res = Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
+    if sharpen:
+        rgb_s = res.convert("RGB").filter(ImageFilter.UnsharpMask(radius=1.0, percent=120, threshold=2))
+        r, g, b = rgb_s.split()
+        res = Image.merge("RGBA", (r, g, b, res.split()[3]))
+    return res
 
 
-def fit_sprite_hd(rgba, tl, th, ancre="centre", scale=SCALE):
+def fit_sprite_hd(rgba, tl, th, ancre="centre", scale=SCALE, sharpen=False):
     """Recadre le sprite détouré sur sa boîte utile et le place dans (round(tl*scale), round(th*scale))."""
     tw, th_px = max(1, round(tl * scale)), max(1, round(th * scale))
     bb = rgba.getbbox()
@@ -118,12 +129,31 @@ def fit_sprite_hd(rgba, tl, th, ancre="centre", scale=SCALE):
     w, h = rgba.size
     k = min(tw / w, th_px / h)
     nw, nh = max(1, round(w * k)), max(1, round(h * k))
-    petit = resize_premult(rgba, nw, nh)
+    petit = resize_premult(rgba, nw, nh, sharpen=sharpen)
     toile = Image.new("RGBA", (tw, th_px), (0, 0, 0, 0))
     x = (tw - nw) // 2
     y = th_px - nh if ancre == "bas" else (th_px - nh) // 2
     toile.paste(petit, (x, y), petit)
     return toile
+
+
+def fit_decor_16_9(im):
+    """Adapte le décor peint 1280x448 en panoramique 16:9 plein écran (1600x450) sans écraser le centre."""
+    tw, th = 1600, 450
+    im = im.convert("RGB")
+    # Échelle uniforme sur la hauteur (448 -> 540 => largeur ~1543 px), puis extension miroir douce sur les bords
+    cw = round(im.width * (th / im.height))
+    center = im.resize((cw, th), Image.LANCZOS)
+    if cw >= tw:
+        x0 = (cw - tw) // 2
+        return center.crop((x0, 0, x0 + tw, th)).convert("RGBA")
+    arr = np.array(center)
+    pad_l = (tw - cw) // 2
+    pad_r = tw - cw - pad_l
+    left = arr[:, :pad_l][:, ::-1]
+    right = arr[:, cw - pad_r:][:, ::-1]
+    out = np.concatenate([left, arr, right], axis=1)
+    return Image.fromarray(out, "RGB").convert("RGBA")
 
 
 def fit_opaque_hd(im, tl, th, scale=SCALE):
@@ -197,18 +227,19 @@ def _load_hd_texture(ident, taille=512):
 
 
 def render_sol3d_hd(texture, phase):
+    """Sol 3D en perspective nativement projeté sur toute la largeur 16:9 (VIRT_WIDE_W = 398.2)."""
     OEIL, FOCALE, HORIZON = 1.35, 260.0, 96.0
     PHASES, TUILE_M = 16, 1.0
-    W = round(320 * SOL_SCALE)
-    H = round(128 * SOL_SCALE)
+    W, H = SOL_W, SOL_H
     ss = 2
 
     tex = _load_hd_texture(texture, 512)
     n = tex.shape[0]
     voile = tex.reshape(-1, 3).mean(0) * 1.07 + 6.0
 
-    py = HORIZON + (np.arange(H * ss) + 0.5) / (SOL_SCALE * ss)
-    px = (np.arange(W * ss) + 0.5) / (SOL_SCALE * ss)
+    # Couvre exactement 128 lignes virtuelles en hauteur et VIRT_WIDE_W unités en largeur (centré sur x=160)
+    py = HORIZON + (np.arange(H * ss) + 0.5) * (128.0 / (H * ss))
+    px = (np.arange(W * ss) + 0.5) * (VIRT_WIDE_W / (W * ss)) - (VIRT_WIDE_W - 320.0) / 2.0
     f = OEIL * FOCALE / (py - HORIZON)
     lat = (px[None, :] - 160.0) * f[:, None] / FOCALE
     v = f[:, None] + phase * TUILE_M / PHASES
@@ -225,10 +256,9 @@ def render_sol3d_hd(texture, phase):
 
 
 def render_abords_hd(decor_rgba):
-    W = round(320 * SOL_SCALE)
-    H = round(128 * SOL_SCALE)
-    d = np.array(decor_rgba.convert("RGB").resize((W, round(112 * SOL_SCALE)), Image.LANCZOS)).astype(np.float32)
-    band_h = max(12, round(12 * SOL_SCALE))
+    W, H = SOL_W, SOL_H
+    d = np.array(decor_rgba.convert("RGB").resize((W, round(H * 112.0 / 128.0)), Image.LANCZOS)).astype(np.float32)
+    band_h = max(14, round(12 * (H / 128.0)))
     bande = d[-band_h:]
     out = np.zeros((H, W, 3), np.float32)
     for r in range(H):
@@ -410,10 +440,10 @@ def render_cine_txt_hd(tl, th, mot):
 
 
 def render_proc_hd(nom, taille):
-    """Rendu natif HD 4.5x de tous les sprites procéduraux et cinématiques."""
+    """Rendu natif HD 3.0x de tous les sprites procéduraux et cinématiques."""
     tl, th = taille
-    w, h = round(tl * SCALE), round(th * SCALE)
-    S = SCALE
+    S = PROC_SCALE
+    w, h = round(tl * S), round(th * S)
 
     # Cinématiques : réutiliser cine_tir.py pour les formes vectorielles simples ou HD natif
     if nom.startswith("cine_txt_"):
@@ -576,7 +606,7 @@ def render_proc_hd(nom, taille):
 
 # ---------------------------------------------------------------- empaquetage en atlas WebP
 
-def pack_atlases(images_by_idx, aliases, out_dir):
+def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir):
     """Empaquette les images RGBA dans des atlas WebP <= 2048x2048 (shelf packing trié par hauteur)."""
     os.makedirs(out_dir, exist_ok=True)
     # Nettoyer les anciens atlas
@@ -635,7 +665,7 @@ def pack_atlases(images_by_idx, aliases, out_dir):
     for i, a_im in enumerate(atlases):
         name = f"atlas_{i}.webp"
         path = os.path.join(out_dir, name)
-        a_im.save(path, "WEBP", quality=86, method=4)
+        a_im.save(path, "WEBP", quality=92, method=4)
         sz = os.path.getsize(path)
         total_bytes += sz
         atlas_names.append(name)
@@ -652,6 +682,8 @@ def pack_atlases(images_by_idx, aliases, out_dir):
         "scale": SCALE,
         "atlases": atlas_names,
         "sprites": manifest_sprites,
+        "wide": sorted(wide_ids),
+        "tileWide": sorted(tile_wide_ids),
     }
     m_path = os.path.join(out_dir, "manifest.json")
     with open(m_path, "w", encoding="utf-8") as f:
@@ -700,7 +732,7 @@ def main():
             ux1 = max(b[2] for b in boxes)
             uy1 = max(b[3] for b in boxes)
             tl, th = by_id[frame_ids[0]][1]["taille"]
-            tw, th_px = round(tl * SCALE), round(th * SCALE)
+            tw, th_px = round(tl * ANIM_SCALE), round(th * ANIM_SCALE)
             k = min(tw / max(1, ux1 - ux0), th_px / max(1, uy1 - uy0))
             nw, nh = max(1, round((ux1 - ux0) * k)), max(1, round((uy1 - uy0) * k))
             ox = (tw - nw) // 2
@@ -708,7 +740,7 @@ def main():
             for fid, rgba in raw_rgbas.items():
                 idx = by_id[fid][0]
                 crop = rgba.crop((ux0, uy0, ux1, uy1))
-                petit = resize_premult(crop, nw, nh)
+                petit = resize_premult(crop, nw, nh, sharpen=True)
                 toile = Image.new("RGBA", (tw, th_px), (0, 0, 0, 0))
                 toile.paste(petit, (ox, oy), petit)
                 images[idx] = toile
@@ -718,16 +750,19 @@ def main():
         if att in by_id and p1 in by_id:
             aliases[by_id[att][0]] = by_id[p1][0]
 
-    # 2) Décors (illustrations peintes 1280x448 -> 1440x504 HD)
+    # 2) Décors (illustrations peintes 1280x448 -> panoramique 16:9 1920x540 HD)
+    wide_ids = set()
+    tile_wide_ids = set()
     for idx, s in enumerate(sprites):
         if s["style"] != "decor":
             continue
         p = os.path.join(HD_BRUT, f"{s['id']}.png")
         if not os.path.exists(p):
             p = os.path.join(SRC_BRUT, f"{s['id']}.png")
-        im = fit_opaque_hd(Image.open(p), *s["taille"], scale=SCALE)
+        im = fit_decor_16_9(Image.open(p))
         images[idx] = im
         decors_hd[s["id"]] = im
+        wide_ids.add(idx)
 
     # 3) Tous les autres sprites
     for idx, s in enumerate(sprites):
@@ -746,7 +781,8 @@ def main():
                 im = Image.open(os.path.join(SRC_BRUT, f"{sid}.png"))
                 hd_fallbacks += 1
             rgba = chroma_key_hd(im, fond_extra=s.get("fond_extra"))
-            images[idx] = fit_sprite_hd(rgba, tl, th, ancre=s.get("ancre", "centre"), scale=SCALE)
+            sc = 4.5 if st == "portrait" else (SPRITE_SCALE if st == "sprite" else SCALE)
+            images[idx] = fit_sprite_hd(rgba, tl, th, ancre=s.get("ancre", "centre"), scale=sc, sharpen=(st in ("portrait", "sprite")))
 
         elif st == "texture":
             p_hd = os.path.join(HD_BRUT, f"{sid}.png")
@@ -768,14 +804,16 @@ def main():
                 im = Image.open(os.path.join(SRC_ASSETS, s["fichier"]))
                 hd_fallbacks += 1
             rgba = chroma_key_hd(im)
-            images[idx] = fit_sprite_hd(rgba, tl, th, ancre="bas", scale=SCALE)
+            images[idx] = fit_sprite_hd(rgba, tl, th, ancre="bas", scale=INTRO_SCALE, sharpen=True)
 
         elif st == "rendu":
             r = s["rendu"]
             if r == "sol3d":
                 images[idx] = render_sol3d_hd(s["texture"], s["phase"])
+                wide_ids.add(idx)
             elif r == "abords":
                 images[idx] = render_abords_hd(decors_hd[s["decor"]])
+                wide_ids.add(idx)
             elif r == "poutre":
                 images[idx] = render_poutre_hd(tl, th)
             elif r == "bord":
@@ -789,9 +827,13 @@ def main():
 
         elif st == "proc":
             images[idx] = render_proc_hd(s["proc"], (tl, th))
+            if s["proc"] in ("cine_concentration_1", "cine_concentration_2"):
+                wide_ids.add(idx)
+            elif s["proc"].startswith("bande_intro") or s["proc"] in ("cine_vitesse", "cine_sol"):
+                tile_wide_ids.add(idx)
 
     print(f"Sprites HD Krea2/Canon utilisés : {hd_hits}, fallbacks : {hd_fallbacks}")
-    pack_atlases(images, aliases, OUT_DIR)
+    pack_atlases(images, aliases, wide_ids, tile_wide_ids, OUT_DIR)
 
 
 if __name__ == "__main__":

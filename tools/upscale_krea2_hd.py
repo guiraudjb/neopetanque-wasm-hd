@@ -78,13 +78,13 @@ CHAR_SEED = {
 
 HD_PROMPTS = {
     "sprite": (
-        "High-definition 2D French BD ligne claire and vintage arcade illustration, Studio Ghibli Provencal warmth and Windjammers 2 energy, "
-        "clean crisp dark ink lineart, rich hand-painted cel shading, smooth gradients, zero pixelation, no chunky pixels: "
+        "Ultra-sharp high-definition 2D French BD ligne claire and vintage arcade character illustration, crystal-clear sharp focus, "
+        "crisp fine black ink lineart, rich clean cel shading, expressive face and eyes, zero blur, zero pixelation: "
         "{sujet}. Single full figure centered on plain solid flat pure magenta #FF00FF background, no ground, no shadow, no text"
     ),
     "portrait": (
-        "High-definition 2D French BD ligne claire and vintage pin-up arcade character select portrait, "
-        "expressive clean ink outlines, vibrant hand-painted cel shading, smooth brushwork, zero pixelation, no chunky pixels: "
+        "Ultra-sharp high-definition 2D French BD ligne claire character select portrait, crystal-clear sharp focus, "
+        "crisp fine black ink lineart, clean vibrant cel shading, razor-sharp eyes and facial features, zero blur, zero pixelation: "
         "{sujet}. Head and shoulders facing viewer on plain solid flat pure magenta #FF00FF background, no text"
     ),
     "icone": (
@@ -155,6 +155,12 @@ def resolve_source(entry):
         if style == "decor":
             # Décors déjà en 1280x448 peint — léger raffinement à 1440x512 ou 1280x448
             return (src, 1280, 448, prompt, seed, True)
+        if sid.endswith("_joie") or sid.endswith("_deception"):
+            # Format vertical 768x1024 + cadrage plein pied garanti (chaussures visibles)
+            prompt = HD_PROMPTS["sprite"].format(
+                sujet=f"full body head to toe standing character, shoes and feet clearly visible at bottom with margin around whole body, {sujet}"
+            )
+            return (src, 768, 1024, prompt, seed + 17, False)
         return (src, 1024, 1024, prompt, seed, style == "texture")
 
     if style == "anim":
@@ -169,8 +175,11 @@ def resolve_source(entry):
             src = os.path.join(REPO_SRC, "assets", entry["fichier"])
             if not os.path.exists(src):
                 return None
-            sujet = f"{CHAR_DESC.get(perso, perso)}, dynamic close-up arcade intro pose holding a shiny steel petanque ball"
-            prompt = HD_PROMPTS["sprite"].format(sujet=sujet)
+            sujet = (
+                f"{CHAR_DESC.get(perso, perso)}, close-up arcade portrait, crystal-clear sharp focus, "
+                "razor-sharp clean black ink lines, crisp detailed eyes and expression, clean French BD ligne claire"
+            )
+            prompt = HD_PROMPTS["portrait"].format(sujet=sujet)
             return (src, 768, 832, prompt, CHAR_SEED.get(perso, 300), False)
 
         # 3) Frames de jeu (fanny_pointe_1..9, marius_tir_1..9, etc.) -> frames brutes 640x640 Wan
@@ -195,7 +204,7 @@ def resolve_source(entry):
     return None
 
 
-def prepare_for_krea(src_path, tw, th, is_opaque, blur_radius, block_px=4.0):
+def prepare_for_krea(src_path, tw, th, is_opaque, blur_radius, block_px=4.0, rgb_blur_cap=None):
     """Prépare l'image source : nettoyage fond magenta + lissage adaptatif des escaliers pixel-art."""
     raw = Image.open(src_path)
     if is_opaque:
@@ -227,16 +236,18 @@ def prepare_for_krea(src_path, tw, th, is_opaque, blur_radius, block_px=4.0):
     f[..., :3] *= f[..., 3:4] / 255.0
     pre = Image.fromarray(f.clip(0, 255).astype(np.uint8), "RGBA").resize((nw, nh), Image.BICUBIC)
 
-    # Lissage adaptatif selon la taille des anciens gros pixels (efface les escaliers sur le contour)
+    # Lissage adaptatif : lisser le contour alpha sans flouter les détails du visage (rgb_blur_cap)
     eff_blur = max(blur_radius, block_px * 0.48)
-    if eff_blur > 0:
-        pre_rgb = pre.convert("RGB").filter(ImageFilter.GaussianBlur(radius=eff_blur))
+    if rgb_blur_cap is not None:
+        eff_blur = min(eff_blur, rgb_blur_cap)
+    if eff_blur > 0 or block_px > 0:
+        pre_rgb = pre.convert("RGB").filter(ImageFilter.GaussianBlur(radius=eff_blur)) if eff_blur > 0 else pre.convert("RGB")
         # Lisser la silhouette alpha avant seuillage transforme les marches en courbes propres
         sil_blur = max(1.0, block_px * 0.55)
         pre_a = pre.split()[3].filter(ImageFilter.GaussianBlur(radius=sil_blur))
         f2 = np.array(pre_rgb).astype(np.float32)
-        # Pour dé-prémultiplier correctement, utiliser un alpha flouté au même rayon que RGB
-        a_rgb = np.array(pre.split()[3].filter(ImageFilter.GaussianBlur(radius=eff_blur))).astype(np.float32)[..., None]
+        a_rgb_img = pre.split()[3].filter(ImageFilter.GaussianBlur(radius=eff_blur)) if eff_blur > 0 else pre.split()[3]
+        a_rgb = np.array(a_rgb_img).astype(np.float32)[..., None]
         f2 = np.where(a_rgb > 16, f2 * 255.0 / np.maximum(a_rgb, 1.0), 0.0)
         a2 = np.array(pre_a).astype(np.float32)[..., None]
         a_clean = np.where(a2 >= 128, 255.0, 0.0)
@@ -443,10 +454,13 @@ def main():
         style = entry["style"]
         # Estimer la taille des gros pixels d'origine pour dissoudre complètement l'escalier
         ref_dim = max(entry.get("taille", [96, 96]))
+        rgb_blur_cap = None
         if style == "anim":
             if sid.startswith("intro_"):
-                block_px = 10.0
-                st = 0.72 if sid.startswith("intro_fanny_") else 0.68
+                # Gros plans d'intro : contour lissé mais visage net (pas de flou destructeur), 7 pas Krea2
+                block_px = 9.0
+                rgb_blur_cap = 1.1
+                st = 0.82
             else:
                 block_px = 5.0
                 st = min(args.strength, 0.65)
@@ -455,16 +469,22 @@ def main():
             block_px = 0.0
             st = 1.0
         elif style == "portrait":
-            block_px = min(18.0, tw / max(48.0, float(ref_dim)))
-            st = max(args.strength, 0.78)
+            # Portraits d'écran de sélection : Krea 2 Turbo pur 8 pas -> netteté rasoir assortie à Fanny
+            block_px = 0.0
+            st = 1.0
         elif style == "sprite":
-            block_px = min(14.0, tw / max(64.0, float(ref_dim)))
-            st = max(args.strength, 0.74)
+            if sid.endswith("_joie") or sid.endswith("_deception"):
+                # Célébrations / déceptions : Krea 2 Turbo pur 8 pas -> netteté rasoir assortie à Fanny
+                block_px = 0.0
+                st = 1.0
+            else:
+                block_px = min(14.0, tw / max(64.0, float(ref_dim)))
+                st = max(args.strength, 0.74)
         else:
             block_px = 4.0
             st = min(args.strength, 0.45)
 
-        prep = prepare_for_krea(src_path, tw, th, is_opaque, args.blur, block_px=block_px)
+        prep = prepare_for_krea(src_path, tw, th, is_opaque, args.blur, block_px=block_px, rgb_blur_cap=rgb_blur_cap)
         res, t_used, n_steps = img2img_hd(prep, prompt, seed, st, args.steps)
         tmp = out_path + ".tmp.png"
         res.save(tmp)

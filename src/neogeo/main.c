@@ -518,12 +518,12 @@ static void epreuve_bonus(u8 rang)
     u16 t;
     char buf[32], *q;
     ihm_effacer();
-    scene_vider();
-    scene_cacher_decor();
+    classement_fond_init();                         /* place du village animée + confettis flottants */
     son_jouer(SND_MUSIQUE_INTRO);
     for (t = 0; t < 220; t++) {
         s16 x = t < 24 ? (s16)(320 - t * 12) : 32;
-        video_masquer(video_sprite(HW_MONDE, SPR_CINE_TXT_BONUS, x, 40, ZOOM_PLEIN), HW_HUD);
+        classement_fond_animer(t, HW_MONDE);
+        video_masquer(video_sprite((u16)(HW_MONDE + 28), SPR_CINE_TXT_BONUS, x, 40, ZOOM_PLEIN), HW_HUD);
         if (t == 30) ihm_centre(15, PAL_JAUNE, EXPLICATIONS[e][0]);
         if (t == 40) ihm_centre(17, PAL_BLANC, EXPLICATIONS[e][1]);
         if (t == 50) ihm_centre(20, PAL_BLEU, "5 BOULES AU FER : VISEZ UN PEU AU-DELA");
@@ -531,6 +531,7 @@ static void epreuve_bonus(u8 rang)
         attendre_image();
     }
     video_masquer(HW_MONDE, HW_HUD);
+    scene_cacher_decor();
     ihm_effacer();
     options_arcade(&o);
     o.mode = MODE_BONUS;
@@ -562,12 +563,12 @@ static void epreuve_libre(void)
     u16 t;
     u8 e = o.epreuve % NB_EPREUVES;
     ihm_effacer();
-    scene_vider();
-    scene_cacher_decor();
+    classement_fond_init();                         /* place du village animée + confettis flottants */
     son_jouer(SND_MUSIQUE_INTRO);
     for (t = 0; t < 200; t++) {
         s16 x = t < 24 ? (s16)(320 - t * 12) : 32;
-        video_masquer(video_sprite(HW_MONDE, SPR_CINE_TXT_BONUS, x, 40, ZOOM_PLEIN), HW_HUD);
+        classement_fond_animer(t, HW_MONDE);
+        video_masquer(video_sprite((u16)(HW_MONDE + 28), SPR_CINE_TXT_BONUS, x, 40, ZOOM_PLEIN), HW_HUD);
         if (t == 25) ihm_centre(15, PAL_JAUNE, EXPLICATIONS[e][0]);
         if (t == 35) ihm_centre(17, PAL_BLANC, EXPLICATIONS[e][1]);
         if (t == 45) ihm_centre(20, PAL_BLEU, "5 BOULES AU FER : VISEZ UN PEU AU-DELA");
@@ -576,6 +577,7 @@ static void epreuve_libre(void)
         attendre_image();
     }
     video_masquer(HW_MONDE, HW_HUD);
+    scene_cacher_decor();
     ihm_effacer();
     options_arcade(&o);
     o.mode = MODE_BONUS;
