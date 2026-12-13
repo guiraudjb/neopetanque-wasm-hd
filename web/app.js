@@ -1176,21 +1176,28 @@
     window.addEventListener('gamepaddisconnected', updateGamepadState);
   }
 
-  function loadImage(url) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        // Pré-décoder en mémoire avant le démarrage (évite les bugs de sous-rectangles ImageBitmap sur webOS)
-        if (typeof img.decode === 'function') {
-          img.decode().then(() => resolve(img)).catch(() => resolve(img));
-        } else {
-          resolve(img);
-        }
-      };
-      img.onerror = () => reject(new Error(`Impossible de charger ${url}`));
-      img.src = url;
-    });
+  async function loadImage(url, retries = 3) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const target = attempt === 0 ? url : `${url}&r=${Date.now()}_${attempt}`;
+      try {
+        return await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.decoding = 'async';
+          img.onload = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().then(() => resolve(img)).catch(() => resolve(img));
+            } else {
+              resolve(img);
+            }
+          };
+          img.onerror = () => reject(new Error(`Impossible de charger ${url}`));
+          img.src = target;
+        });
+      } catch (err) {
+        if (attempt >= retries) throw err;
+        await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
+      }
+    }
   }
 
   async function bootstrap() {
@@ -1224,20 +1231,25 @@
       tileWideSet = new Set(manifest.tileWide || []);
       const assetVer = manifest.v || String(Date.now());
 
-      // Charger les atlas WebP en parallèle avec versionnement anti-cache
+      // Charger les atlas WebP par lots de 3 max sur TV (évite la saturation de sockets webOS) + retry anti-cache
       const total = manifest.atlases.length;
       let loaded = 0;
       const packLbl = useTvPack ? 'TV HD' : 'HD 1080p';
       overlayDesc.textContent = `Chargement des sprites ${packLbl} (0/${total})…`;
-      const imgs = await Promise.all(
-        manifest.atlases.map(async (name) => {
-          const img = await loadImage(`${assetDir}/${name}?v=${assetVer}`);
+      const imgs = new Array(total);
+      const maxConc = useTvPack ? 3 : 6;
+      let nextIdx = 0;
+      const worker = async () => {
+        while (nextIdx < total) {
+          const idx = nextIdx++;
+          const name = manifest.atlases[idx];
+          imgs[idx] = await loadImage(`${assetDir}/${name}?v=${assetVer}`);
           loaded++;
           loadProgress.style.width = `${Math.round((loaded / total) * 100)}%`;
           overlayDesc.textContent = `Chargement des sprites ${packLbl} (${loaded}/${total})…`;
-          return img;
-        })
-      );
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(maxConc, total) }, worker));
 
       if (useWebGL) {
         // Uploader une seule fois dans le GPU WebGL puis libérer les images CPU (mémoire divisée par 2)
