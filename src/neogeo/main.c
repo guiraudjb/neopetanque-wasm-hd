@@ -156,7 +156,9 @@ static void titre_scene(u32 horloge)
         u32 reste = (u32)(180 - u) * (180 - u);           /* freinage : distance restante en carré */
         bx = (s16)(BUT_X - 18 - (s16)((reste * 230) / (180u * 180u)));
         hw = video_sprite_ancre(hw, SPR_OMBRE, bx, SOL_Y + 6, 120);
+        video_angle((u8)(bx * 5));
         hw = video_sprite_ancre(hw, SPR_BOULE, bx, SOL_Y + 3, 130);
+        video_angle(0);
     }
     /* le pigeon : picore près du but ; s'envole à t = 250, revient de t = 760 à 860 */
     if (t < 250 || t >= 860) {

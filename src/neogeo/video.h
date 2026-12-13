@@ -21,6 +21,9 @@ u16 video_sprite(u16 hw, u16 def, s16 x, s16 y, u8 zoom);
 /* Miroir horizontal des sprites dessinés ensuite (personnage qui marche vers la gauche). */
 void video_miroir(u8 oui);
 
+/* Rotation 2D des sprites dessinés ensuite (0..255 = 0..360°, pour les boules qui roulent). */
+void video_angle(u8 angle);
+
 u16 video_sprite_hv(u16 hw, u16 def, s16 x, s16 y, u8 hz, u8 zoom);
 
 /* Comme video_sprite, mais (x, y) désigne le point d'ancrage bas-centre. */

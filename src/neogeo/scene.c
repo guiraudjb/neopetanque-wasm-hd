@@ -4,7 +4,7 @@
 
 #define MAX_ELEMENTS 72
 
-typedef struct { u16 def; s16 x, y; u8 zoom; fx d; } Element;
+typedef struct { u16 def; s16 x, y; u8 zoom; u8 angle; fx d; } Element;
 
 static Element elements[MAX_ELEMENTS];
 static u8 ordre[MAX_ELEMENTS];
@@ -99,14 +99,19 @@ void scene_debut(void)
     nb = 0;
 }
 
-void scene_ajouter(u16 def, s16 x, s16 y, u8 zoom, fx d)
+void scene_ajouter_rot(u16 def, s16 x, s16 y, u8 zoom, fx d, u8 angle)
 {
     Element *e;
     if (nb >= MAX_ELEMENTS) return;
     e = &elements[nb];
-    e->def = def; e->x = x; e->y = y; e->zoom = zoom; e->d = d;
+    e->def = def; e->x = x; e->y = y; e->zoom = zoom; e->angle = angle; e->d = d;
     ordre[nb] = nb;
     nb++;
+}
+
+void scene_ajouter(u16 def, s16 x, s16 y, u8 zoom, fx d)
+{
+    scene_ajouter_rot(def, x, y, zoom, d, 0);
 }
 
 void scene_afficher(void)
@@ -127,9 +132,11 @@ void scene_afficher(void)
         const Element *e = &elements[ordre[i]];
         if (hw + SPRITES[e->def & ~SCENE_MIROIR].larg > HW_HUD) break;
         video_miroir(e->def & SCENE_MIROIR ? 1 : 0);
+        video_angle(e->angle);
         hw = video_sprite_ancre(hw, e->def & ~SCENE_MIROIR, e->x, e->y, e->zoom);
     }
     video_miroir(0);
+    video_angle(0);
     if (hw < hw_avant) video_masquer(hw, hw_avant);
     hw_avant = hw;
 }

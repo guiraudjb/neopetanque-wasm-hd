@@ -26,6 +26,7 @@ void scene_terrain(const Camera *c, fx demi_largeur, fx longueur);
 void scene_debut(void);
 /* Objet ancré en bas au centre (x, y), à la profondeur d (plus grand = plus loin). */
 void scene_ajouter(u16 def, s16 x, s16 y, u8 zoom, fx d);
+void scene_ajouter_rot(u16 def, s16 x, s16 y, u8 zoom, fx d, u8 angle);
 void scene_afficher(void);
 void scene_vider(void);
 

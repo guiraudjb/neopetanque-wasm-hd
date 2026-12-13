@@ -1445,10 +1445,12 @@ static void dessiner(void)
         if (!objet_en_jeu(o)) continue;
         if (!(d = camera_projeter(&J.cam, o->x, o->y, o->z, &sx, &sy))) continue;
         if (o->type == OBJ_BUT) {
-            scene_ajouter(SPR_COCHONNET, sx, sy, camera_zoom(TAILLE_BUT, d, 16), d);
+            u8 ang = (u8)(((s32)o->x + (s32)o->y) >> 5);
+            scene_ajouter_rot(SPR_COCHONNET, sx, sy, camera_zoom(TAILLE_BUT, d, 16), d, ang);
         } else {
-            scene_ajouter(o->equipe == 0 ? SPR_BOULE : SPR_BOULE_ROUGE, sx, sy,
-                          camera_zoom(TAILLE_BOULE, d, 32), d);
+            u8 ang = (u8)(((s32)o->x + (s32)o->y) >> 6);
+            scene_ajouter_rot(o->equipe == 0 ? SPR_BOULE : SPR_BOULE_ROUGE, sx, sy,
+                              camera_zoom(TAILLE_BOULE, d, 32), d, ang);
             if (o->z > FX(0.01)) {          /* en l'air : l'ombre montre où elle passe au sol */
                 s16 ox, oy;
                 fx od = camera_projeter(&J.cam, o->x, o->y, 0, &ox, &oy);

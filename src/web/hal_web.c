@@ -65,12 +65,14 @@ typedef struct {
     u8 hz;
     u8 zoom;
     u8 miroir;
+    u8 angle;
     u8 visible;
     u8 head;
 } HwSprite;
 
 static HwSprite hw_spr[HW_SPRITES];
 static u8 cur_miroir = 0;
+static u8 cur_angle = 0;
 
 /* Paquet binaire Display-List lu directement par JS depuis HEAPU8/HEAPU32/HEAP16 */
 typedef struct {
@@ -80,7 +82,7 @@ typedef struct {
     u16 out_w;
     u16 out_h;
     u8  miroir;
-    u8  pad;
+    u8  angle;
 } HdSpriteCmd;
 
 typedef struct {
@@ -181,6 +183,11 @@ void video_miroir(u8 oui)
     cur_miroir = oui ? 1 : 0;
 }
 
+void video_angle(u8 angle)
+{
+    cur_angle = angle;
+}
+
 u16 video_sprite(u16 hw, u16 def, s16 x, s16 y, u8 zoom)
 {
     return video_sprite_hv(hw, def, x, y, (u8)(zoom >> 4), zoom);
@@ -202,6 +209,7 @@ u16 video_sprite_hv(u16 hw, u16 def, s16 x, s16 y, u8 hz, u8 zoom)
     hw_spr[hw].hz = hz & 15;
     hw_spr[hw].zoom = zoom;
     hw_spr[hw].miroir = cur_miroir;
+    hw_spr[hw].angle = cur_angle;
     hw_spr[hw].visible = 1;
     hw_spr[hw].head = 1;
     return (u16)(hw + d->larg);
@@ -300,7 +308,7 @@ static void web_build_display_list(void)
         frame_packet.sprites[count].out_w = out_w;
         frame_packet.sprites[count].out_h = out_h;
         frame_packet.sprites[count].miroir = sp->miroir;
-        frame_packet.sprites[count].pad = 0;
+        frame_packet.sprites[count].angle = sp->angle;
         count++;
     }
     frame_packet.sprite_count = count;

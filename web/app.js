@@ -200,6 +200,15 @@
   let musicTimer = null;
   let musicVoices = [null, null, null, null];
 
+  // Table trigonométrique précalculée 0..255 pour la rotation GPU des boules (zéro Math.sin/cos par frame)
+  const COS256 = new Float32Array(256);
+  const SIN256 = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const a = (i * Math.PI * 2) / 256;
+    COS256[i] = Math.cos(a);
+    SIN256[i] = Math.sin(a);
+  }
+
   // Cache couleurs CSS pour palettes texte & fond (zéro allocation string par frame)
   const palFgCss = new Array(16).fill('#ffffff');
   const palShCss = new Array(16).fill('#000000');
@@ -449,6 +458,7 @@
       const outW = u16[o16 + 3];
       const outH = u16[o16 + 4];
       const miroir = u8[off + 10];
+      const angle = u8[off + 11];
 
       const atlas = hdAtlases[rect[0]];
       if (!atlas) continue;
@@ -461,7 +471,15 @@
       const dh = ((outH * SCALE_U) + 0.5) | 0;
       if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
 
-      if (miroir) {
+      if (angle !== 0) {
+        const c = COS256[angle];
+        const s = SIN256[angle];
+        const hw = dw * 0.5;
+        const hh = dh * 0.5;
+        ctx.setTransform(c, s, -s, c, dx + hw, dy + hh);
+        ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], -hw, -hh, dw, dh);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      } else if (miroir) {
         ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
         ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], 0, 0, dw, dh);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
