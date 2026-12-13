@@ -347,7 +347,7 @@ void jeu_demarrer(const OptionsJeu *o)
     J.demo_quitte = 0;
     J.resultat = RES_INTERROMPUE;
     J.bonus = 0;
-    if (!J.opt.jauge) J.opt.jauge = 90;
+    if (!J.opt.jauge) J.opt.jauge = 120;
     if (!J.opt.cible) J.opt.cible = POINTS_PARTIE;
     {
         u8 e, k;

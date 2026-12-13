@@ -458,7 +458,7 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
     if (mvs_2j) opt->mode = MODE_2J;
     else if (opt->mode != MODE_1J && opt->mode != MODE_2J) opt->mode = MODE_1J;
     libre_appliquer_format(opt, arcade ? FORMAT_5MENES : p->format);
-    opt->jauge = arcade ? 55 : prefs_vitesse_jauge(p->jauge);
+    opt->jauge = arcade ? 105 : prefs_vitesse_jauge(p->jauge);
     opt->sans_chrono = (!arcade && p->chrono == CHRONO_SANS) ? 1 : 0;
     if (!arcade && p->chrono == CHRONO_20S) opt->vif = 1;
 

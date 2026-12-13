@@ -43,7 +43,7 @@
 #define DEMO_COUPS_MATCH 4      /* démo match : but + 3 boules (rapide) */
 #define DEMO_JAUGE 52           /* vitesse de la jauge en démo (dynamique) */
 #define DEPART_AUTO 30          /* s : après une pièce, la partie démarre seule (joueur 1) */
-#define JAUGE_NORMALE 70        /* images pour remplir la jauge de puissance (1,2 s) */
+#define JAUGE_NORMALE 120       /* images pour remplir la jauge de puissance (2,0 s) */
 
 static volatile u8 depart;      /* START reçu du BIOS : bit 0 joueur 1, bit 1 joueur 2 */
 static volatile u8 en_partie;
@@ -359,11 +359,11 @@ static void demo(void)
    va plus vite à chaque adversaire. Perdu : on peut continuer (crédit sur MVS). Le joueur 2
    peut entrer à tout moment (START) : panneau « NOUVEAU CHALLENGER ! » et match à deux. */
 #define MENES_ARCADE   5
-#define JAUGE_DEUX     55           /* arcade à deux joueurs */
+#define JAUGE_DEUX     105          /* arcade à deux joueurs (1,75 s) */
 #define NB_ADVERSAIRES 3
 static const u8 ADVERSAIRES[NB_ADVERSAIRES] = { MARIUS, LUCIEN, KADER };
 static const u8 TERRAINS_HISTOIRE[NB_ADVERSAIRES] = { TERRAIN_TERRE, TERRAIN_GRAVIER, TERRAIN_SABLE };
-static const u8 JAUGES_HISTOIRE[NB_ADVERSAIRES] = { 60, 50, 42 };
+static const u8 JAUGES_HISTOIRE[NB_ADVERSAIRES] = { 120, 105, 90 };
 static const char *const NOMS_PERSOS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN" };
 
 static void copier(char **q, const char *t) { while (*t) *(*q)++ = *t++; **q = 0; }
@@ -585,7 +585,7 @@ static void epreuve_libre(void)
     o.mode = MODE_BONUS;
     o.epreuve = e;
     o.formation = FORMATION_TAT;
-    o.jauge = arcade() ? 55 : prefs_vitesse_jauge(prefs_get()->jauge);
+    o.jauge = arcade() ? 105 : prefs_vitesse_jauge(prefs_get()->jauge);
     o.sans_chrono = (!arcade() && prefs_get()->chrono == CHRONO_SANS) ? 1 : 0;
     o.arcade = (u8)arcade();
     jouer(&o);

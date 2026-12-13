@@ -14,7 +14,7 @@ typedef struct {
     u8 bruitages;       /* 1 = OUI, 0 = NON */
     u8 format;          /* FORMAT_13PTS, FORMAT_11PTS, FORMAT_5MENES */
     u8 chrono;          /* CHRONO_40S, CHRONO_20S, CHRONO_SANS (AES/Web) */
-    u8 jauge;           /* JAUGE_LENTE (90), JAUGE_NORMALE_OPT (70), JAUGE_RAPIDE (55) */
+    u8 jauge;           /* JAUGE_LENTE (160 = 2,7 s), JAUGE_NORMALE_OPT (120 = 2,0 s), JAUGE_RAPIDE (90 = 1,5 s) */
     u8 defi_1j;         /* 1 = OUI, 0 = NON (Nouveau Challenger en 1J AES) */
     u8 cinematiques;    /* 1 = OUI, 0 = NON */
     u8 ralenti;         /* 1 = OUI, 0 = NON */

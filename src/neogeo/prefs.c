@@ -89,6 +89,6 @@ void prefs_reinitialiser(void)
 
 u8 prefs_vitesse_jauge(u8 code)
 {
-    static const u8 VITESSES[NB_JAUGES] = { 90, 70, 55 };
-    return code < NB_JAUGES ? VITESSES[code] : 70;
+    static const u8 VITESSES[NB_JAUGES] = { 160, 120, 90 };
+    return code < NB_JAUGES ? VITESSES[code] : 120;
 }
