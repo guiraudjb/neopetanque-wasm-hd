@@ -40,8 +40,8 @@ INTRO_SCALE = 2.6    # 28 frames d'intro -> 458x500 (visages nets + 3x moins de 
 SPRITE_SCALE = 3.5   # célébrations & passants -> 224x392
 PROC_SCALE = 3.0     # cinématiques & HUD HD
 VIRT_WIDE_W = 1920.0 / (1080.0 / 224.0)  # 398.222 unités virtuelles sur toute la largeur 16:9
-SOL_W = 640          # sol3d / abords 16:9 plein écran (léger en VRAM LG webOS, zéro freeze)
-SOL_H = 216
+SOL_W = 480          # sol3d / abords 16:9 plein écran (ultra-léger en VRAM LG webOS -> ~6 atlas max)
+SOL_H = 162
 ATLAS_MAX = 2048
 PAD = 2
 

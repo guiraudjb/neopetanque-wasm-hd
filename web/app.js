@@ -91,7 +91,7 @@
   // DOM
   const arcadeRoot = document.getElementById('arcade-stage');
   const canvas = document.getElementById('screen');
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d', { alpha: false });
   const screenOverlay = document.getElementById('screen-overlay');
   const overlayTitle = document.getElementById('overlay-title');
   const overlayDesc = document.getElementById('overlay-desc');
@@ -182,11 +182,13 @@
   let musicTimer = null;
   let musicVoices = [null, null, null, null];
 
-  // Cache couleurs CSS pour palettes texte
+  // Cache couleurs CSS pour palettes texte & fond (zéro allocation string par frame)
   const palFgCss = new Array(16).fill('#ffffff');
   const palShCss = new Array(16).fill('#000000');
   const palFgRaw = new Uint32Array(16);
   const palShRaw = new Uint32Array(16);
+  let lastBgRaw = 0xffffffff;
+  let lastBgCss = '#000000';
 
   function u32ToCss(c) {
     const r = c & 0xff;
@@ -406,11 +408,15 @@
     const sprCount = u32[base32 + (OFF_SPR_COUNT >>> 2)];
     const logoShine = u32[base32 + (OFF_LOGO_SHINE >>> 2)];
 
-    // 1. Fond
-    ctx.fillStyle = u32ToCss(bgRgba);
+    // 1. Fond (cache string CSS)
+    if (bgRgba !== lastBgRaw) {
+      lastBgRaw = bgRgba;
+      lastBgCss = u32ToCss(bgRgba);
+    }
+    ctx.fillStyle = lastBgCss;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-    // 2. Sprites HD ordonnés (LSPC 0..383)
+    // 2. Sprites HD ordonnés (LSPC 0..383) — coordonnées entières + setTransform sans save/restore
     const sprBase = pktPtr + OFF_SPRITES;
     for (let i = 0; i < sprCount; i++) {
       const off = sprBase + i * SPR_CMD_BYTES;
@@ -430,18 +436,16 @@
 
       const isWide = wideSet.has(def);
       const isTileWide = tileWideSet.has(def);
-      const dx = isWide ? 0 : (OX + x * SCALE_U);
-      const dy = y * SCALE_U;
-      const dw = isWide ? CANVAS_W : (outW * SCALE_U);
-      const dh = outH * SCALE_U;
+      const dx = isWide ? 0 : ((OX + x * SCALE_U) | 0);
+      const dy = (y * SCALE_U) | 0;
+      const dw = isWide ? CANVAS_W : (((outW * SCALE_U) + 0.5) | 0);
+      const dh = ((outH * SCALE_U) + 0.5) | 0;
       if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
 
       if (miroir) {
-        ctx.save();
-        ctx.translate(dx + dw, dy);
-        ctx.scale(-1, 1);
+        ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
         ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], 0, 0, dw, dh);
-        ctx.restore();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
       } else {
         ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], dx, dy, dw, dh);
       }
@@ -460,115 +464,133 @@
         }
       }
 
-      // Reflet lumineux animé sur le logo titre HD
-      if (def === logoDef && logoShine !== 0xffffffff) {
+      // Reflet lumineux animé sur le logo titre HD (sans allocation de dégradé sur TV)
+      if (def === logoDef && logoShine !== 0xffffffff && !is720p) {
         const t = logoShine / 900;
-        const bandY = dy + dh * t;
-        ctx.save();
+        const bandY = (dy + dh * t) | 0;
+        const bandH = (dh * 0.16) | 0;
         ctx.globalCompositeOperation = 'lighter';
-        const grad = ctx.createLinearGradient(dx, bandY - dh * 0.14, dx, bandY + dh * 0.14);
-        grad.addColorStop(0, 'rgba(255,248,200,0)');
-        grad.addColorStop(0.5, 'rgba(255,248,200,0.30)');
-        grad.addColorStop(1, 'rgba(255,248,200,0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(dx, Math.max(dy, bandY - dh * 0.14), dw, Math.min(dh, dh * 0.28));
-        ctx.restore();
+        ctx.fillStyle = 'rgba(255,248,200,0.22)';
+        ctx.fillRect(dx, Math.max(dy, bandY - (bandH >> 1)), dw, bandH);
+        ctx.globalCompositeOperation = 'source-over';
       }
     }
 
-    // 3. Calque fixe 40x28 mis en cache sur fixCanvas (redessiné uniquement si modifié -> zéro lag CPU TV)
+    // 3. Calque fixe 40x28 mis en cache LIGNE PAR LIGNE sur fixCanvas (zéro strokeText -> ultra-fluide TV)
     const fgBase = base32 + (OFF_FIX_PAL_FG >>> 2);
     const shBase = base32 + (OFF_FIX_PAL_SH >>> 2);
-    let textDirty = fixDirtyForce;
+    let palDirty = fixDirtyForce;
     for (let p = 0; p < 16; p++) {
       const f = u32[fgBase + p];
       const s = u32[shBase + p];
-      if (f !== palFgRaw[p]) { palFgRaw[p] = f; palFgCss[p] = u32ToCss(f); textDirty = true; }
-      if (s !== palShRaw[p]) { palShRaw[p] = s; palShCss[p] = u32ToCss(s); textDirty = true; }
+      if (f !== palFgRaw[p]) { palFgRaw[p] = f; palFgCss[p] = u32ToCss(f); palDirty = true; }
+      if (s !== palShRaw[p]) { palShRaw[p] = s; palShCss[p] = u32ToCss(s); palDirty = true; }
     }
 
     const chBase = pktPtr + OFF_FIX_CH;
     const palBase = pktPtr + OFF_FIX_PAL;
-    if (!textDirty) {
-      for (let k = 0; k < FIX_ROWS * FIX_COLS; k++) {
-        if (u8[chBase + k] !== lastFixCh[k] || u8[palBase + k] !== lastFixPal[k]) {
-          textDirty = true;
-          break;
-        }
-      }
-    }
-
-    if (textDirty) {
+    if (palDirty) {
       fixDirtyForce = false;
       fixCtx.clearRect(0, 0, fixCanvas.width, fixCanvas.height);
-      const fontPx = Math.round(CELL_H * 0.80);
-      const shOff = is720p ? 2.5 : 3.5;
-      fixCtx.font = `800 ${fontPx}px "DejaVu Sans Mono", "JetBrains Mono", "Liberation Mono", ui-monospace, monospace`;
-      fixCtx.textAlign = 'center';
-      fixCtx.textBaseline = 'middle';
-      fixCtx.lineJoin = 'round';
-      fixCtx.lineWidth = is720p ? 4 : 6;
+    }
 
-      for (let row = 0; row < FIX_ROWS; row++) {
-        const rowOff = row * FIX_COLS;
-        const cy = row * CELL_H + CELL_H * 0.54;
+    const fontPx = Math.round(CELL_H * 0.80);
+    const shOff = is720p ? 2.5 : 3.5;
+    let fontReady = false;
+
+    for (let row = 0; row < FIX_ROWS; row++) {
+      const rowOff = row * FIX_COLS;
+      let rowDirty = palDirty;
+      if (!rowDirty) {
         for (let col = 0; col < FIX_COLS; col++) {
           const idx = rowOff + col;
-          const ch = u8[chBase + idx];
-          const pal = u8[palBase + idx] & 15;
-          lastFixCh[idx] = ch;
-          lastFixPal[idx] = pal;
-          if (ch <= 32 || ch >= 128) continue;
-          const cx = col * CELL_W + CELL_W * 0.5;
-          const txt = String.fromCharCode(ch);
-          const sh = palShCss[pal];
-          fixCtx.fillStyle = sh;
-          fixCtx.fillText(txt, cx + shOff, cy + shOff);
-          fixCtx.strokeStyle = sh;
-          fixCtx.strokeText(txt, cx, cy);
-          fixCtx.fillStyle = palFgCss[pal];
-          fixCtx.fillText(txt, cx, cy);
+          if (u8[chBase + idx] !== lastFixCh[idx] || u8[palBase + idx] !== lastFixPal[idx]) {
+            rowDirty = true;
+            break;
+          }
         }
+      }
+      if (!rowDirty) continue;
+
+      if (!fontReady) {
+        fixCtx.font = `800 ${fontPx}px "DejaVu Sans Mono", "JetBrains Mono", "Liberation Mono", ui-monospace, monospace`;
+        fixCtx.textAlign = 'center';
+        fixCtx.textBaseline = 'middle';
+        fontReady = true;
+      }
+      const ry = (row * CELL_H) | 0;
+      const rh = Math.ceil(CELL_H) + 2;
+      if (!palDirty) fixCtx.clearRect(0, ry, fixCanvas.width, rh);
+
+      const cy = row * CELL_H + CELL_H * 0.54;
+      for (let col = 0; col < FIX_COLS; col++) {
+        const idx = rowOff + col;
+        const ch = u8[chBase + idx];
+        const pal = u8[palBase + idx] & 15;
+        lastFixCh[idx] = ch;
+        lastFixPal[idx] = pal;
+        if (ch <= 32 || ch >= 128) continue;
+        const cx = col * CELL_W + CELL_W * 0.5;
+        const txt = String.fromCharCode(ch);
+        fixCtx.fillStyle = palShCss[pal];
+        fixCtx.fillText(txt, cx + shOff, cy + shOff);
+        fixCtx.fillText(txt, cx - 1, cy - 1);
+        fixCtx.fillStyle = palFgCss[pal];
+        fixCtx.fillText(txt, cx, cy);
       }
     }
 
-    ctx.drawImage(fixCanvas, OX, 0);
+    ctx.drawImage(fixCanvas, OX | 0, 0);
 
     fpsCount++;
   };
 
   // ---- Gamepads (1P & 2P — Xbox, LG TV USB/BT, PS4/PS5, 8BitDo) ----
 
+  let _gpOutP = 0, _gpOutSt = 0, _gpOutCombo = false;
   function readPad(gp) {
     let p = 0;
     let st = 0;
-    const axX = gp.axes[0] || 0;
-    const axY = gp.axes[1] || 0;
+    const ax = gp.axes;
+    const bt = gp.buttons;
+    const axX = ax[0] || 0;
+    const axY = ax[1] || 0;
     const dz = 0.28;
-    if (axY < -dz || gp.buttons[12]?.pressed) p |= CNT.UP;
-    if (axY >  dz || gp.buttons[13]?.pressed) p |= CNT.DOWN;
-    if (axX < -dz || gp.buttons[14]?.pressed) p |= CNT.LEFT;
-    if (axX >  dz || gp.buttons[15]?.pressed) p |= CNT.RIGHT;
+    if (axY < -dz || (bt[12] && bt[12].pressed)) p |= CNT.UP;
+    if (axY >  dz || (bt[13] && bt[13].pressed)) p |= CNT.DOWN;
+    if (axX < -dz || (bt[14] && bt[14].pressed)) p |= CNT.LEFT;
+    if (axX >  dz || (bt[15] && bt[15].pressed)) p |= CNT.RIGHT;
 
-    if (gp.buttons[0]?.pressed) p |= CNT.A;
-    if (gp.buttons[1]?.pressed) p |= CNT.B;
-    if (gp.buttons[2]?.pressed) p |= CNT.C;
-    if (gp.buttons[3]?.pressed) p |= CNT.D;
-    if (gp.buttons[9]?.pressed) st |= 1;
-    if (gp.buttons[8]?.pressed) st |= 2;
-    return { p, st, combo: !!(gp.buttons[4]?.pressed && gp.buttons[5]?.pressed) };
+    if (bt[0] && bt[0].pressed) p |= CNT.A;
+    if (bt[1] && bt[1].pressed) p |= CNT.B;
+    if (bt[2] && bt[2].pressed) p |= CNT.C;
+    if (bt[3] && bt[3].pressed) p |= CNT.D;
+    if (bt[9] && bt[9].pressed) st |= 1;
+    if (bt[8] && bt[8].pressed) st |= 2;
+    _gpOutP = p;
+    _gpOutSt = st;
+    _gpOutCombo = !!(bt[4] && bt[4].pressed && bt[5] && bt[5].pressed);
   }
 
   function updateGamepadState() {
-    const raw = navigator.getGamepads ? navigator.getGamepads() : [];
-    const pads = [];
-    for (let i = 0; i < raw.length; i++) {
-      if (raw[i] && raw[i].connected) pads.push(raw[i]);
+    let gp1 = 0, gp2 = 0, st = 0, combo = false;
+    let count = 0;
+    let pad0 = null, pad1 = null;
+    if (navigator.getGamepads) {
+      const raw = navigator.getGamepads();
+      for (let i = 0; i < raw.length; i++) {
+        const g = raw[i];
+        if (g && g.connected) {
+          if (count === 0) pad0 = g;
+          else if (count === 1) pad1 = g;
+          count++;
+        }
+      }
     }
-    if (pads.length !== gamepadsConnected) {
-      gamepadsConnected = pads.length;
-      if (pads.length > 0) {
-        gamepadBadge.textContent = pads.length >= 2 ? '🎮 2P' : '🎮 1P';
+    if (count !== gamepadsConnected) {
+      gamepadsConnected = count;
+      if (count > 0) {
+        gamepadBadge.textContent = count >= 2 ? '🎮 2P' : '🎮 1P';
         gamepadBadge.classList.remove('hidden');
         if (!isTouchDevice) {
           setTouchEnabled(false);
@@ -580,20 +602,19 @@
       }
     }
 
-    let gp1 = 0, gp2 = 0, st = 0, combo = false;
-    if (pads[0]) {
-      const r = readPad(pads[0]);
-      gp1 = r.p;
-      if (r.st & 1) st |= STAT.START1;
-      if (r.st & 2) st |= STAT.SELECT1;
-      if (r.combo) combo = true;
+    if (pad0) {
+      readPad(pad0);
+      gp1 = _gpOutP;
+      if (_gpOutSt & 1) st |= STAT.START1;
+      if (_gpOutSt & 2) st |= STAT.SELECT1;
+      if (_gpOutCombo) combo = true;
     }
-    if (pads[1]) {
-      const r = readPad(pads[1]);
-      gp2 = r.p;
-      if (r.st & 1) st |= STAT.START2;
-      if (r.st & 2) st |= STAT.SELECT2;
-      if (r.combo) combo = true;
+    if (pad1) {
+      readPad(pad1);
+      gp2 = _gpOutP;
+      if (_gpOutSt & 1) st |= STAT.START2;
+      if (_gpOutSt & 2) st |= STAT.SELECT2;
+      if (_gpOutCombo) combo = true;
     }
 
     if (combo && !prevHelpCombo) {
@@ -632,17 +653,21 @@
     lastTick = now;
     accum += dt;
 
-    if (accum >= FRAME_MS - 0.5 && window.__neoNextFrame) {
+    // Tolérance 3.5 ms pour absorber la gigue vsync 60 Hz sur TV sans sauter d'image (tout en bloquant le 120 Hz)
+    if (accum >= FRAME_MS - 3.5 && window.__neoNextFrame) {
       accum -= FRAME_MS;
-      if (accum > FRAME_MS * 2) accum = 0;
+      if (accum < 0) accum = 0;
+      else if (accum > FRAME_MS) accum = FRAME_MS;
       const wake = window.__neoNextFrame;
       window.__neoNextFrame = null;
       wake(packedInput);
     }
 
     if (now - fpsStamp >= 500) {
-      const fps = Math.round((fpsCount * 1000) / (now - fpsStamp));
-      fpsCounter.textContent = `${fps} FPS`;
+      if (!arcadeRoot.classList.contains('hud-hidden')) {
+        const fps = Math.round((fpsCount * 1000) / (now - fpsStamp));
+        fpsCounter.textContent = `${fps} FPS`;
+      }
       fpsCount = 0;
       fpsStamp = now;
     }
@@ -817,7 +842,14 @@
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.decoding = 'async';
-      img.onload = () => resolve(img);
+      img.onload = () => {
+        // createImageBitmap verrouille l'atlas en texture GPU (évite le redécodage WebP à la volée sur TV LG)
+        if (typeof window.createImageBitmap === 'function') {
+          window.createImageBitmap(img).then(resolve).catch(() => resolve(img));
+        } else {
+          resolve(img);
+        }
+      };
       img.onerror = () => reject(new Error(`Impossible de charger ${url}`));
       img.src = url;
     });
