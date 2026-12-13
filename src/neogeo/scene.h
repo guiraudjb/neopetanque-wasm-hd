@@ -12,8 +12,8 @@
 #define HW_SOL     37          /* 20 sprites : sol en perspective (défile avec la caméra) */
 #define HW_ABORDS  57          /* 20 sprites : abords, du bout du terrain à l'horizon */
 #define HW_POUTRE  77          /* 20 sprites : poutre en bois au bout du terrain */
-#define HW_BORDS   97          /* 64 sprites : planches de bordure sur les côtés */
-#define HW_MONDE   161         /* objets du monde, triés */
+#define HW_BORDS   97          /* 96 sprites : 48 planches gauche + 48 planches droite (16:9 complet) */
+#define HW_MONDE   193         /* objets du monde, triés */
 #define SCENE_MIROIR 0x8000    /* à ajouter au numéro de sprite : dessiné retourné */
 #define HW_HUD     320         /* IHM en sprites (jauge, carte), au-dessus de tout */
 #define HW_MAX     381

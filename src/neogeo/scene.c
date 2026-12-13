@@ -22,7 +22,15 @@ static u8 terrain_courant;
    COS : cosinus de l'inclinaison (x256), pour espacer les morceaux le long de la ligne. */
 static const s16 SEUILS[15] = { -934, -525, -344, -236, -160, -100, -48, 0, 48, 100, 160, 236, 344, 525, 934 };
 static const u8 COS[16] = { 44, 90, 133, 171, 204, 229, 246, 255, 255, 246, 229, 204, 171, 133, 90, 44 };
-#define NB_MORCEAUX 64
+#define NB_MORCEAUX_COTE 48
+#define NB_MORCEAUX (NB_MORCEAUX_COTE * 2)
+#ifdef WEB_WASM
+#define BORD_X_MIN (-56)
+#define BORD_X_MAX (ECRAN_L + 56)
+#else
+#define BORD_X_MIN (-16)
+#define BORD_X_MAX (ECRAN_L + 16)
+#endif
 
 void scene_decor(int terrain)
 {
@@ -57,19 +65,24 @@ void scene_terrain(const Camera *c, fx demi_largeur, fx longueur)
     }
 
     /* Bordures : planches le long des deux côtés, du bout du terrain jusqu'en bas de l'écran.
-       La ligne de côté est droite à l'écran : on la parcourt par petits pas, un morceau de
-       planche à chaque pas, réduit selon la distance. */
+       Chaque côté a son propre budget de 48 morceaux (la gauche ne peut jamais priver la droite). */
     for (cote = -1; cote <= 1; cote += 2) {
-        s16 x1, y1, x2, y2, k = 0;
-        s32 pente, py8, depart8;
+        s16 x1, y1, k = 0;
+        s32 pente, py8, depart8, l8, h8;
         fx xs = cote < 0 ? -demi_largeur : demi_largeur;
-        if (!camera_projeter(c, xs, fin, 0, &x1, &y1)) continue;
-        if (!camera_projeter(c, xs, c->y + (c->sens > 0 ? FX(3.0) : -FX(3.0)), 0, &x2, &y2)) continue;
-        if (y2 <= y1) continue;
-        pente = ((s32)(x2 - x1) << 8) / (s32)(y2 - y1);       /* pixels par ligne, x256 */
+        fx lat = c->sens > 0 ? xs - c->x : c->x - xs;
+        u16 hw_fin = cote < 0 ? (u16)(HW_BORDS + NB_MORCEAUX_COTE) : (u16)(HW_BORDS + NB_MORCEAUX);
+        hw = cote < 0 ? HW_BORDS : (u16)(HW_BORDS + NB_MORCEAUX_COTE);
+        h8 = c->h >> 8;
+        if (h8 <= 0 || !camera_projeter(c, xs, fin, 0, &x1, &y1)) {
+            video_masquer(hw, hw_fin);
+            continue;
+        }
+        l8 = lat >> 8;
+        pente = (l8 << 8) / h8;                               /* pixels par ligne, x256 */
         while (k < 15 && pente > SEUILS[k]) k++;
         depart8 = py8 = (s32)y1 << 8;
-        while (hw < HW_BORDS + NB_MORCEAUX) {
+        while (hw < hw_fin) {
             s16 py = (s16)(py8 >> 8), px;
             u16 z = (u16)((py - HORIZON) * 6);
             s32 pas;
@@ -77,16 +90,16 @@ void scene_terrain(const Camera *c, fx demi_largeur, fx longueur)
             if (z > 255) z = 255;
             if (z < 24) z = 24;
             px = (s16)(x1 + (((py8 - depart8) * pente) >> 16));
-            if ((pente >= 0 && px > ECRAN_L + 16) || (pente < 0 && px < -16)) break;
-            if (px > -16 && px < ECRAN_L + 16) {
+            if ((pente >= 0 && px > BORD_X_MAX) || (pente < 0 && px < BORD_X_MIN)) break;
+            if (px > BORD_X_MIN && px < BORD_X_MAX) {
                 s16 w = (s16)((z >> 4) + 1), h = (s16)((16 * (z + 1)) >> 8);
                 hw = video_sprite(hw, SPR_BORD_0 + k, (s16)(px - w / 2), (s16)(py - h / 2), (u8)z);
             }
             pas = (s32)(1 + (11 * z) / 255) * COS[k];         /* ~70 % d'un morceau, en lignes x256 */
             py8 += pas < 64 ? 64 : pas;
         }
+        video_masquer(hw, hw_fin);
     }
-    video_masquer(hw, HW_BORDS + NB_MORCEAUX);
 }
 
 void scene_cacher_decor(void)
