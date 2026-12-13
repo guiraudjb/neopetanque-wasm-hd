@@ -168,9 +168,54 @@
   let logoDef = -1;
   let hdAtlases = [];
   let hdSprites = [];
+  let bouleStrips = {};
   let wideSet = new Set();
   let tileWideSet = new Set();
   let running = false;
+
+  // Pré-calcule 16 rotations nettes (0..337.5°) pour boule, boule_rouge et cochonnet dans de petites bandes dédiées :
+  // zéro ctx.setTransform() pendant le jeu -> zéro lag et zéro bug de découpe/transparence sur LG webOS.
+  function buildBouleStrips() {
+    bouleStrips = {};
+    const defs = [
+      { def: 14, sz: 96 }, // SPR_BOULE
+      { def: 15, sz: 96 }, // SPR_BOULE_ROUGE
+      { def: 16, sz: 64 }, // SPR_COCHONNET
+    ];
+    for (const { def, sz } of defs) {
+      const rect = hdSprites[def];
+      if (!rect) continue;
+      const atlas = hdAtlases[rect[0]];
+      if (!atlas) continue;
+
+      // Isoler d'abord la boule dans un carré propre (aucun pixel voisin de l'atlas)
+      const iso = document.createElement('canvas');
+      iso.width = sz;
+      iso.height = sz;
+      const ictx = iso.getContext('2d');
+      ictx.imageSmoothingEnabled = true;
+      ictx.imageSmoothingQuality = 'high';
+      ictx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], 0, 0, sz, sz);
+
+      // Générer la bande horizontale de 16 angles (16 * sz x sz)
+      const strip = document.createElement('canvas');
+      strip.width = sz * 16;
+      strip.height = sz;
+      const sctx = strip.getContext('2d');
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = 'high';
+      const half = sz * 0.5;
+      for (let k = 0; k < 16; k++) {
+        const ang = (k * Math.PI * 2) / 16;
+        sctx.save();
+        sctx.translate(k * sz + half, half);
+        sctx.rotate(ang);
+        sctx.drawImage(iso, -half, -half, sz, sz);
+        sctx.restore();
+      }
+      bouleStrips[def] = { canvas: strip, sz };
+    }
+  }
 
   // Inputs
   let keyP1 = 0;
@@ -199,15 +244,6 @@
   let currentMusic = null;
   let musicTimer = null;
   let musicVoices = [null, null, null, null];
-
-  // Table trigonométrique précalculée 0..255 pour la rotation GPU des boules (zéro Math.sin/cos par frame)
-  const COS256 = new Float32Array(256);
-  const SIN256 = new Float32Array(256);
-  for (let i = 0; i < 256; i++) {
-    const a = (i * Math.PI * 2) / 256;
-    COS256[i] = Math.cos(a);
-    SIN256[i] = Math.sin(a);
-  }
 
   // Cache couleurs CSS pour palettes texte & fond (zéro allocation string par frame)
   const palFgCss = new Array(16).fill('#ffffff');
@@ -471,14 +507,14 @@
       const dh = ((outH * SCALE_U) + 0.5) | 0;
       if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
 
-      if (angle !== 0) {
-        const c = COS256[angle];
-        const s = SIN256[angle];
-        const hw = dw * 0.5;
-        const hh = dh * 0.5;
-        ctx.setTransform(c, s, -s, c, dx + hw, dy + hh);
-        ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], -hw, -hh, dw, dh);
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const stripInfo = bouleStrips[def];
+      if (stripInfo) {
+        // Carré parfait (side = dh) pour éviter tout effet ovale (zoom H Neo Geo quantifié) + zéro setTransform
+        const side = dh;
+        const bx = (dx + ((dw - side) >> 1)) | 0;
+        const frame = (angle >>> 4) & 15;
+        const sz = stripInfo.sz;
+        ctx.drawImage(stripInfo.canvas, frame * sz, 0, sz, sz, bx, dy, side, side);
       } else if (miroir) {
         ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
         ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], 0, 0, dw, dh);
@@ -931,6 +967,7 @@
           return img;
         })
       );
+      buildBouleStrips();
 
       // Précharger les 10 bruitages MP3 en arrière-plan
       Promise.all(
