@@ -71,7 +71,7 @@ def classify_sprite(name):
                         "SPR_CHIEN_", "SPR_CANARD_", "SPR_GOELAND_", "SPR_CINE_SOUCHE",
                         "SPR_CINE_BUCHE", "SPR_CINE_OEUF")):
         return 0
-    if any(p in name for p in ("_POINTE_", "_TIR_", "_ATTENTE", "_JOIE", "_DECEPTION")):
+    if any(p in name for p in ("_POINTE_", "_TIR_", "_ATTENTE")):
         return 1
     return 2
 
@@ -139,6 +139,30 @@ def main():
         nh = max(4, min(ATLAS_MAX - 2 * PAD, round(h * sf)))
         unique_imgs[idx] = resize_premult(crop, nw, nh)
         unique_group[idx] = classify_sprite(name)
+
+    # Extra frames d'animation (réactions joie/déception) -> placées dans le groupe 2 (0 Mo en gameplay actif)
+    anim_hd = manifest_hd.get("anim", {})
+    anim_keys_map = {}
+    for k_str, flist in anim_hd.items():
+        did = int(k_str)
+        name = names.get(did, f"SPR_{did}")
+        refs = []
+        for fi, rect in enumerate(flist):
+            key = tuple(rect)
+            if key in rect_to_first:
+                refs.append(rect_to_first[key])
+            else:
+                akey = ("anim", did, fi)
+                rect_to_first[key] = akey
+                a_i, x, y, w, h = rect
+                crop = src_atlases[a_i].crop((x, y, x + w, y + h))
+                sf = scale_factor_for(name, w, h)
+                nw = max(4, min(ATLAS_MAX - 2 * PAD, round(w * sf)))
+                nh = max(4, min(ATLAS_MAX - 2 * PAD, round(h * sf)))
+                unique_imgs[akey] = resize_premult(crop, nw, nh)
+                unique_group[akey] = 2
+                refs.append(akey)
+        anim_keys_map[k_str] = refs
 
     # Emballage par groupe (0: terrain/gameplay, 1: persos, 2: intros/cinés) en atlas 1024x1024 max
     atlases = []
@@ -231,9 +255,15 @@ def main():
     total_sprites = len(manifest_hd["sprites"])
     manifest_sprites = [None] * total_sprites
     for idx, rect in placements.items():
-        manifest_sprites[idx] = rect
+        if isinstance(idx, int):
+            manifest_sprites[idx] = rect
     for idx, target_idx in aliases.items():
         manifest_sprites[idx] = placements[target_idx]
+
+    anim_tv = {
+        k_str: [placements[ref] for ref in refs]
+        for k_str, refs in anim_keys_map.items()
+    }
 
     h = hashlib.sha256()
     for name in atlas_names:
@@ -248,6 +278,7 @@ def main():
         "wide": manifest_hd.get("wide", []),
         "tileWide": manifest_hd.get("tileWide", []),
         "rot": rot_manifest,
+        "anim": anim_tv,
     }
     with open(os.path.join(OUT_TV, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest_tv, f, separators=(",", ":"))

@@ -330,6 +330,7 @@
   let hdAtlases = [];
   let hdSprites = [];
   let hdRot = [];
+  let hdAnim = [];
   let wideSet = new Set();
   let tileWideSet = new Set();
   let running = false;
@@ -604,15 +605,15 @@
         const off = sprBase + i * SPR_CMD_BYTES;
         const o16 = off >>> 1;
         const def = u16[o16];
-        const rect = hdSprites[def];
-        if (!rect) continue;
-
         const x = i16[o16 + 1];
         const y = i16[o16 + 2];
         const outW = u16[o16 + 3];
         const outH = u16[o16 + 4];
         const miroir = u8[off + 10];
         const angle = u8[off + 11];
+        const animFrames = hdAnim[def];
+        const rect = animFrames ? animFrames[angle % animFrames.length] : hdSprites[def];
+        if (!rect) continue;
 
         const isWide = wideSet.has(def);
         const isTileWide = tileWideSet.has(def);
@@ -698,15 +699,15 @@
         const off = sprBase + i * SPR_CMD_BYTES;
         const o16 = off >>> 1;
         const def = u16[o16];
-        const rect = hdSprites[def];
-        if (!rect) continue;
-
         const x = i16[o16 + 1];
         const y = i16[o16 + 2];
         const outW = u16[o16 + 3];
         const outH = u16[o16 + 4];
         const miroir = u8[off + 10];
         const angle = u8[off + 11];
+        const animFrames = hdAnim[def];
+        const rect = animFrames ? animFrames[angle % animFrames.length] : hdSprites[def];
+        if (!rect) continue;
 
         const atlas = hdAtlases[rect[0]];
         if (!atlas) continue;
@@ -1226,6 +1227,10 @@
       hdRot = [];
       if (manifest.rot) {
         for (const [k, v] of Object.entries(manifest.rot)) hdRot[Number(k)] = v;
+      }
+      hdAnim = [];
+      if (manifest.anim) {
+        for (const [k, v] of Object.entries(manifest.anim)) hdAnim[Number(k)] = v;
       }
       wideSet = new Set(manifest.wide || []);
       tileWideSet = new Set(manifest.tileWide || []);

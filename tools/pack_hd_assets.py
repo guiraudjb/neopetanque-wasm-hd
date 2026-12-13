@@ -67,12 +67,16 @@ def chroma_key_hd(im, fond_extra=None):
     bords_m = set(np.unique(np.concatenate([etiq_m[0], etiq_m[-1], etiq_m[:, 0], etiq_m[:, -1]]))) - {0}
     fond = np.isin(etiq_m, list(bords_m)) if bords_m else np.zeros_like(magenta)
 
-    # Poches magenta vives enfermées (entre jambes, sous un bras)
+    # Poches magenta enfermées (entre jambes, sous un bras, mains sur la tête/hanches)
     vif = (r > 155) & (b > 145) & (g * 20 < np.minimum(r, b) * 9) & ~fond
+    if fond.any():
+        bg_med = np.median(rgb[fond], axis=0).astype(np.int32)
+        dist_bg = np.abs(r - bg_med[0]) + np.abs(g - bg_med[1]) + np.abs(b - bg_med[2])
+        vif = vif | ((dist_bg <= 64) & (g * 10 < np.minimum(r, b) * 7) & ~fond)
     etiq, n = ndimage.label(vif)
     if n:
         tailles = ndimage.sum(np.ones_like(etiq), etiq, range(1, n + 1))
-        min_area = max(120, int((w * h) * 0.00025))
+        min_area = max(90, int((w * h) * 0.00018))
         vif = np.isin(etiq, 1 + np.nonzero(tailles >= min_area)[0])
     fond = fond | vif
 
@@ -607,7 +611,7 @@ def render_proc_hd(nom, taille):
 
 # ---------------------------------------------------------------- empaquetage en atlas WebP
 
-def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir):
+def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_frames=None):
     """Empaquette les images RGBA dans des atlas WebP <= 2048x2048 (shelf packing trié par hauteur)."""
     os.makedirs(out_dir, exist_ok=True)
     # Nettoyer les anciens atlas
@@ -615,7 +619,12 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir):
         if f.startswith("atlas_") and f.endswith(".webp"):
             os.remove(os.path.join(out_dir, f))
 
-    items = sorted(images_by_idx.items(), key=lambda kv: (-kv[1].height, -kv[1].width))
+    items = list(images_by_idx.items())
+    if anim_frames:
+        for idx, flist in anim_frames.items():
+            for k, fim in enumerate(flist[:-1]):  # dernière frame = images_by_idx[idx]
+                items.append((("anim", idx, k), fim))
+    items.sort(key=lambda kv: (-kv[1].height, -kv[1].width))
     atlases = []        # list of PIL.Image
     placements = {}     # sprite_idx -> [atlas_idx, x, y, w, h]
 
@@ -722,12 +731,20 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir):
         atlas_names.append(name)
         print(f"  {name}: {a_im.width}x{a_im.height} ({sz / 1024:.0f} Ko)")
 
-    total_sprites = max(max(placements.keys()), max(aliases.keys(), default=0)) + 1
+    int_keys = [k for k in placements.keys() if isinstance(k, int)]
+    total_sprites = max(max(int_keys), max(aliases.keys(), default=0)) + 1
     manifest_sprites = [None] * total_sprites
-    for idx, rect in placements.items():
-        manifest_sprites[idx] = rect
+    for idx in int_keys:
+        manifest_sprites[idx] = placements[idx]
     for idx, target_idx in aliases.items():
         manifest_sprites[idx] = placements[target_idx]
+
+    anim_manifest = {}
+    if anim_frames:
+        for idx, flist in sorted(anim_frames.items()):
+            anim_manifest[str(idx)] = [
+                placements[("anim", idx, k)] for k in range(len(flist) - 1)
+            ] + [placements[idx]]
 
     h = hashlib.sha256()
     for name in atlas_names:
@@ -741,6 +758,7 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir):
         "wide": sorted(wide_ids),
         "tileWide": sorted(tile_wide_ids),
         "rot": rot_manifest,
+        "anim": anim_manifest,
     }
     m_path = os.path.join(out_dir, "manifest.json")
     with open(m_path, "w", encoding="utf-8") as f:
@@ -846,6 +864,47 @@ def main():
                 toile.paste(petit, (ox, oy), petit)
                 images[idx] = toile
 
+    # 1c) Pré-traitement groupé des réactions animées Wan 2.2 (joie & déception, 6 frames -> boîte unifiée)
+    anim_frames = {}
+    for perso in ("fanny", "marius", "kader", "lucien"):
+        for emo in ("joie", "deception"):
+            sid = f"{perso}_{emo}"
+            if sid not in by_id:
+                continue
+            fpaths = [os.path.join(HD_BRUT, f"{sid}_{k}.png") for k in range(1, 7)]
+            if not all(os.path.exists(fp) for fp in fpaths):
+                continue
+            raw_list = []
+            boxes = []
+            for fp in fpaths:
+                rgba = chroma_key_hd(Image.open(fp))
+                hd_hits += 1
+                bb = rgba.getbbox()
+                if bb:
+                    boxes.append(bb)
+                raw_list.append(rgba)
+            if boxes:
+                ux0 = min(b[0] for b in boxes)
+                uy0 = min(b[1] for b in boxes)
+                ux1 = max(b[2] for b in boxes)
+                uy1 = max(b[3] for b in boxes)
+                idx, sp = by_id[sid]
+                tl, th = sp["taille"]
+                tw, th_px = round(tl * SPRITE_SCALE), round(th * SPRITE_SCALE)
+                k = min(tw / max(1, ux1 - ux0), th_px / max(1, uy1 - uy0))
+                nw, nh = max(1, round((ux1 - ux0) * k)), max(1, round((uy1 - uy0) * k))
+                ox = (tw - nw) // 2
+                oy = th_px - nh
+                packed_list = []
+                for rgba in raw_list:
+                    crop = rgba.crop((ux0, uy0, ux1, uy1))
+                    petit = resize_premult(crop, nw, nh, sharpen=True)
+                    toile = Image.new("RGBA", (tw, th_px), (0, 0, 0, 0))
+                    toile.paste(petit, (ox, oy), petit)
+                    packed_list.append(toile)
+                images[idx] = packed_list[-1]
+                anim_frames[idx] = packed_list
+
     # 2) Décors (illustrations peintes 1280x448 -> panoramique 16:9 1920x540 HD)
     wide_ids = set()
     tile_wide_ids = set()
@@ -928,8 +987,8 @@ def main():
             elif s["proc"].startswith("bande_intro") or s["proc"] in ("cine_vitesse", "cine_sol"):
                 tile_wide_ids.add(idx)
 
-    print(f"Sprites HD Krea2/Canon utilisés : {hd_hits}, fallbacks : {hd_fallbacks}")
-    pack_atlases(images, aliases, wide_ids, tile_wide_ids, OUT_DIR)
+    print(f"Sprites HD Krea2/Canon utilisés : {hd_hits}, fallbacks : {hd_fallbacks}, anims réactions : {len(anim_frames)}")
+    pack_atlases(images, aliases, wide_ids, tile_wide_ids, OUT_DIR, anim_frames=anim_frames)
 
 
 if __name__ == "__main__":

@@ -1470,20 +1470,31 @@ static void dessiner(void)
                       camera_zoom(FX(1.75), d, 112), d - FX(0.05));
     }
 
-    /* Gros plan de réaction, au premier plan en bas de l'écran (pas pendant le ralenti).
-       Joie : le personnage sautille ; déception : il s'affaisse un peu. */
+    /* Gros plan de réaction animé (6 images HD par personnage et émotion), au premier plan en bas.
+       Joie : poings levés + sautillement joyeux ; déception : geste de dépit + léger affaissement. */
     if (J.reac < NB_POSES && J.etat != E_RALENTI) {
+        static const u8 JOIE_BOUCLE[4] = { 5, 4, 3, 4 };
         s16 dy;
         u16 t = J.reac_t++;
-        if (J.reac == POSE_JOIE) { u16 k = t % 20; dy = (s16)-(k < 10 ? k : 20 - k) * 2; }
-        else dy = t < 12 ? (s16)(t / 3) : 4;
+        u8 af;
+        if (J.reac == POSE_JOIE) {
+            u16 k = t % 24;
+            dy = (s16)-(k < 12 ? k : 24 - k);
+            af = t < 20 ? (u8)(t / 4) : JOIE_BOUCLE[((t - 20) / 7) & 3];
+        } else {
+            dy = t < 12 ? (s16)(t / 3) : 4;
+            af = t < 20 ? (u8)(t / 4) : (u8)((((t - 20) / 18) & 1) ? 4 : 5);
+        }
         /* entrée par le bas pendant les 8 premières images */
         if (t < 8) dy += (s16)((8 - t) * 14);
-        scene_ajouter(SPR_PERSO(J.reac_perso, J.reac), J.reac2 < NB_POSES ? 72 : 52,
-                      (s16)(228 + dy), ZOOM_PLEIN, FX(0.01));
-        if (J.reac2 < NB_POSES)
-            scene_ajouter(SPR_PERSO(J.reac2_perso, J.reac2), 232,
-                          (s16)(228 + (t < 12 ? t / 3 : 4) + (t < 8 ? (8 - t) * 14 : 0)), ZOOM_PLEIN, FX(0.01));
+        scene_ajouter_rot(SPR_PERSO(J.reac_perso, J.reac), J.reac2 < NB_POSES ? 72 : 52,
+                          (s16)(228 + dy), ZOOM_PLEIN, FX(0.01), af);
+        if (J.reac2 < NB_POSES) {
+            u8 af2 = t < 20 ? (u8)(t / 4) : (u8)((((t - 20) / 18) & 1) ? 4 : 5);
+            scene_ajouter_rot(SPR_PERSO(J.reac2_perso, J.reac2), 232,
+                              (s16)(228 + (t < 12 ? t / 3 : 4) + (t < 8 ? (8 - t) * 14 : 0)),
+                              ZOOM_PLEIN, FX(0.01), af2);
+        }
     }
 
     if (MODE_EPREUVE) dessiner_epreuve();
