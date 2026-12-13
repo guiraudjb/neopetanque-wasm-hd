@@ -807,6 +807,45 @@ def main():
         if att in by_id and p1 in by_id:
             aliases[by_id[att][0]] = by_id[p1][0]
 
+    # 1b) Pré-traitement groupé des intros animées Wan 2.2 (boîte englobante unifiée -> zéro tremblement)
+    for perso in ("fanny", "marius", "kader", "lucien"):
+        intro_ids = [f"intro_{perso}_{k}" for k in range(1, 8) if f"intro_{perso}_{k}" in by_id]
+        if not intro_ids:
+            continue
+        raw_rgbas = {}
+        boxes = []
+        for fid in intro_ids:
+            p_hd = os.path.join(HD_BRUT, f"{fid}.png")
+            if os.path.exists(p_hd):
+                im = Image.open(p_hd)
+                hd_hits += 1
+            else:
+                im = Image.open(os.path.join(SRC_ASSETS, by_id[fid][1]["fichier"]))
+                hd_fallbacks += 1
+            rgba = chroma_key_hd(im)
+            bb = rgba.getbbox()
+            if bb:
+                boxes.append(bb)
+            raw_rgbas[fid] = rgba
+        if boxes:
+            ux0 = min(b[0] for b in boxes)
+            uy0 = min(b[1] for b in boxes)
+            ux1 = max(b[2] for b in boxes)
+            uy1 = max(b[3] for b in boxes)
+            tl, th = by_id[intro_ids[0]][1]["taille"]
+            tw, th_px = round(tl * INTRO_SCALE), round(th * INTRO_SCALE)
+            k = min(tw / max(1, ux1 - ux0), th_px / max(1, uy1 - uy0))
+            nw, nh = max(1, round((ux1 - ux0) * k)), max(1, round((uy1 - uy0) * k))
+            ox = (tw - nw) // 2
+            oy = th_px - nh
+            for fid, rgba in raw_rgbas.items():
+                idx = by_id[fid][0]
+                crop = rgba.crop((ux0, uy0, ux1, uy1))
+                petit = resize_premult(crop, nw, nh, sharpen=True)
+                toile = Image.new("RGBA", (tw, th_px), (0, 0, 0, 0))
+                toile.paste(petit, (ox, oy), petit)
+                images[idx] = toile
+
     # 2) Décors (illustrations peintes 1280x448 -> panoramique 16:9 1920x540 HD)
     wide_ids = set()
     tile_wide_ids = set()

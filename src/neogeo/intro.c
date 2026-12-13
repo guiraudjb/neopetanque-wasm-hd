@@ -77,8 +77,8 @@ int intro_perso(u8 perso, const char *l1, const char *l2)
         /* Étincelle du clin d'œil de Fanny, au coin de l'œil fermé. */
         if (perso == FANNY && t >= 124 && t < 172) {
             u16 p = (u16)((t - 124) / 4) & 1;
-            hw = video_sprite(hw, p ? SPR_ETINCELLE_2 : SPR_ETINCELLE_1, PERSO_X + 96, PERSO_Y + 68, ZOOM_PLEIN);
-            hw = video_sprite(hw, p ? SPR_ETINCELLE_1 : SPR_ETINCELLE_2, PERSO_X + 108, PERSO_Y + 58, ZOOM_PLEIN);
+            hw = video_sprite(hw, p ? SPR_ETINCELLE_2 : SPR_ETINCELLE_1, PERSO_X + 46, PERSO_Y + 60, ZOOM_PLEIN);
+            hw = video_sprite(hw, p ? SPR_ETINCELLE_1 : SPR_ETINCELLE_2, PERSO_X + 34, PERSO_Y + 50, ZOOM_PLEIN);
         }
         video_masquer(hw, HW_INTRO_FIN);
         /* Éclair blanc à l'arrivée, puis le nom et le texte. */
