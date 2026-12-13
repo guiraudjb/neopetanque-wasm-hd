@@ -112,6 +112,24 @@
   const btnHelpClose = document.getElementById('btn-help-close');
   const virtualStick = document.getElementById('virtual-stick');
   const stickPuck = document.getElementById('stick-puck');
+  const keepAwakeVideo = document.getElementById('keep-awake');
+
+  let wakeLockSentinel = null;
+  function ensureKeepAwake() {
+    if (navigator.wakeLock && !wakeLockSentinel) {
+      navigator.wakeLock.request('screen').then((s) => {
+        wakeLockSentinel = s;
+        s.addEventListener('release', () => { wakeLockSentinel = null; });
+      }).catch(() => {});
+    }
+    if (keepAwakeVideo && keepAwakeVideo.paused) {
+      const p = keepAwakeVideo.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') ensureKeepAwake();
+  });
 
   // Filtrage bilinéaire GPU matériel (évite le ralentissement Lanczos CPU sur TV LG webOS)
   ctx.imageSmoothingEnabled = true;
@@ -355,6 +373,7 @@
   }
 
   function ensureAudio() {
+    ensureKeepAwake();
     const Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return;
     if (!audioCtx) {
@@ -908,6 +927,7 @@
       pktPtr = Module._web_get_frame_packet();
       logoDef = Module._web_get_logo_def();
       running = true;
+      ensureKeepAwake();
       lastTick = performance.now();
       screenOverlay.classList.add('hidden');
       audioUnlockBanner.classList.remove('hidden');
