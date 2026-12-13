@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Neo Pétanque HD — 1080p 60 FPS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="arcade-stage" class="arcade-root">
+    <header class="top-bar" id="top-bar">
+      <div class="brand">
+        <span class="brand-badge">HD 1080p</span>
+        <span class="brand-title">NEO PÉTANQUE</span>
+        <span class="status-pill" id="status-pill">
+          <span class="status-dot idle" id="status-dot"></span>
+          <span id="status-text">Initialisation…</span>
+        </span>
+        <span class="fps-counter" id="fps-counter">-- FPS</span>
+        <span class="gamepad-badge hidden" id="gamepad-badge">🎮 1P</span>
+      </div>
+      <div class="toolbar">
+        <button id="btn-audio" class="btn-icon active" title="Audio" aria-label="Audio">🔊</button>
+        <button id="btn-touch-toggle" class="btn-icon" title="Contrôles tactiles" aria-label="Contrôles tactiles">📱</button>
+        <button id="btn-fullscreen" class="btn-icon" title="Plein écran" aria-label="Plein écran">⛶</button>
+        <button id="btn-help" class="btn-icon" title="Commandes" aria-label="Commandes">?</button>
+      </div>
+    </header>
+
+    <main class="stage-main">
+      <div class="frame-1080p">
+        <div class="screen-wrapper" id="screen-wrapper">
+          <canvas id="screen" width="1440" height="1080"></canvas>
+
+          <div class="screen-overlay" id="screen-overlay">
+            <div class="overlay-card">
+              <div class="spinner"></div>
+              <h2 id="overlay-title">Neo Pétanque HD 1080p</h2>
+              <p id="overlay-desc">Chargement des sprites HD et du moteur WebAssembly…</p>
+              <div class="progress-track">
+                <div class="progress-bar" id="load-progress"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="audio-unlock-banner" class="audio-banner hidden" type="button">
+            🔊 Appuyez sur une touche, un bouton manette ou cliquez pour activer le son &amp; le plein écran
+          </button>
+
+          <div id="xbox-hint-banner" class="xbox-banner hidden" role="status">
+            <span>🎮 <strong>Xbox Edge</strong> : appuyez sur <strong>Menu (≡)</strong> → <em>Utiliser les commandes de jeu</em>. <strong>LB+RB</strong> : aide.</span>
+            <button id="btn-xbox-hint-close" class="btn-mini" type="button">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contrôles tactiles (Mobile / Tablette) -->
+      <div class="touch-layer" id="touch-layer" aria-hidden="true">
+        <div class="touch-top-row">
+          <button class="touch-pill" data-btn="START" type="button">START / PAUSE</button>
+        </div>
+        <div class="touch-bottom-row">
+          <div class="virtual-stick" id="virtual-stick">
+            <div class="stick-ring"></div>
+            <div class="stick-puck" id="stick-puck"></div>
+          </div>
+          <div class="arcade-buttons">
+            <button class="abtn abtn-a" data-btn="A" type="button">A</button>
+            <button class="abtn abtn-b" data-btn="B" type="button">B</button>
+            <button class="abtn abtn-c" data-btn="C" type="button">C</button>
+            <button class="abtn abtn-d" data-btn="D" type="button">D</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Commandes — Neo Pétanque HD 1080p</h3>
+        <button id="btn-help-close" class="btn-icon" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <div class="help-grid">
+        <div>
+          <h4>🎮 Manette (LG TV BT/USB, Xbox, PS)</h4>
+          <ul>
+            <li><strong>Stick / Croix</strong> : Diriger / Viser</li>
+            <li><strong>A / Croix</strong> : Valider / Lancer (A)</li>
+            <li><strong>B / Rond</strong> : Retour / Annuler (B)</li>
+            <li><strong>X / Carré</strong> : Vue / Caméra (C)</li>
+            <li><strong>Y / Triangle</strong> : Tir / Effet (D)</li>
+            <li><strong>Start / Menu</strong> : Pause / Start</li>
+            <li><strong>LB + RB</strong> : Afficher / masquer cette aide</li>
+          </ul>
+        </div>
+        <div>
+          <h4>📺 Télécommande LG / ⌨️ Clavier</h4>
+          <ul>
+            <li><strong>Flèches / WASD</strong> : Diriger / Viser</li>
+            <li><strong>OK (TV) · Espace / J / Z</strong> : Valider / Lancer (A)</li>
+            <li><strong>Retour / Vert · K / X / Échap</strong> : Retour (B)</li>
+            <li><strong>Jaune · L / C</strong> : Vue / Caméra (C)</li>
+            <li><strong>Bleu · I / V</strong> : Tir / Effet (D)</li>
+            <li><strong>Rouge / Play-Pause · Entrée / 1</strong> : Start / Pause</li>
+          </ul>
+        </div>
+      </div>
+      <p class="help-note">Rendu natif 1440×1080 accéléré GPU (sprites HD Krea2 + ADN Fanny Pétanque World Tour) — 60 FPS garantis sans émulation.</p>
+    </div>
+  </div>
+
+  <script src="core/neopetanque.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "Neo Pétanque HD 1080p",
+  "short_name": "NeoPétanque HD",
+  "description": "Neo Pétanque en WebAssembly natif HD 1080p (60 FPS) — Smart TV LG, Xbox, Mobile & PC",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090d16",
+  "theme_color": "#090d16"
+}

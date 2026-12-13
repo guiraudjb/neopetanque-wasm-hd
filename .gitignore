@@ -1,0 +1,17 @@
+# Generated WebAssembly binaries (built in CI or locally via tools/build_wasm.sh)
+web/core/
+
+# Raw 1024px Krea2 intermediates (packed into compact WebP atlases in web/assets/hd/)
+assets/hd_brut/
+
+# Local build & test artifacts
+build/
+*.o
+*.exe
+test_core
+
+# Python & OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
