@@ -84,14 +84,32 @@
   };
 
   const ua = navigator.userAgent || '';
+  const urlParams = new URLSearchParams(window.location.search || '');
+  const forceMode = (urlParams.get('mode') || '').toLowerCase();
   const isXbox = /xbox/i.test(ua);
-  const isSmartTV = isXbox || /web0s|webos|tizen|smart-?tv|googletv|android tv|crkey|aft[a-z]|netcast|viera|bravia/i.test(ua);
+  const isLGWebOS = !!(window.webOS || window.PalmSystem || window.NetCastBack) || /web0s|webos|lgbrowser|lgtv|netcast/i.test(ua);
+  const isLowMem = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2;
+  const isSmartTV = forceMode === 'tv' || (forceMode !== 'hd' && (isXbox || isLGWebOS || isLowMem || /tizen|smart-?tv|googletv|android tv|crkey|aft[a-z]|viera|bravia|hisense|philips|sonycebrowser|hbbtv/i.test(ua)));
+  const useTvPack = forceMode === 'tv' || (forceMode !== 'hd' && isSmartTV && !isXbox);
   const isTouchDevice = !isSmartTV && ((navigator.maxTouchPoints > 0) || ('ontouchstart' in window));
 
   // DOM
   const arcadeRoot = document.getElementById('arcade-stage');
   const canvas = document.getElementById('screen');
-  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // Renderer GPU : WebGL 1 prioritaire (batching GPU natif, zéro overhead Skia 2D sur TV LG),
+  // avec repli transparent vers Canvas 2D si WebGL indisponible.
+  let gl = null;
+  let ctx = null;
+  if (forceMode !== '2d') {
+    const glOpts = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false };
+    gl = canvas.getContext('webgl', glOpts) || canvas.getContext('experimental-webgl', glOpts);
+  }
+  if (!gl) {
+    ctx = canvas.getContext('2d', { alpha: false });
+  }
+  const useWebGL = !!gl;
+
   const screenOverlay = document.getElementById('screen-overlay');
   const overlayTitle = document.getElementById('overlay-title');
   const overlayDesc = document.getElementById('overlay-desc');
@@ -131,17 +149,150 @@
     if (document.visibilityState === 'visible') ensureKeepAwake();
   });
 
-  // Filtrage bilinéaire GPU matériel (évite le ralentissement Lanczos CPU sur TV LG webOS)
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'low';
+  // Filtrage bilinéaire GPU matériel (mode Canvas 2D fallback)
+  if (ctx) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'low';
+  }
 
-  // Calque texte hors-écran mis en cache (redessiné uniquement quand le texte change -> 100x plus rapide sur TV)
+  // Calque texte hors-écran mis en cache LIGNE PAR LIGNE (upload/blit uniquement des lignes non vides)
   const fixCanvas = document.createElement('canvas');
   const fixCtx = fixCanvas.getContext('2d');
+  const rowCanvas = document.createElement('canvas');
+  const rowCtx = rowCanvas.getContext('2d');
   const lastFixCh = new Uint8Array(FIX_ROWS * FIX_COLS);
   const lastFixPal = new Uint8Array(FIX_ROWS * FIX_COLS);
+  const rowHasText = new Uint8Array(FIX_ROWS);
   let fixDirtyForce = true;
   let is720p = isSmartTV && !isXbox;
+
+  // ---- État WebGL 1 (batching GPU sans allocation par image) ----
+  const GL_MAX_QUADS = 600;
+  let glProg = null;
+  let glVbo = null;
+  let glURes = null;
+  let glTextures = [];
+  let glTexW = [];
+  let glTexH = [];
+  let glFixTex = null;
+  let glFixW = 0;
+  let glFixH = 0;
+  let glWhiteTex = null;
+  const glVerts = new Float32Array(GL_MAX_QUADS * 24);
+  const glRunTex = new Int32Array(GL_MAX_QUADS);
+  const glRunStart = new Int32Array(GL_MAX_QUADS);
+  const glRunCount = new Int32Array(GL_MAX_QUADS);
+  let glVertCount = 0;
+  let glRunLen = 0;
+  let glCurTex = -1;
+
+  function initWebGL() {
+    if (!gl) return;
+    const vsSrc =
+      'attribute vec2 aPos;attribute vec2 aUv;uniform vec2 uRes;varying vec2 vUv;' +
+      'void main(){vec2 z=aPos/uRes;gl_Position=vec4(z.x*2.0-1.0,1.0-z.y*2.0,0.0,1.0);vUv=aUv;}';
+    const fsSrc =
+      'precision mediump float;uniform sampler2D uTex;varying vec2 vUv;' +
+      'void main(){gl_FragColor=texture2D(uTex,vUv);}';
+
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    glProg = prog;
+
+    glVbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, glVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, glVerts.byteLength, gl.DYNAMIC_DRAW);
+
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    const aUv = gl.getAttribLocation(prog, 'aUv');
+    gl.enableVertexAttribArray(aPos);
+    gl.enableVertexAttribArray(aUv);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 16, 0);
+    gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 16, 8);
+
+    glURes = gl.getUniformLocation(prog, 'uRes');
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
+
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    // Texture 1x1 blanche (pour le reflet métallique du logo en 1080p)
+    glWhiteTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, glWhiteTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 248, 200, 56]));
+
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
+  }
+
+  function glUploadAtlas(img) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    return tex;
+  }
+
+  function glRecreateFixTexture(w, h) {
+    if (!gl) return;
+    if (glFixTex) gl.deleteTexture(glFixTex);
+    glFixW = w;
+    glFixH = h;
+    glFixTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, glFixTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  }
+
+  function glPushQuad(texIdx, x0, y0, x1, y1, u0, v0, u1, v1) {
+    if (glVertCount + 6 > GL_MAX_QUADS * 6) return;
+    const b = glVertCount * 4;
+    glVerts[b]      = x0; glVerts[b + 1]  = y0; glVerts[b + 2]  = u0; glVerts[b + 3]  = v0;
+    glVerts[b + 4]  = x1; glVerts[b + 5]  = y0; glVerts[b + 6]  = u1; glVerts[b + 7]  = v0;
+    glVerts[b + 8]  = x0; glVerts[b + 9]  = y1; glVerts[b + 10] = u0; glVerts[b + 11] = v1;
+    glVerts[b + 12] = x1; glVerts[b + 13] = y0; glVerts[b + 14] = u1; glVerts[b + 15] = v0;
+    glVerts[b + 16] = x1; glVerts[b + 17] = y1; glVerts[b + 18] = u1; glVerts[b + 19] = v1;
+    glVerts[b + 20] = x0; glVerts[b + 21] = y1; glVerts[b + 22] = u0; glVerts[b + 23] = v1;
+
+    if (texIdx === glCurTex && glRunLen > 0) {
+      glRunCount[glRunLen - 1] += 6;
+    } else {
+      glRunTex[glRunLen] = texIdx;
+      glRunStart[glRunLen] = glVertCount;
+      glRunCount[glRunLen] = 6;
+      glRunLen++;
+      glCurTex = texIdx;
+    }
+    glVertCount += 6;
+  }
+
+  initWebGL();
+
+  function statusLabel() {
+    const res = is720p ? '720p' : '1080p';
+    const pack = useTvPack ? ' TV' : '';
+    const api = useWebGL ? 'WebGL' : '2D';
+    return `${res}${pack} · ${api} · 30 FPS`;
+  }
 
   function applyResolution(use720p) {
     is720p = !!use720p;
@@ -153,14 +304,24 @@
     OX = (CANVAS_W - VIRT_W * SCALE_U) / 2;
     CELL_W = (VIRT_W * SCALE_U) / FIX_COLS;
     CELL_H = CANVAS_H / FIX_ROWS;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'low';
-    fixCanvas.width = Math.ceil(VIRT_W * SCALE_U);
+    if (ctx) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'low';
+    }
+    const fw = Math.ceil(VIRT_W * SCALE_U);
+    fixCanvas.width = fw;
     fixCanvas.height = CANVAS_H;
+    rowCanvas.width = fw;
+    rowCanvas.height = Math.ceil(CELL_H);
+    if (gl) {
+      gl.viewport(0, 0, CANVAS_W, CANVAS_H);
+      gl.uniform2f(glURes, CANVAS_W, CANVAS_H);
+      glRecreateFixTexture(fw, CANVAS_H);
+    }
     fixDirtyForce = true;
     btnRes.textContent = is720p ? '720p' : '1080p';
     btnRes.classList.toggle('active', !is720p);
-    if (running) setStatus(is720p ? '720p 16:9 · 30 FPS' : '1080p 16:9 · 30 FPS', 'running');
+    if (running) setStatus(statusLabel(), 'running');
   }
 
   let Module = null;
@@ -427,86 +588,179 @@
     const bgRgba = u32[base32 + (OFF_BG_RGBA >>> 2)];
     const sprCount = u32[base32 + (OFF_SPR_COUNT >>> 2)];
     const logoShine = u32[base32 + (OFF_LOGO_SHINE >>> 2)];
-
-    // 1. Fond (cache string CSS)
-    if (bgRgba !== lastBgRaw) {
-      lastBgRaw = bgRgba;
-      lastBgCss = u32ToCss(bgRgba);
-    }
-    ctx.fillStyle = lastBgCss;
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-    // 2. Sprites HD ordonnés (LSPC 0..383) — coordonnées entières + setTransform sans save/restore
     const sprBase = pktPtr + OFF_SPRITES;
-    for (let i = 0; i < sprCount; i++) {
-      const off = sprBase + i * SPR_CMD_BYTES;
-      const o16 = off >>> 1;
-      const def = u16[o16];
-      const rect = hdSprites[def];
-      if (!rect) continue;
 
-      const x = i16[o16 + 1];
-      const y = i16[o16 + 2];
-      const outW = u16[o16 + 3];
-      const outH = u16[o16 + 4];
-      const miroir = u8[off + 10];
-      const angle = u8[off + 11];
+    if (useWebGL) {
+      // ---- CHEMIN WEBGL 1 (batching GPU natif, zéro Skia 2D, 1 seul upload VBO par image) ----
+      gl.clearColor((bgRgba & 0xff) / 255, ((bgRgba >>> 8) & 0xff) / 255, ((bgRgba >>> 16) & 0xff) / 255, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
 
-      const atlas = hdAtlases[rect[0]];
-      if (!atlas) continue;
+      glVertCount = 0;
+      glRunLen = 0;
+      glCurTex = -1;
+      let shineBox = null;
 
-      const isWide = wideSet.has(def);
-      const isTileWide = tileWideSet.has(def);
-      const dx = isWide ? 0 : ((OX + x * SCALE_U) | 0);
-      const dy = (y * SCALE_U) | 0;
-      const dw = isWide ? CANVAS_W : (((outW * SCALE_U) + 0.5) | 0);
-      const dh = ((outH * SCALE_U) + 0.5) | 0;
-      if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
+      for (let i = 0; i < sprCount; i++) {
+        const off = sprBase + i * SPR_CMD_BYTES;
+        const o16 = off >>> 1;
+        const def = u16[o16];
+        const rect = hdSprites[def];
+        if (!rect) continue;
 
-      const rotInfo = hdRot[def];
-      if (rotInfo) {
-        // 16 angles pré-cuits directement dans l'atlas WebP (zéro canvas détaché, zéro setTransform, carré parfait)
-        const side = dh;
-        const bx = (dx + ((dw - side) >> 1)) | 0;
-        const frame = (angle >>> 4) & 15;
-        const sz = rotInfo[3];
-        const rotAtlas = hdAtlases[rotInfo[0]] || atlas;
-        ctx.drawImage(rotAtlas, rotInfo[1] + frame * rotInfo[4], rotInfo[2], sz, sz, bx, dy, side, side);
-      } else if (miroir) {
-        ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
-        ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], 0, 0, dw, dh);
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-      } else {
-        ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], dx, dy, dw, dh);
-      }
+        const x = i16[o16 + 1];
+        const y = i16[o16 + 2];
+        const outW = u16[o16 + 3];
+        const outH = u16[o16 + 4];
+        const miroir = u8[off + 10];
+        const angle = u8[off + 11];
 
-      // Étendre les bandes de vitesse / sol cinématique sur les marges 16:9 gauche/droite
-      if (isTileWide && dw > 0) {
-        if (x <= 0) {
-          for (let tx = dx - dw; tx + dw > 0; tx -= dw) {
-            ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], tx, dy, dw, dh);
+        const isWide = wideSet.has(def);
+        const isTileWide = tileWideSet.has(def);
+        const dx = isWide ? 0 : ((OX + x * SCALE_U) | 0);
+        const dy = (y * SCALE_U) | 0;
+        const dw = isWide ? CANVAS_W : (((outW * SCALE_U) + 0.5) | 0);
+        const dh = ((outH * SCALE_U) + 0.5) | 0;
+        if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
+
+        const rotInfo = hdRot[def];
+        if (rotInfo) {
+          const ti = rotInfo[0];
+          const aw = glTexW[ti], ah = glTexH[ti];
+          if (!aw) continue;
+          const side = dh;
+          const bx = (dx + ((dw - side) >> 1)) | 0;
+          const frame = (angle >>> 4) & 15;
+          const sz = rotInfo[3];
+          const sx = rotInfo[1] + frame * rotInfo[4];
+          const sy = rotInfo[2];
+          glPushQuad(ti, bx, dy, bx + side, dy + side, sx / aw, sy / ah, (sx + sz) / aw, (sy + sz) / ah);
+        } else {
+          const ti = rect[0];
+          const aw = glTexW[ti], ah = glTexH[ti];
+          if (!aw) continue;
+          const pad = isWide ? 0.5 : 0.0;
+          let u0 = (rect[1] + pad) / aw;
+          let u1 = (rect[1] + rect[3] - pad) / aw;
+          const v0 = (rect[2] + pad) / ah;
+          const v1 = (rect[2] + rect[4] - pad) / ah;
+          if (miroir) { const tmp = u0; u0 = u1; u1 = tmp; }
+          glPushQuad(ti, dx, dy, dx + dw, dy + dh, u0, v0, u1, v1);
+
+          if (isTileWide && dw > 0) {
+            if (x <= 0) {
+              for (let tx = dx - dw; tx + dw > 0; tx -= dw) {
+                glPushQuad(ti, tx, dy, tx + dw, dy + dh, u0, v0, u1, v1);
+              }
+            }
+            if (x + outW >= VIRT_W) {
+              for (let tx = dx + dw; tx < CANVAS_W; tx += dw) {
+                glPushQuad(ti, tx, dy, tx + dw, dy + dh, u0, v0, u1, v1);
+              }
+            }
           }
         }
-        if (x + outW >= VIRT_W) {
-          for (let tx = dx + dw; tx < CANVAS_W; tx += dw) {
-            ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], tx, dy, dw, dh);
-          }
+
+        if (def === logoDef && logoShine !== 0xffffffff && !is720p) {
+          const t = logoShine / 900;
+          const bandY = (dy + dh * t) | 0;
+          const bandH = (dh * 0.16) | 0;
+          shineBox = [dx, Math.max(dy, bandY - (bandH >> 1)), dx + dw, Math.max(dy, bandY - (bandH >> 1)) + bandH];
         }
       }
 
-      // Reflet lumineux animé sur le logo titre HD (sans allocation de dégradé sur TV)
-      if (def === logoDef && logoShine !== 0xffffffff && !is720p) {
-        const t = logoShine / 900;
-        const bandY = (dy + dh * t) | 0;
-        const bandH = (dh * 0.16) | 0;
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = 'rgba(255,248,200,0.22)';
-        ctx.fillRect(dx, Math.max(dy, bandY - (bandH >> 1)), dw, bandH);
-        ctx.globalCompositeOperation = 'source-over';
+      if (glVertCount > 0) {
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, glVerts.subarray(0, glVertCount * 4));
+        for (let r = 0; r < glRunLen; r++) {
+          gl.bindTexture(gl.TEXTURE_2D, glTextures[glRunTex[r]]);
+          gl.drawArrays(gl.TRIANGLES, glRunStart[r], glRunCount[r]);
+        }
+      }
+
+      if (shineBox && glWhiteTex) {
+        glVertCount = 0; glRunLen = 0; glCurTex = -1;
+        glPushQuad(0, shineBox[0], shineBox[1], shineBox[2], shineBox[3], 0, 0, 1, 1);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.bindTexture(gl.TEXTURE_2D, glWhiteTex);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, glVerts.subarray(0, 24));
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
+    } else {
+      // ---- CHEMIN CANVAS 2D (fallback) ----
+      if (bgRgba !== lastBgRaw) {
+        lastBgRaw = bgRgba;
+        lastBgCss = u32ToCss(bgRgba);
+      }
+      ctx.fillStyle = lastBgCss;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      for (let i = 0; i < sprCount; i++) {
+        const off = sprBase + i * SPR_CMD_BYTES;
+        const o16 = off >>> 1;
+        const def = u16[o16];
+        const rect = hdSprites[def];
+        if (!rect) continue;
+
+        const x = i16[o16 + 1];
+        const y = i16[o16 + 2];
+        const outW = u16[o16 + 3];
+        const outH = u16[o16 + 4];
+        const miroir = u8[off + 10];
+        const angle = u8[off + 11];
+
+        const atlas = hdAtlases[rect[0]];
+        if (!atlas) continue;
+
+        const isWide = wideSet.has(def);
+        const isTileWide = tileWideSet.has(def);
+        const dx = isWide ? 0 : ((OX + x * SCALE_U) | 0);
+        const dy = (y * SCALE_U) | 0;
+        const dw = isWide ? CANVAS_W : (((outW * SCALE_U) + 0.5) | 0);
+        const dh = ((outH * SCALE_U) + 0.5) | 0;
+        if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
+
+        const rotInfo = hdRot[def];
+        if (rotInfo) {
+          const side = dh;
+          const bx = (dx + ((dw - side) >> 1)) | 0;
+          const frame = (angle >>> 4) & 15;
+          const sz = rotInfo[3];
+          const rotAtlas = hdAtlases[rotInfo[0]] || atlas;
+          ctx.drawImage(rotAtlas, rotInfo[1] + frame * rotInfo[4], rotInfo[2], sz, sz, bx, dy, side, side);
+        } else if (miroir) {
+          ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
+          ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], 0, 0, dw, dh);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+        } else {
+          ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], dx, dy, dw, dh);
+        }
+
+        if (isTileWide && dw > 0) {
+          if (x <= 0) {
+            for (let tx = dx - dw; tx + dw > 0; tx -= dw) {
+              ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], tx, dy, dw, dh);
+            }
+          }
+          if (x + outW >= VIRT_W) {
+            for (let tx = dx + dw; tx < CANVAS_W; tx += dw) {
+              ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], tx, dy, dw, dh);
+            }
+          }
+        }
+
+        if (def === logoDef && logoShine !== 0xffffffff && !is720p) {
+          const t = logoShine / 900;
+          const bandY = (dy + dh * t) | 0;
+          const bandH = (dh * 0.16) | 0;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = 'rgba(255,248,200,0.22)';
+          ctx.fillRect(dx, Math.max(dy, bandY - (bandH >> 1)), dw, bandH);
+          ctx.globalCompositeOperation = 'source-over';
+        }
       }
     }
 
-    // 3. Calque fixe 40x28 mis en cache LIGNE PAR LIGNE sur fixCanvas (zéro strokeText -> ultra-fluide TV)
+    // 3. Calque fixe 40x28 mis en cache LIGNE PAR LIGNE (upload/blit uniquement des lignes modifiées/non vides)
     const fgBase = base32 + (OFF_FIX_PAL_FG >>> 2);
     const shBase = base32 + (OFF_FIX_PAL_SH >>> 2);
     let palDirty = fixDirtyForce;
@@ -521,12 +775,19 @@
     const palBase = pktPtr + OFF_FIX_PAL;
     if (palDirty) {
       fixDirtyForce = false;
+      rowHasText.fill(0);
       fixCtx.clearRect(0, 0, fixCanvas.width, fixCanvas.height);
+      if (useWebGL && glFixTex) {
+        gl.bindTexture(gl.TEXTURE_2D, glFixTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fixCanvas);
+      }
     }
 
     const fontPx = Math.round(CELL_H * 0.80);
     const shOff = is720p ? 2.5 : 3.5;
+    const rowH = rowCanvas.height;
     let fontReady = false;
+    let boundFixTex = false;
 
     for (let row = 0; row < FIX_ROWS; row++) {
       const rowOff = row * FIX_COLS;
@@ -542,35 +803,88 @@
       }
       if (!rowDirty) continue;
 
-      if (!fontReady) {
-        fixCtx.font = `800 ${fontPx}px "DejaVu Sans Mono", "JetBrains Mono", "Liberation Mono", ui-monospace, monospace`;
-        fixCtx.textAlign = 'center';
-        fixCtx.textBaseline = 'middle';
-        fontReady = true;
-      }
-      const ry = (row * CELL_H) | 0;
-      const rh = Math.ceil(CELL_H) + 2;
-      if (!palDirty) fixCtx.clearRect(0, ry, fixCanvas.width, rh);
-
-      const cy = row * CELL_H + CELL_H * 0.54;
+      let hasChars = false;
       for (let col = 0; col < FIX_COLS; col++) {
         const idx = rowOff + col;
         const ch = u8[chBase + idx];
         const pal = u8[palBase + idx] & 15;
         lastFixCh[idx] = ch;
         lastFixPal[idx] = pal;
-        if (ch <= 32 || ch >= 128) continue;
-        const cx = col * CELL_W + CELL_W * 0.5;
-        const txt = String.fromCharCode(ch);
-        fixCtx.fillStyle = palShCss[pal];
-        fixCtx.fillText(txt, cx + shOff, cy + shOff);
-        fixCtx.fillText(txt, cx - 1, cy - 1);
-        fixCtx.fillStyle = palFgCss[pal];
-        fixCtx.fillText(txt, cx, cy);
+        if (ch > 32 && ch < 128) hasChars = true;
+      }
+
+      const prevHas = rowHasText[row];
+      rowHasText[row] = hasChars ? 1 : 0;
+      if (palDirty && !hasChars) continue;
+      if (!palDirty && !hasChars && !prevHas) continue;
+
+      let ry = (row * CELL_H) | 0;
+      if (ry + rowH > CANVAS_H) ry = CANVAS_H - rowH;
+
+      const tCtx = useWebGL ? rowCtx : fixCtx;
+      if (!fontReady) {
+        tCtx.font = `800 ${fontPx}px "DejaVu Sans Mono", "JetBrains Mono", "Liberation Mono", ui-monospace, monospace`;
+        tCtx.textAlign = 'center';
+        tCtx.textBaseline = 'middle';
+        fontReady = true;
+      }
+      if (useWebGL) {
+        rowCtx.clearRect(0, 0, rowCanvas.width, rowH);
+      } else if (!palDirty) {
+        fixCtx.clearRect(0, ry, fixCanvas.width, rowH);
+      }
+
+      if (hasChars) {
+        const cy = useWebGL ? (rowH * 0.54) : (ry + rowH * 0.54);
+        for (let col = 0; col < FIX_COLS; col++) {
+          const idx = rowOff + col;
+          const ch = lastFixCh[idx];
+          if (ch <= 32 || ch >= 128) continue;
+          const pal = lastFixPal[idx];
+          const cx = col * CELL_W + CELL_W * 0.5;
+          const txt = String.fromCharCode(ch);
+          tCtx.fillStyle = palShCss[pal];
+          tCtx.fillText(txt, cx + shOff, cy + shOff);
+          tCtx.fillText(txt, cx - 1, cy - 1);
+          tCtx.fillStyle = palFgCss[pal];
+          tCtx.fillText(txt, cx, cy);
+        }
+      }
+
+      if (useWebGL && glFixTex) {
+        if (!boundFixTex) {
+          gl.bindTexture(gl.TEXTURE_2D, glFixTex);
+          boundFixTex = true;
+        }
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, ry, gl.RGBA, gl.UNSIGNED_BYTE, rowCanvas);
       }
     }
 
-    ctx.drawImage(fixCanvas, OX | 0, 0);
+    if (useWebGL) {
+      let minR = FIX_ROWS, maxR = -1;
+      for (let r = 0; r < FIX_ROWS; r++) {
+        if (rowHasText[r]) { if (r < minR) minR = r; maxR = r; }
+      }
+      if (maxR >= minR && glFixTex) {
+        const fy0 = (minR * CELL_H) | 0;
+        const fy1 = Math.min(CANVAS_H, ((maxR + 1) * CELL_H + 1) | 0);
+        const fx0 = OX | 0;
+        glVertCount = 0; glRunLen = 0; glCurTex = -1;
+        glPushQuad(0, fx0, fy0, fx0 + glFixW, fy1, 0, fy0 / glFixH, 1, fy1 / glFixH);
+        gl.bindTexture(gl.TEXTURE_2D, glFixTex);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, glVerts.subarray(0, 24));
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+    } else {
+      const fx0 = OX | 0;
+      const fw = fixCanvas.width;
+      for (let r = 0; r < FIX_ROWS; r++) {
+        if (!rowHasText[r]) continue;
+        let ry = (r * CELL_H) | 0;
+        if (ry + rowH > CANVAS_H) ry = CANVAS_H - rowH;
+        ctx.drawImage(fixCanvas, 0, ry, fw, rowH, fx0, ry, fw, rowH);
+      }
+    }
 
     fpsCount++;
   };
@@ -679,15 +993,9 @@
     }
     const packedInput = updateGamepadState();
 
-    const dt = Math.min(now - lastTick, 100);
-    lastTick = now;
-    accum += dt;
-
-    // Tolérance 3.5 ms pour caler exactement à 30 FPS sur écran 60 Hz / 120 Hz sans sauter d'image
-    if (accum >= FRAME_MS - 3.5 && window.__neoNextFrame) {
-      accum -= FRAME_MS;
-      if (accum < 0) accum = 0;
-      else if (accum > FRAME_MS) accum = FRAME_MS;
+    // Cadence 30 FPS propre sans accumulateur (évite tout effet accordéon après une frame lente)
+    if (now - lastTick >= FRAME_MS - 4.0 && window.__neoNextFrame) {
+      lastTick = now;
       const wake = window.__neoNextFrame;
       window.__neoNextFrame = null;
       wake(packedInput);
@@ -895,13 +1203,14 @@
         throw new Error('core/neopetanque.js introuvable — exécutez ./tools/build_wasm.sh');
       }
 
-      setStatus('Chargement WASM & manifeste HD…', 'idle');
+      const assetDir = useTvPack ? 'assets/hd-tv' : 'assets/hd';
+      setStatus(useTvPack ? 'Chargement pack TV léger…' : 'Chargement WASM & manifeste HD…', 'idle');
       const [mod, manifestRes, musRes] = await Promise.all([
         window.createNeoPetanqueModule(),
-        fetch(`assets/hd/manifest.json?t=${Date.now()}`, { cache: 'no-store' }),
+        fetch(`${assetDir}/manifest.json?t=${Date.now()}`, { cache: 'no-store' }),
         fetch('assets/musiques.json'),
       ]);
-      if (!manifestRes.ok) throw new Error('assets/hd/manifest.json introuvable');
+      if (!manifestRes.ok) throw new Error(`${assetDir}/manifest.json introuvable`);
       const manifest = await manifestRes.json();
       if (musRes.ok) musiquesData = await musRes.json();
 
@@ -915,19 +1224,30 @@
       tileWideSet = new Set(manifest.tileWide || []);
       const assetVer = manifest.v || String(Date.now());
 
-      // Charger les atlas WebP HD en parallèle avec versionnement anti-cache
+      // Charger les atlas WebP en parallèle avec versionnement anti-cache
       const total = manifest.atlases.length;
       let loaded = 0;
-      overlayDesc.textContent = `Chargement des sprites HD 1080p (0/${total})…`;
-      hdAtlases = await Promise.all(
+      const packLbl = useTvPack ? 'TV HD' : 'HD 1080p';
+      overlayDesc.textContent = `Chargement des sprites ${packLbl} (0/${total})…`;
+      const imgs = await Promise.all(
         manifest.atlases.map(async (name) => {
-          const img = await loadImage(`assets/hd/${name}?v=${assetVer}`);
+          const img = await loadImage(`${assetDir}/${name}?v=${assetVer}`);
           loaded++;
           loadProgress.style.width = `${Math.round((loaded / total) * 100)}%`;
-          overlayDesc.textContent = `Chargement des sprites HD 1080p (${loaded}/${total})…`;
+          overlayDesc.textContent = `Chargement des sprites ${packLbl} (${loaded}/${total})…`;
           return img;
         })
       );
+
+      if (useWebGL) {
+        // Uploader une seule fois dans le GPU WebGL puis libérer les images CPU (mémoire divisée par 2)
+        glTextures = imgs.map((img) => glUploadAtlas(img));
+        glTexW = imgs.map((img) => img.naturalWidth || img.width);
+        glTexH = imgs.map((img) => img.naturalHeight || img.height);
+        hdAtlases = [];
+      } else {
+        hdAtlases = imgs;
+      }
 
       // Précharger les 10 bruitages MP3 en arrière-plan
       Promise.all(
@@ -946,7 +1266,7 @@
       lastTick = performance.now();
       screenOverlay.classList.add('hidden');
       audioUnlockBanner.classList.remove('hidden');
-      setStatus(is720p ? '720p 16:9 · 30 FPS' : '1080p 16:9 · 30 FPS', 'running');
+      setStatus(statusLabel(), 'running');
 
       requestAnimationFrame(rafLoop);
       Module._web_start_game();
