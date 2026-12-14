@@ -18,5 +18,10 @@
 #define SND_MUSIQUE_INTRO 17
 #define SND_MUSIQUE_TITRE 18
 #define SND_MUSIQUE_STOP 19
+/* Ajout portage web (v25) : une musique de match par terrain, après les codes d'origine. */
+#define SND_MUSIQUE_PARC 20
+#define SND_MUSIQUE_PLAGE 21
+#define SND_MUSIQUE_DAKAR 22
+#define SND_MUSIQUE_BANGKOK 23
 
 #endif

@@ -324,7 +324,8 @@ void son_init(void)
 void son_jouer(unsigned char commande)
 {
     const Prefs *p = prefs_get();
-    if (commande >= SND_MUSIQUE_PROVENCE && commande <= SND_MUSIQUE_TITRE) {
+    if ((commande >= SND_MUSIQUE_PROVENCE && commande <= SND_MUSIQUE_TITRE) ||
+        (commande >= SND_MUSIQUE_PARC && commande <= SND_MUSIQUE_BANGKOK)) {
         if (!p->musique) return;
     } else if (commande >= SND_CHOC && commande <= SND_VALIDE) {
         if (!p->bruitages) return;

@@ -76,9 +76,23 @@ MORCEAUX = {
     },
 }
 
+# Musiques des niveaux, composées dans tools/composer_musiques_niveaux.py (4/4, ligne = double-croche).
+sys.path.insert(0, ICI)
+from composer_musiques_niveaux import COMPOSITIONS  # noqa: E402
+for _nom, _c in COMPOSITIONS.items():
+    MORCEAUX[_nom] = {"metre": "4/4", "unites": 2, "mesure": 16, "q": _c["q"], "cle": _c["cle"],
+                      "sections": [(0, "verse"), (8 * 16, "chorus")], "accords": _c["accords"]}
+
+# Variantes d'écriture (même musique, notation différente) pour aider YuE2 sur les passages rapides :
+# « intro-225 » écrit les triples-croches à 112 BPM en doubles-croches à 225 BPM (rythme entendu identique).
+VARIANTES = {
+    "intro-225": ("intro", {"unites": 2, "mesure": 16, "q": 225}),
+}
+VARIANTES_DIR = os.path.join(RACINE, "build", "musiques_abc_variantes")
+
 DUREES_NATIVES = (48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1)
-DIESES = {"G": ["F"], "D": ["F", "C"], "F": []}
-BEMOLS = {"G": [], "D": [], "F": ["B"]}
+DIESES = {"G": ["F"], "D": ["F", "C"], "F": [], "Bb": [], "C": [], "Am": []}
+BEMOLS = {"G": [], "D": [], "F": ["B"], "Bb": ["B", "E"], "C": [], "Am": []}
 # Orthographe des 12 demi-tons : (lettre, altération absolue -1/0/+1)
 ORTHO_DIESE = [("C", 0), ("C", 1), ("D", 0), ("E", -1), ("E", 0), ("F", 0),
                ("F", 1), ("G", 0), ("G", 1), ("A", 0), ("B", -1), ("B", 0)]
@@ -191,8 +205,8 @@ def voix_vocal(song, conf):
     return mesures
 
 
-def partition(nom, song):
-    conf = MORCEAUX[nom]
+def partition(nom, song, conf=None):
+    conf = conf or MORCEAUX[nom]
     ins, voc = voix_ins(song, conf), voix_vocal(song, conf)
     M = conf["mesure"]
     tete = [
@@ -214,11 +228,11 @@ def partition(nom, song):
     return "\n".join(tete + corps) + "\n"
 
 
-def verifier(nom, song, texte, abc_tools_dir):
+def verifier(nom, song, texte, abc_tools_dir, conf=None):
     """Relit l'ABC avec le lecteur YuE2 et compare chaque note à la voix 0 du tracker."""
     sys.path.insert(0, abc_tools_dir)
     from abc_tools import parse_abc  # noqa: E402  (bibliothèque standard seule)
-    conf = MORCEAUX[nom]
+    conf = conf or MORCEAUX[nom]
     sc = parse_abc(texte)
     ligne = Fraction(conf["unites"], 8)  # durée d'une ligne en noires (L:1/32 -> 1/8 de noire)
     attendu = [(Fraction(t) * ligne, Fraction(d) * ligne, m) for t, d, m in evenements(song) if m is not None]
@@ -231,7 +245,7 @@ def verifier(nom, song, texte, abc_tools_dir):
         raise SystemExit(f"[{nom}] nombre de notes : tracker {len(attendu)} / ABC {len(obtenu)}")
     if sc.voices["Vocal"].notes:
         raise SystemExit(f"[{nom}] la voix Vocal contient des notes (mode instrumental)")
-    if sc.bpm != MORCEAUX[nom]["q"]:
+    if sc.bpm != conf["q"]:
         raise SystemExit(f"[{nom}] tempo lu {sc.bpm}")
     duree = Fraction(song["rows"]) * ligne
     return len(obtenu), duree
@@ -253,6 +267,15 @@ def main():
             f.write(texte)
         sec = float(duree) * 60 / MORCEAUX[nom]["q"]
         print(f"{nom:9s} {n:3d} notes identiques au tracker, {float(duree):.0f} noires, {sec:.1f} s -> {chemin}")
+    os.makedirs(VARIANTES_DIR, exist_ok=True)
+    for var, (nom, change) in VARIANTES.items():
+        conf = {**MORCEAUX[nom], **change}
+        texte = partition(nom, data[nom], conf)
+        n, duree = verifier(nom, data[nom], texte, args.abc_tools, conf)
+        chemin = os.path.join(VARIANTES_DIR, f"{var}.abc")
+        with open(chemin, "w", encoding="utf-8") as f:
+            f.write(texte)
+        print(f"{var:9s} {n:3d} notes identiques au tracker, {float(duree) * 60 / conf['q']:.1f} s -> {chemin}")
 
 
 if __name__ == "__main__":

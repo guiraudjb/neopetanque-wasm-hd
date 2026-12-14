@@ -64,6 +64,10 @@
     16: 'fin',
     17: 'intro',
     18: 'titre',
+    20: 'parc',
+    21: 'plage',
+    22: 'dakar',
+    23: 'bangkok',
   };
   const SND_MUSIQUE_STOP = 19;
 

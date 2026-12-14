@@ -9,13 +9,13 @@
   "duree_s": 17.07
  },
  "intro": {
-  "candidat": "build/yue2_musiques/intro/s1437836938",
-  "notes_trouvees": "17/19",
-  "score": 0.895,
-  "tempo_reel": 1.0204,
-  "decalage_s": -0.02,
+  "candidat": "build/yue2_musiques/intro/s264411441-c225",
+  "notes_trouvees": "18/19",
+  "score": 0.947,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.08,
   "boucle": false,
-  "duree_s": 5.38
+  "duree_s": 5.47
  },
  "sieste": {
   "candidat": "build/yue2_musiques/sieste/s1044373270",
@@ -43,5 +43,41 @@
   "decalage_s": 0.12,
   "boucle": true,
   "duree_s": 38.4
+ },
+ "parc": {
+  "candidat": "build/yue2_musiques/parc/s866731010",
+  "notes_trouvees": "66/66",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.12,
+  "boucle": true,
+  "duree_s": 38.4
+ },
+ "plage": {
+  "candidat": "build/yue2_musiques/plage/s1126781289",
+  "notes_trouvees": "61/61",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.08,
+  "boucle": true,
+  "duree_s": 42.67
+ },
+ "dakar": {
+  "candidat": "build/yue2_musiques/dakar/s303925866",
+  "notes_trouvees": "63/63",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.26,
+  "boucle": true,
+  "duree_s": 34.13
+ },
+ "bangkok": {
+  "candidat": "build/yue2_musiques/bangkok/s1945445485",
+  "notes_trouvees": "58/58",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.18,
+  "boucle": true,
+  "duree_s": 51.1
  }
 }

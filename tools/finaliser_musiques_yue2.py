@@ -28,7 +28,7 @@ import verif_melodie_audio as V  # noqa: E402
 
 BUILD = os.path.join(RACINE, "build", "yue2_musiques")
 SORTIE = os.path.join(RACINE, "web", "assets", "musiques_yue2")
-BOUCLES = {"titre", "sieste", "provence"}
+BOUCLES = {"titre", "sieste", "provence", "parc", "plage", "dakar", "bangkok"}
 FONDU_BOUCLE_S = 0.25
 
 
@@ -70,7 +70,16 @@ def decouper(nom, m):
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     rapport = {}
-    for nom in ["titre", "intro", "sieste", "fin", "provence"]:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="titre,intro,sieste,fin,provence,parc,plage,dakar,bangkok")
+    noms = ap.parse_args().only.split(",")
+    # rapport existant conservé pour les morceaux non retraités
+    chemin_rapport = os.path.join(SORTIE, "rapport.json")
+    if os.path.exists(chemin_rapport):
+        with open(chemin_rapport, encoding="utf-8") as f:
+            rapport.update(json.load(f))
+    for nom in noms:
         cands = sorted(glob.glob(os.path.join(BUILD, nom, "s*", "audio.flac")))
         if not cands:
             print(f"{nom}: aucun candidat")

@@ -65,6 +65,30 @@ MORCEAUX = {
                  "G major, 150 BPM",
         "lyrics": "[Verse]\n[accordion melody]\n\n[Verse]\n[accordion melody]\n\n[Chorus]\n[accordion melody]\n\n"
                   "[Outro]\n[accordion melody]",
+    },    # Musiques des niveaux (tools/composer_musiques_niveaux.py)
+    "parc": {
+        "style": f"{NEG}, light swing jazz in a Provençal park bandstand, clarinet lead playing the melody, "
+                 "brushed snare, walking upright bass, jazz guitar comping on beats 2 and 4, "
+                 "elegant and relaxed, B-flat major, 100 BPM",
+        "lyrics": "[Verse]\n[clarinet melody]\n\n[Chorus]\n[clarinet melody]",
+    },
+    "plage": {
+        "style": f"{NEG}, Mediterranean beach groove with Andalusian flavour, oud lead playing the melody, "
+                 "flamenco nylon guitar strums, darbuka and hand claps, warm bass, sea breeze, "
+                 "A minor, 90 BPM",
+        "lyrics": "[Verse]\n[oud melody]\n\n[Chorus]\n[oud melody]",
+    },
+    "dakar": {
+        "style": f"{NEG}, joyful West African highlife and mbalax, kora and balafon lead playing the melody, "
+                 "sabar drums, bright interlocking guitar, round syncopated bass, Dakar street festival, "
+                 "C major, 112 BPM",
+        "lyrics": "[Verse]\n[kora melody]\n\n[Chorus]\n[kora melody]",
+    },
+    "bangkok": {
+        "style": f"{NEG}, serene Thai temple music, ranat xylophone lead playing the melody, khim hammered "
+                 "dulcimer, soft gong on the downbeat, small finger cymbals, gentle pad, golden temple, "
+                 "D major pentatonic, 75 BPM",
+        "lyrics": "[Verse]\n[xylophone melody]\n\n[Chorus]\n[xylophone melody]",
     },
 }
 
@@ -76,8 +100,9 @@ def duree_partition(nom):
     return song["rows"] * song["vitesse"] / 60.0
 
 
-def graine(nom, k):
-    return int(hashlib.sha256(f"neopetanque-{nom}-{k}".encode()).hexdigest()[:8], 16) % (2**31)
+def graine(nom, k, tag=""):
+    cle = f"neopetanque-{nom}-{k}" + (f"-{tag}" if tag else "")
+    return int(hashlib.sha256(cle.encode()).hexdigest()[:8], 16) % (2**31)
 
 
 def relancer_sur_noeud(args):
@@ -87,7 +112,9 @@ def relancer_sur_noeud(args):
     print(f"[lanceur] nœud choisi : {n}", flush=True)
     py = noeuds.CONF.get("yue_python", YUE + "/.venv/bin/python")
     argv = [py, os.path.abspath(__file__), "--sur-noeud", "--only", args.only,
-            "--candidats", str(args.candidats)] + (["--force"] if args.force else [])
+            "--candidats", str(args.candidats), "--tag", args.tag, "--style-extra", args.style_extra,
+            "--abc-file", args.abc_file] + (["--force"] if args.force else []) \
+        + (["--temperature", str(args.temperature)] if args.temperature is not None else [])
     env = {"PYTHONUNBUFFERED": "1", **noeuds.env_pour(n)}
     return subprocess.run(noeuds.commande(n, argv, RACINE, env)).returncode
 
@@ -102,14 +129,19 @@ def generer(args):
     echecs = 0
     with YuE2Pipeline.from_pretrained("m-a-p/YuE2-3B", vae="m-a-p/YuE2-Vae", device="cuda") as pipe:
         for nom in noms:
-            abc = open(os.path.join(ABC_DIR, f"{nom}.abc"), encoding="utf-8").read()
-            conf = MORCEAUX[nom]
+            abc_file = args.abc_file or os.path.join(ABC_DIR, f"{nom}.abc")
+            abc = open(abc_file, encoding="utf-8").read()
+            conf = dict(MORCEAUX[nom])
+            if args.style_extra:
+                conf["style"] = conf["style"] + ", " + args.style_extra
             # Sans borne, YuE2 continue librement après la partition (44 s pour un jingle de 4 s).
             d = duree_partition(nom)
             semantique = {"min_tokens": int(d * JETONS_PAR_S), "max_tokens": int((d + MARGE_S) * JETONS_PAR_S)}
+            if args.temperature is not None:
+                semantique["temperature"] = args.temperature
             for k in range(args.candidats):
-                s = graine(nom, k)
-                dossier = os.path.join(SORTIE, nom, f"s{s}")
+                s = graine(nom, k, args.tag)
+                dossier = os.path.join(SORTIE, nom, f"s{s}" + (f"-{args.tag}" if args.tag else ""))
                 ogg = dossier + ".ogg"
                 if os.path.exists(ogg) and not args.force:
                     print(f"[skip] {nom} s{s}", flush=True)
@@ -129,7 +161,8 @@ def generer(args):
                 res.save_artifacts(dossier)
                 with open(os.path.join(dossier, "prompt.json"), "w", encoding="utf-8") as f:
                     json.dump({"style": conf["style"], "lyrics": conf["lyrics"], "cot": "full",
-                               "seed": s, "semantic_sampling": semantique, "abc_file": f"assets/musiques_abc/{nom}.abc"}, f,
+                               "seed": s, "semantic_sampling": semantique,
+                               "abc_file": os.path.relpath(abc_file, RACINE)}, f,
                               ensure_ascii=False, indent=1)
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(dossier, "audio.flac"),
                                 "-c:a", "libvorbis", "-q:a", "6", ogg], check=True)
@@ -146,6 +179,10 @@ def main():
     ap.add_argument("--candidats", type=int, default=2)
     ap.add_argument("--noeud", default="")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--tag", default="", help="variante : suffixe du dossier et de la graine")
+    ap.add_argument("--style-extra", default="", help="ajouté à la fin du style")
+    ap.add_argument("--abc-file", default="", help="partition à la place de assets/musiques_abc/<nom>.abc")
+    ap.add_argument("--temperature", type=float, default=None, help="température sémantique (défaut YuE2 : 1.0)")
     ap.add_argument("--sur-noeud", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
     inconnus = set(args.only.split(",")) - set(MORCEAUX)

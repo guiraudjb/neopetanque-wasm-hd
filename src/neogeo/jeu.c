@@ -162,6 +162,18 @@ static int est_demo(void)
     return J.opt.mode == MODE_DEMO || J.opt.demo_auto;
 }
 
+/* Musique de match propre au terrain (village : « Sieste sous les platanes »). */
+static u8 musique_terrain(void)
+{
+    switch (J.opt.terrain) {
+    case TERRAIN_GRAVIER:  return SND_MUSIQUE_PARC;
+    case TERRAIN_SABLE:    return SND_MUSIQUE_PLAGE;
+    case TERRAIN_LATERITE: return SND_MUSIQUE_DAKAR;
+    case TERRAIN_TEMPLE:   return SND_MUSIQUE_BANGKOK;
+    default:               return SND_MUSIQUE_SIESTE;
+    }
+}
+
 static int humain(int e)
 {
     if (est_demo()) return 0;
@@ -376,10 +388,10 @@ void jeu_demarrer(const OptionsJeu *o)
     tenus_avant[0] = bios_p1current;    /* le bouton qui a lancé la partie ne compte pas */
     tenus_avant[1] = bios_p2current;
     J.alea = o->graine ? o->graine : 1;
-    /* Musique calme pendant la partie. Une image d'écart avec la commande précédente
+    /* Musique du terrain pendant la partie. Une image d'écart avec la commande précédente
        (bip de validation) et la suivante (cigales de la mène). */
     attendre_image();
-    son_jouer(SND_MUSIQUE_SIESTE);
+    son_jouer(musique_terrain());
     attendre_image();
     partie_init(&J.partie, (Formation)o->formation, J.opt.cible, (int8_t)(alea_suivant(&J.alea) & 1));
     J.lancer = LANCER_DEMI_PORTEE;
@@ -1683,7 +1695,7 @@ static void pause_reprendre(void)
             afficher_hud_visee();
         }
     }
-    son_jouer(SND_MUSIQUE_SIESTE);
+    son_jouer(musique_terrain());
 }
 
 static void etat_pause(void)

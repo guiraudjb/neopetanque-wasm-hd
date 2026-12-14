@@ -2,7 +2,8 @@
 """Contrôle objectif : la mélodie du tracker est-elle bien jouée dans un rendu audio ?
 
 Pour chaque note de la voix 0 du tracker (hauteur, attaque, durée), on mesure dans l'audio la saillance
-harmonique de cette hauteur (somme pondérée des harmoniques 1..5 sur un spectre à haute résolution,
+harmonique de cette hauteur (somme pondérée des harmoniques 1..5 sur un spectre à haute résolution — fenêtre de
+170 ms, ou 85 ms pour les notes de moins de 200 ms —
 moyennée sur la durée de la note) et on la compare aux demi-tons voisins (±1, ±2). Une note est
 « trouvée » si sa hauteur l'emporte sur ses 4 voisines. Un décalage global (début du rendu) et un
 facteur de tempo sont recherchés pour maximiser le score, puis rapportés.
@@ -43,7 +44,18 @@ def notes_tracker(nom):
     return out, song["rows"] * ligne
 
 
-def spectre(audio, sr, hop=480, nfft=8192):
+COURTE_S = 0.20   # notes plus brèves : fenêtre courte (85 ms) au lieu de 170 ms
+
+
+def spectre(audio, sr, hop=480):
+    """Deux résolutions, mêmes trames : {"long": 8192 points, "court": 4096 points}."""
+    S, df = {}, {}
+    for cle, nfft in (("long", 8192), ("court", 4096)):
+        S[cle], dt, df[cle] = _spectre(audio, sr, hop, nfft)
+    return S, dt, df
+
+
+def _spectre(audio, sr, hop, nfft):
     x = audio.mean(axis=1) if audio.ndim == 2 else audio
     x = np.pad(x, (nfft // 2, nfft // 2))
     win = np.hanning(nfft).astype(np.float32)
@@ -72,14 +84,15 @@ def evaluer(notes, S, dt, df, decal, echelle, cache):
         a = int(round((decal + t * echelle) / dt))
         b = int(round((decal + (t + d) * echelle) / dt))
         a, b = a + max(1, (b - a) // 6), max(a + 1, b)   # on saute l'attaque (transitoire)
-        if b > S.shape[0] or a < 0:
+        res = "court" if d * echelle < COURTE_S else "long"
+        if b > S[res].shape[0] or a < 0:
             rates.append((t, m, None))
             continue
         sal = {}
         for k in (-2, -1, 0, 1, 2):
-            if m + k not in cache:
-                cache[m + k] = saillance(S, df, m + k)
-            sal[k] = float(cache[m + k][a:b].mean())
+            if (res, m + k) not in cache:
+                cache[res, m + k] = saillance(S[res], df[res], m + k)
+            sal[k] = float(cache[res, m + k][a:b].mean())
         if sal[0] > max(sal[k] for k in (-2, -1, 1, 2)):
             trouvees += 1
         else:
