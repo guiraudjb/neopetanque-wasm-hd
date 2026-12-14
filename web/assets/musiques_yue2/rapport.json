@@ -1,0 +1,47 @@
+{
+ "titre": {
+  "candidat": "build/yue2_musiques/titre/s1475638628",
+  "notes_trouvees": "71/71",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.32,
+  "boucle": true,
+  "duree_s": 17.07
+ },
+ "intro": {
+  "candidat": "build/yue2_musiques/intro/s1437836938",
+  "notes_trouvees": "17/19",
+  "score": 0.895,
+  "tempo_reel": 1.0204,
+  "decalage_s": -0.02,
+  "boucle": false,
+  "duree_s": 5.38
+ },
+ "sieste": {
+  "candidat": "build/yue2_musiques/sieste/s1044373270",
+  "notes_trouvees": "36/36",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.02,
+  "boucle": true,
+  "duree_s": 42.67
+ },
+ "fin": {
+  "candidat": "build/yue2_musiques/fin/s1959591006",
+  "notes_trouvees": "16/16",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.04,
+  "boucle": false,
+  "duree_s": 6.53
+ },
+ "provence": {
+  "candidat": "build/yue2_musiques/provence/s1781303759",
+  "notes_trouvees": "93/93",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.12,
+  "boucle": true,
+  "duree_s": 38.4
+ }
+}

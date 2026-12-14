@@ -431,6 +431,11 @@
   let currentMusic = null;
   let musicTimer = null;
   let musicVoices = [null, null, null, null];
+  // Rendus orchestrés YuE2 (assets/musiques_yue2/<nom>.ogg, mélodie identique au tracker).
+  // Tant qu'un rendu n'est pas décodé (ou si le navigateur ne lit pas l'Ogg), le synthé tracker joue.
+  const musicRaw = {};
+  const musicBuffers = {};
+  let musicSource = null;
 
   // Cache couleurs CSS pour palettes texte & fond (zéro allocation string par frame)
   const palFgCss = new Array(16).fill('#ffffff');
@@ -501,7 +506,24 @@
     musicVoices[ch] = null;
   }
 
+  function stopMusicSource() {
+    const m = musicSource;
+    if (!m) return;
+    musicSource = null;
+    try {
+      const now = audioCtx.currentTime;
+      m.gain.gain.cancelScheduledValues(now);
+      m.gain.gain.setTargetAtTime(0.0001, now, 0.03);
+      m.src.stop(now + 0.15);
+    } catch {}
+  }
+
+  function musicPlaying() {
+    return !!(musicTimer || musicSource);
+  }
+
   function stopMusic(keepName = false) {
+    stopMusicSource();
     if (musicTimer) {
       clearInterval(musicTimer);
       musicTimer = null;
@@ -552,6 +574,30 @@
     if (!audioCtx || audioCtx.state !== 'running' || audioMuted) return;
 
     const song = musiquesData[name];
+    const buf = musicBuffers[name];
+    if (buf && masterGain) {
+      try {
+        const src = audioCtx.createBufferSource();
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.8;
+        src.buffer = buf;
+        src.loop = !!song.boucle;
+        src.connect(gain);
+        gain.connect(masterGain);
+        const m = { src, gain };
+        src.onended = () => {
+          try { src.disconnect(); gain.disconnect(); } catch {}
+          if (musicSource === m) {
+            musicSource = null;
+            if (currentMusic === name && !song.boucle) currentMusic = null;
+          }
+        };
+        src.start();
+        musicSource = m;
+        return;
+      } catch {}
+    }
+
     const rowMs = (song.vitesse / 60) * 1000;
     const maps = song.voices.map((evs) => {
       const m = new Map();
@@ -584,6 +630,21 @@
       if (sfxBuffers[id]) continue;
       audioCtx.decodeAudioData(ab.slice(0)).then((buf) => {
         sfxBuffers[id] = buf;
+      }).catch(() => {});
+    }
+    decodeAllMusic();
+  }
+
+  function decodeAllMusic() {
+    if (!audioCtx) return;
+    for (const [name, ab] of Object.entries(musicRaw)) {
+      if (musicBuffers[name] || ab === null) continue;
+      musicRaw[name] = null; // une seule tentative : en cas d'échec, le synthé tracker reste
+      audioCtx.decodeAudioData(ab).then((buf) => {
+        musicBuffers[name] = buf;
+        // Boucle déjà lancée au synthé : bascule sur le rendu orchestré.
+        const song = musiquesData && musiquesData[name];
+        if (currentMusic === name && musicTimer && song && song.boucle) playMusic(name);
       }).catch(() => {});
     }
   }
@@ -622,11 +683,11 @@
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().then(() => {
         audioUnlockBanner.classList.add('hidden');
-        if (currentMusic && !musicTimer) playMusic(currentMusic);
+        if (currentMusic && !musicPlaying()) playMusic(currentMusic);
       }).catch(() => {});
     } else {
       audioUnlockBanner.classList.add('hidden');
-      if (currentMusic && !musicTimer) playMusic(currentMusic);
+      if (currentMusic && !musicPlaying()) playMusic(currentMusic);
     }
   }
 
@@ -1372,6 +1433,18 @@
           } catch {}
         })
       ).then(() => decodeAllSfx());
+
+      // Musiques orchestrées YuE2 (pas sur le pack TV léger : ~40 Mo une fois décodées)
+      if (!useTvPack) {
+        Promise.all(
+          Object.values(MUSIC_NAMES).map(async (name) => {
+            try {
+              const r = await fetch(`assets/musiques_yue2/${name}.ogg`);
+              if (r.ok) musicRaw[name] = await r.arrayBuffer();
+            } catch {}
+          })
+        ).then(() => decodeAllMusic());
+      }
 
       pktPtr = Module._web_get_frame_packet();
       logoDef = Module._web_get_logo_def();
