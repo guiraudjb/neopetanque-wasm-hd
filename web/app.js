@@ -1067,8 +1067,11 @@
     }
 
     const p1 = keyP1 | touchStick | touchBtns | gp1;
+    // Jeu au tour par tour : si moins de 2 manettes sont connectées, J2 partage la manette / clavier / tactile de J1.
+    // (START2 n'est jamais copié depuis START1 pour éviter de déclencher « Nouveau Challenger » sur Pause J1.)
+    const p2 = count >= 2 ? gp2 : p1;
     const statAll = keyStat | touchStat | st;
-    return (p1 & 0xff) | ((gp2 & 0xff) << 8) | ((statAll & 0xff) << 16);
+    return (p1 & 0xff) | ((p2 & 0xff) << 8) | ((statAll & 0xff) << 16);
   }
 
   // ---- Boucle 60 Hz (Asyncify sans ré-entrance WASM) ----
