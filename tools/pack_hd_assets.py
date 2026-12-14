@@ -41,8 +41,8 @@ INTRO_SCALE = 2.6    # 28 frames d'intro -> 458x500 (visages nets + 3x moins de 
 SPRITE_SCALE = 3.5   # célébrations & passants -> 224x392
 PROC_SCALE = 3.0     # cinématiques & HUD HD
 VIRT_WIDE_W = 1920.0 / (1080.0 / 224.0)  # 398.222 unités virtuelles sur toute la largeur 16:9
-SOL_W = 480          # sol3d / abords 16:9 plein écran (ultra-léger en VRAM LG webOS -> ~6 atlas max)
-SOL_H = 162
+SOL_W = 720          # sol3d / abords 16:9 HD net (2.25x plus détaillé en 1080p; réduit à 324x108 sur TV)
+SOL_H = 240
 ATLAS_MAX = 2048
 PAD = 2
 
@@ -178,9 +178,83 @@ def fit_opaque_hd(im, tl, th, scale=SCALE):
 # ---------------------------------------------------------------- rendus HD (terrain, logo, poutre, bords)
 
 _TEX_CACHE = {}
+_BOIS_CACHE = None
+
+
+def _bilerp_wrap(tex, fy, fx):
+    """Échantillonnage bilinéaire périodique sur une texture (H, W, 3) float32."""
+    th, tw = tex.shape[:2]
+    x0 = np.floor(fx).astype(np.int64)
+    y0 = np.floor(fy).astype(np.int64)
+    tx = (fx - x0)[..., None]
+    ty = (fy - y0)[..., None]
+    x0m = x0 % tw
+    x1m = (x0 + 1) % tw
+    y0m = y0 % th
+    y1m = (y0 + 1) % th
+    c00 = tex[y0m, x0m]
+    c10 = tex[y0m, x1m]
+    c01 = tex[y1m, x0m]
+    c11 = tex[y1m, x1m]
+    return (c00 * (1.0 - tx) + c10 * tx) * (1.0 - ty) + (c01 * (1.0 - tx) + c11 * tx) * ty
+
+
+def _load_bois_texture():
+    """Charge la texture de chêne provençal HD (bois_poteau.png) en bande continue sans joints noirs."""
+    global _BOIS_CACHE
+    if _BOIS_CACHE is not None:
+        return _BOIS_CACHE
+    p = os.path.join(HD_BRUT, "bois_poteau.png")
+    if os.path.exists(p):
+        im = Image.open(p).convert("RGB")
+        arr = np.array(im, dtype=np.float32)
+        # Sélectionner la planche horizontale la plus propre (sans ligne noire horizontale de séparation)
+        # On extrait 3 bandes propres du milieu de planches et on les empile sans couture
+        h, w = arr.shape[:2]
+        row_lum = arr.mean(axis=(1, 2))
+        # Trouver les bandes claires (intérieurs de planches) où lum > 85 % de la médiane
+        med = float(np.median(row_lum))
+        good = row_lum > med * 0.78
+        strips = []
+        y = 0
+        while y < h:
+            if good[y]:
+                y0 = y
+                while y < h and good[y]:
+                    y += 1
+                if y - y0 >= 56:
+                    strips.append(arr[y0 + 6:y - 6])
+            else:
+                y += 1
+        if strips:
+            # Garder la bande la plus riche en veinures et la rendre parfaitement cyclique en X
+            best = max(strips, key=lambda s: float(s.std()))
+            b_im = Image.fromarray(best.clip(0, 255).astype(np.uint8), "RGB").resize((1024, 128), Image.LANCZOS)
+            t = np.array(b_im, dtype=np.float32)
+        else:
+            t = np.array(im.resize((1024, 128), Image.LANCZOS), dtype=np.float32)
+        # Raccord horizontal sans couture (X périodique)
+        dec = np.roll(t, t.shape[1] // 2, axis=1)
+        wx = np.abs(np.linspace(-1.0, 1.0, t.shape[1]))[None, :, None]
+        w_blend = np.clip(wx * 2.0 - 1.0, 0.0, 1.0) ** 2
+        t = t * (1.0 - w_blend) + dec * w_blend
+        # Harmoniser la teinte bois chaud provençal (entre chêne doré et châtaignier)
+        moy = t.reshape(-1, 3).mean(0)
+        target = np.array([154.0, 104.0, 58.0], dtype=np.float32)
+        t = target + (t - moy) * 1.12
+        _BOIS_CACHE = t.clip(0, 255)
+    else:
+        rng = np.random.default_rng(11)
+        yy, xx = np.mgrid[0:128, 0:1024].astype(np.float32)
+        grain = np.sin(yy * 0.45 + 2.2 * np.sin(xx * 0.025)) * 12.0 + rng.normal(0, 3.0, (128, 1024))
+        base = np.array([154.0, 104.0, 58.0], dtype=np.float32)[None, None, :] + grain[..., None]
+        _BOIS_CACHE = base.clip(0, 255)
+    return _BOIS_CACHE
 
 
 def _load_hd_texture(ident, taille=512):
+    """Construit un couple (tex_near, tex_far) en bande large 4m x 1m (2048x512) sans aucune
+    répétition latérale visible, passe-haut équilibré (zéro bande diagonale) et cailloux/grains HD."""
     if ident in _TEX_CACHE:
         return _TEX_CACHE[ident]
     p = os.path.join(HD_BRUT, f"{ident}.png")
@@ -190,151 +264,441 @@ def _load_hd_texture(ident, taille=512):
     w, h = img.size
     c = min(w, h)
     img = img.crop(((w - c) // 2, (h - c) // 2, (w - c) // 2 + c, (h - c) // 2 + c))
-    t = np.array(img.resize((taille, taille), Image.LANCZOS)).astype(np.float32)
+    raw = np.array(img.resize((taille, taille), Image.LANCZOS), dtype=np.float32)
 
-    # Raccord sans couture
-    dec = np.roll(np.roll(t, taille // 2, 0), taille // 2, 1)
-    y = np.abs(np.linspace(-1, 1, taille))[:, None]
-    x = np.abs(np.linspace(-1, 1, taille))[None, :]
-    poids = np.clip(np.maximum(x, y) * 2 - 1, 0, 1)[..., None] ** 2
-    t = t * (1 - poids) + dec * poids
+    # 1) Passe-haut isotrope : supprime les grandes ombres/bandes diagonales qui créent des rayures en perspective
+    low = np.stack([ndimage.gaussian_filter(raw[..., ch], sigma=22.0, mode="reflect") for ch in range(3)], axis=-1)
+    detail = raw - low
 
-    moy = t.reshape(-1, 3).mean(0)
-    t = moy + (t - moy) * (1.05 if ident == "sol_sable" else 1.45)
+    # Raccord sans couture périodique (1m x 1m) sur le micro-détail uniquement
+    dec = np.roll(np.roll(detail, taille // 2, 0), taille // 2, 1)
+    y = np.abs(np.linspace(-1.0, 1.0, taille))[:, None]
+    x = np.abs(np.linspace(-1.0, 1.0, taille))[None, :]
+    poids = (np.clip(np.maximum(x, y) * 2.0 - 1.0, 0.0, 1.0) ** 2)[..., None]
+    detail = detail * (1.0 - poids) + dec * poids
 
-    # Micro-variations & petits cailloux répétés sur 1 m (échelle HD)
-    n = taille
-    rng = np.random.default_rng(sum(map(ord, ident)))
-    yy, xx = np.mgrid[0:n, 0:n] / n
-    taches = np.zeros((n, n))
-    for _ in range(6):
-        fx_, fy_ = rng.integers(1, 4, 2)
-        taches += np.sin(2 * np.pi * (fx_ * xx + fy_ * yy) + rng.uniform(0, 6.28))
-    t = t * (1 + 0.06 * taches / 3)[..., None]
-    nb, rmin, rmax = {"sol_sable": (55, 3, 6), "sol_gravier": (340, 4, 10)}.get(ident, (200, 4, 11))
-    for _ in range(nb):
-        cx, cy = rng.uniform(0, n, 2)
-        r = rng.uniform(rmin, rmax)
-        teinte = rng.uniform(0.78, 1.22)
-        ri = int(r) + 2
-        for dy in range(-ri, ri + 1):
-            for dx in range(-ri, ri + 1):
-                py, px = int(cy + dy) % n, int(cx + dx) % n
-                d2 = (dx / r) ** 2 + (dy / (r * 0.7)) ** 2
-                if d2 <= 1:
-                    k = teinte * (1.22 if dy < -r * 0.2 else 0.96)
-                    t[py, px] = t[py, px] * 0.35 + t[py, px].mean() * 0.65 * k
-                elif d2 <= 1.55 and dy > 0:
-                    t[py, px] = t[py, px] * 0.74
-    t = t.clip(0, 255)
-    _TEX_CACHE[ident] = t
-    return t
+    # 2) Étendre en bande large 4m x 1m (4*taille x taille) avec variations organiques uniques sur toute la largeur !
+    W4 = taille * 4
+    H1 = taille
+    rng = np.random.default_rng(sum(map(ord, ident)) * 37 + 13)
+
+    # Palettes calibrées sur chaque décor provençal (Village = ocre chaud, Parc = gravillon naturel, Plage = sable doré)
+    PROFILES = {
+        "sol_terre":   (np.array([186.0, 148.0, 102.0], np.float32), 1.15, 0.045, 560, (2.2, 6.2), 0.16),
+        "sol_gravier": (np.array([144.0, 147.0, 152.0], np.float32), 1.50, 0.044, 1950, (2.4, 7.2), 0.36),
+        "sol_sable":   (np.array([234.0, 208.0, 154.0], np.float32), 0.72, 0.028, 300, (1.5, 3.6), 0.12),
+    }
+    base_col, det_gain, var_amp, nb_cailloux, (rmin, rmax), caillou_contrast = PROFILES.get(
+        ident, (np.array([186.0, 148.0, 102.0], np.float32), 1.1, 0.04, 480, (2.2, 6.0), 0.15)
+    )
+
+    # Empiler 4 variantes décalées le long des 4 mètres en X -> zéro motif répétitif et zéro chevron au centre !
+    strip_det = np.zeros((H1, W4, 3), dtype=np.float32)
+    for k in range(4):
+        if ident == "sol_sable":
+            # Sur le sable, éviter rot90 pour que les micro-ondulations restent douces et horizontales
+            tile_k = detail[:, ::-1] if (k % 2 == 1) else detail.copy()
+        else:
+            tile_k = np.rot90(detail, k)
+        tile_k = np.roll(tile_k, int(rng.integers(0, H1)), axis=0)
+        tile_k = np.roll(tile_k, int(rng.integers(0, H1)), axis=1)
+        strip_det[:, k * H1:(k + 1) * H1] = tile_k
+    # Fondre largement les 4 coutures verticales entre les blocs de 1 m (64 px de chaque côté)
+    seam_w = 64
+    for k in range(4):
+        sx = (k * H1) % W4
+        for dx in range(-seam_w, seam_w):
+            px = (sx + dx) % W4
+            alpha = 0.5 * (1.0 - math.cos(math.pi * (dx + seam_w) / (2 * seam_w)))
+            alt = strip_det[:, (px + H1 // 2) % W4]
+            strip_det[:, px] = strip_det[:, px] * (1.0 - 0.5 * alpha) + alt * (0.5 * alpha)
+
+    # Grandes nuances organiques périodiques sur 4m (U) x 1m (V) : zones légèrement plus ensoleillées / tassées
+    yy, xx = np.mgrid[0:H1, 0:W4].astype(np.float32)
+    u_norm = xx / W4
+    v_norm = yy / H1
+    macro = np.zeros((H1, W4), dtype=np.float32)
+    for freq_u, freq_v, amp in ((1, 1, 0.45), (2, 1, 0.30), (3, 1, 0.20), (5, 2, 0.15), (7, 2, 0.10)):
+        ph = rng.uniform(0, 6.283)
+        macro += amp * np.sin(2.0 * np.pi * (freq_u * u_norm + freq_v * v_norm) + ph)
+        macro += (amp * 0.7) * np.cos(2.0 * np.pi * (freq_u * u_norm - freq_v * v_norm) + rng.uniform(0, 6.283))
+
+    # Subtile allée centrale légèrement plus claire/tassée (zone de jeu) et bords un peu plus riches
+    lane = np.cos(2.0 * np.pi * (u_norm - 0.5)) * 0.5 + 0.5
+    t = base_col[None, None, :] * (1.0 + var_amp * macro[..., None] + 0.025 * lane[..., None])
+    t += strip_det * det_gain
+
+    # Fines traces de râteau / micro-grains organiques
+    if ident == "sol_terre":
+        # Subtiles stries longitudinales très douces de terre battue balayée + poudre calcaire
+        rake = np.sin(2.0 * np.pi * (u_norm * 42.0 + 0.15 * np.sin(2.0 * np.pi * v_norm))) * 2.4
+        t += rake[..., None]
+    elif ident == "sol_sable":
+        # Très douces ondulations transversales de vent sur la plage (non-répétitives sur 4 m)
+        ripple = np.sin(2.0 * np.pi * (v_norm * 3.0 + 0.25 * np.sin(2.0 * np.pi * u_norm * 2.0))) * 4.5
+        t += ripple[..., None] * np.array([1.0, 0.92, 0.72], dtype=np.float32)
+
+    # Cailloux, gravillons ou éclats de coquillages anti-aliasés avec relief doux (lumière haut-gauche, ombre bas-droite)
+    for _ in range(nb_cailloux):
+        cx = rng.uniform(0, W4)
+        cy = rng.uniform(0, H1)
+        rx = rng.uniform(rmin, rmax)
+        ry = rx * rng.uniform(0.65, 0.92)
+        if ident == "sol_gravier":
+            # Mix naturel de gravier gris de parc (quartz clair, granit moyen, gris froid et ardoise)
+            palette_g = (
+                np.array([196.0, 198.0, 202.0]),
+                np.array([168.0, 171.0, 176.0]),
+                np.array([138.0, 142.0, 148.0]),
+                np.array([102.0, 106.0, 114.0]),
+                np.array([154.0, 155.0, 156.0]),
+            )
+            p_col = palette_g[int(rng.integers(0, len(palette_g)))] * rng.uniform(0.92, 1.08)
+        elif ident == "sol_sable":
+            # Minuscules grains dorés & rares éclats de coquillages ivoire
+            p_col = np.array([250.0, 242.0, 224.0]) if rng.random() < 0.35 else base_col * rng.uniform(0.86, 1.10)
+        else:
+            # Petits gravillons calcaires / ocres de terre battue provençale
+            p_col = (
+                np.array([224.0, 204.0, 172.0]) if rng.random() < 0.45
+                else np.array([154.0, 118.0, 82.0]) * rng.uniform(0.90, 1.12)
+            )
+        ri = int(max(rx, ry)) + 2
+        dxs = np.arange(-ri, ri + 1, dtype=np.float32)
+        dys = np.arange(-ri, ri + 1, dtype=np.float32)
+        gx, gy = np.meshgrid(dxs, dys)
+        d2 = (gx / rx) ** 2 + (gy / ry) ** 2
+        pxs = (int(cx) + gx.astype(np.int64)) % W4
+        pys = (int(cy) + gy.astype(np.int64)) % H1
+
+        # Ombre portée douce en bas-droite
+        sh_mask = (d2 > 0.85) & (d2 <= 1.75) & (gy > -0.2 * ry) & (gx > -0.3 * rx)
+        if sh_mask.any():
+            sh_w = np.clip(1.0 - (d2[sh_mask] - 0.85) / 0.90, 0.0, 1.0) * (caillou_contrast * 1.1)
+            t[pys[sh_mask], pxs[sh_mask]] *= (1.0 - sh_w)[..., None]
+
+        # Corps du caillou anti-aliasé + léger reflet haut-gauche
+        body = d2 <= 1.15
+        if body.any():
+            a_b = np.clip((1.15 - d2[body]) / 0.35, 0.0, 1.0) * (0.55 + caillou_contrast)
+            lit = 1.0 + np.clip((-gy[body] / ry * 0.65 - gx[body] / rx * 0.35), -0.35, 0.55) * 0.24
+            col_b = (p_col[None, :] * lit[:, None]).clip(0, 255)
+            t[pys[body], pxs[body]] = t[pys[body], pxs[body]] * (1.0 - a_b[:, None]) + col_b * a_b[:, None]
+
+    t_near = t.clip(0, 255)
+    # Mip filtré pour l'horizon lointain -> zéro scintillement / zéro moiré en perspective
+    t_far = np.stack([ndimage.gaussian_filter(t_near[..., ch], sigma=2.6, mode="wrap") for ch in range(3)], axis=-1)
+    _TEX_CACHE[ident] = (t_near, t_far)
+    return _TEX_CACHE[ident]
 
 
-def render_sol3d_hd(texture, phase):
-    """Sol 3D en perspective nativement projeté sur toute la largeur 16:9 (VIRT_WIDE_W = 398.2)."""
+def render_sol3d_hd(texture, phase, decor_rgba=None):
+    """Sol 3D en perspective HD 16:9 (720x240) avec échantillonnage bilinéaire, mip-filtering
+    et bande 4m x 1m sans répétition latérale."""
     OEIL, FOCALE, HORIZON = 1.35, 260.0, 96.0
-    PHASES, TUILE_M = 16, 1.0
+    PHASES, TUILE_V, TUILE_U = 16, 1.0, 4.0
     W, H = SOL_W, SOL_H
     ss = 2
 
-    tex = _load_hd_texture(texture, 512)
-    n = tex.shape[0]
-    voile = tex.reshape(-1, 3).mean(0) * 1.07 + 6.0
+    tex_near, tex_far = _load_hd_texture(texture, 512)
+    nh, nw = tex_near.shape[:2]
 
-    # Couvre exactement 128 lignes virtuelles en hauteur et VIRT_WIDE_W unités en largeur (centré sur x=160)
+    # Couleur d'atmosphère harmonisée sur le bas du décor correspondant
+    moy_sol = tex_far.reshape(-1, 3).mean(0)
+    if decor_rgba is not None:
+        d_bot = np.array(decor_rgba.convert("RGB"), dtype=np.float32)[-18:, :, :].mean(axis=(0, 1))
+        voile = moy_sol * 0.52 + d_bot * 0.48
+    else:
+        voile = moy_sol * 1.06 + 6.0
+
     py = HORIZON + (np.arange(H * ss) + 0.5) * (128.0 / (H * ss))
     px = (np.arange(W * ss) + 0.5) * (VIRT_WIDE_W / (W * ss)) - (VIRT_WIDE_W - 320.0) / 2.0
     f = OEIL * FOCALE / (py - HORIZON)
     lat = (px[None, :] - 160.0) * f[:, None] / FOCALE
-    v = f[:, None] + phase * TUILE_M / PHASES
-    u = lat
+    v = f[:, None] + phase * TUILE_V / PHASES
+    u = lat + 2.0  # centre le terrain (u=0) au milieu de la bande 4 m
 
-    iu = ((u / TUILE_M) * n).astype(np.int64) % n
-    iv = ((v / TUILE_M) * n).astype(np.int64) % n
-    col = tex[iv, iu]
-    k = np.clip((f[:, None] - 6.0) / 30.0, 0.0, 0.75)[..., None]
-    col = col * (1.0 - k) + voile * k
+    fu = (u / TUILE_U) * nw
+    fv = (v / TUILE_V) * nh
+    col_near = _bilerp_wrap(tex_near, fv, fu)
+    col_far = _bilerp_wrap(tex_far, fv, fu)
+
+    # Transition douce vers la texture filtrée avec la distance -> net devant, soyeux au loin
+    mip_k = np.clip((f[:, None] - 4.5) / 11.0, 0.0, 1.0)[..., None]
+    col = col_near * (1.0 - mip_k) + col_far * mip_k
+
+    # Voile atmosphérique progressif vers l'horizon
+    k = np.clip((f[:, None] - 7.0) / 26.0, 0.0, 0.68)[..., None]
+    col = col * (1.0 - k) + voile[None, None, :] * k
     col = col.reshape(H, ss, W, ss, 3).mean((1, 3))
     a = np.full((H, W, 1), 255.0, np.float32)
     return Image.fromarray(np.concatenate([col, a], 2).clip(0, 255).astype(np.uint8), "RGBA")
 
 
-def render_abords_hd(decor_rgba):
+def render_abords_hd(decor_rgba, sol_id="sol_terre"):
+    """Jointure sans couture entre le bas du paysage d'arrière-plan et le terrain de jeu :
+    - Ligne supérieure r=0 : continuité exacte pixel à pixel avec le bas du décor (zéro cassure à l'horizon)
+    - Diffusion horizontale progressive de la couleur d'ambiance du décor (zéro stries radiales !)
+    - Texture de sol réelle projetée en perspective (cailloux/sable/terre) harmonisée avec l'éclairage du décor
+    - Bord inférieur : fondu alpha organique progressif pour fusionner naturellement avec le sol 3D."""
     W, H = SOL_W, SOL_H
-    d = np.array(decor_rgba.convert("RGB").resize((W, round(H * 112.0 / 128.0)), Image.LANCZOS)).astype(np.float32)
-    band_h = max(14, round(12 * (H / 128.0)))
-    bande = d[-band_h:]
-    out = np.zeros((H, W, 3), np.float32)
+    dec_rgb = np.array(decor_rgba.convert("RGB").resize((W, round(H * 112.0 / 128.0)), Image.LANCZOS), dtype=np.float32)
+    bot_strip = dec_rgb[-10:, :, :]
+    weights = np.linspace(0.05, 0.25, 10, dtype=np.float32)[:, None, None]
+    weights /= weights.sum()
+    hor_row = (bot_strip * weights).sum(axis=0)        # (W, 3) : profil de l'horizon
+    hor_exact = dec_rgb[-1, :, :]                       # (W, 3) : dernière ligne exacte du décor
+
+    # Pré-calculer 4 niveaux de lissage horizontal de l'ambiance d'horizon (supprime 100 % des stries radiales !)
+    hor_soft1 = np.stack([ndimage.gaussian_filter1d(hor_row[:, c], sigma=6.0, mode="nearest") for c in range(3)], axis=-1)
+    hor_soft2 = np.stack([ndimage.gaussian_filter1d(hor_row[:, c], sigma=22.0, mode="nearest") for c in range(3)], axis=-1)
+    hor_soft3 = np.stack([ndimage.gaussian_filter1d(hor_row[:, c], sigma=56.0, mode="nearest") for c in range(3)], axis=-1)
+
+    tex_near, tex_far = _load_hd_texture(sol_id, 512)
+    sol_mean = tex_far.reshape(-1, 3).mean(0)
+    # Variation complète du sol centrée autour de 0 (grain + cailloux + teinte organique)
+    sol_var_near = tex_near - sol_mean[None, None, :]
+    sol_var_far = tex_far - sol_mean[None, None, :]
+
+    rng = np.random.default_rng(sum(map(ord, sol_id)) + 99)
+    xs_idx = np.arange(W, dtype=np.float32)
+    out = np.zeros((H, W, 3), dtype=np.float32)
+    alpha = np.full((H, W), 255.0, dtype=np.float32)
+
+    nh, nw = tex_near.shape[:2]
+    edge_jitter = ndimage.gaussian_filter1d(rng.uniform(-1.0, 1.0, W).astype(np.float32), sigma=10.0) * 0.045
+
+    def sample_row(arr_1d, sx):
+        x0 = np.floor(sx).astype(np.int64)
+        fx = (sx - x0)[:, None]
+        return arr_1d[x0] * (1.0 - fx) + arr_1d[x0 + 1] * fx
+
     for r in range(H):
-        t = r / (H - 1)
-        grossi = 1.0 + 3.0 * t
-        src = int((r / grossi) % band_h)
-        ligne = bande[band_h - 1 - src]
-        xs = ((np.arange(W) - W / 2.0) / grossi + W / 2.0).astype(int).clip(0, W - 1)
-        out[r] = ligne[xs] * (1.0 - 0.18 * t)
-    a = np.full((H, W, 1), 255.0, np.float32)
-    return Image.fromarray(np.concatenate([out, a], 2).clip(0, 255).astype(np.uint8), "RGBA")
+        t = r / float(H - 1)
+        grossi = 1.0 + 0.52 * (t ** 1.15)
+        src_x = np.clip((xs_idx - W / 2.0) / grossi + W / 2.0, 0.0, W - 1.001)
+
+        # Transition progressive de la ligne exacte du décor -> ambiance lumineuse douce (zéro stries radiales)
+        if t < 0.06:
+            u = t / 0.06
+            amb = hor_exact * (1.0 - u) + sample_row(hor_soft1, src_x) * u
+        elif t < 0.28:
+            u = (t - 0.06) / 0.22
+            amb = sample_row(hor_soft1, src_x) * (1.0 - u) + sample_row(hor_soft2, src_x) * u
+        else:
+            u = min(1.0, (t - 0.28) / 0.52)
+            amb = sample_row(hor_soft2, src_x) * (1.0 - u) + sample_row(hor_soft3, src_x) * u
+
+        # Harmonisation douce vers la couleur du terrain en approchant de la poutre (préserve ombres/pelouse sur les côtés)
+        harm = 0.55 * (t ** 1.25)
+        row_col = amb * (1.0 - harm) + sol_mean[None, :] * harm
+
+        # Texture de sol perspective réelle (granulométrie & cailloux qui se précisent en se rapprochant)
+        u_p = ((xs_idx - W / 2.0) / W) * (3.2 + 1.8 * t) + 2.0
+        v_p = 1.6 * (1.0 - t) ** 0.72 * 5.0
+        fu = (u_p / 4.0) * nw
+        fv = np.full(W, v_p * nh, dtype=np.float32)
+        g_near = _bilerp_wrap(sol_var_near, fv[:, None], fu[:, None])[:, 0, :]
+        g_far = _bilerp_wrap(sol_var_far, fv[:, None], fu[:, None])[:, 0, :]
+        g_mix = g_far * (1.0 - t) + g_near * t
+        grain_amp = 0.20 + 0.85 * (t ** 0.75)
+        out[r] = row_col * (1.0 - 0.05 * (t ** 1.4)) + g_mix * grain_amp
+
+        # Fondu alpha organique sur le bas (t > 0.74) pour une fusion invisible avec sol3d hors poutre
+        t_start = 0.74 + edge_jitter
+        fade = np.clip((1.0 - t) / np.maximum(0.06, 1.0 - t_start), 0.0, 1.0)
+        fade = fade * fade * (3.0 - 2.0 * fade)
+        alpha[r] = np.where(t > t_start, 255.0 * fade, 255.0)
+
+    rgba = np.concatenate([out.clip(0, 255), alpha[..., None].clip(0, 255)], axis=2).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
 
 
 def render_poutre_hd(tl, th):
+    """Poutre de fond de terrain en traverse de chêne provençal HD :
+    veinures bois réelles (bois_poteau.png), chanfrein supérieur ensoleillé, face verticale ombrée,
+    contour encre BD, équerres & boulons en fer forgé et ombre portée douce au sol."""
     w, h = round(tl * SCALE), round(th * SCALE)
-    rng = np.random.default_rng(7)
-    im = np.zeros((h, w, 4), np.float32)
-    top_h = round(4 * SCALE)
-    bot_y = round(13 * SCALE)
-    for y in range(h):
-        if y < top_h:
-            t = y / max(1, top_h)
-            c = np.array(BOIS_CLAIR) * (1.05 - 0.1 * t)
-        elif y < bot_y:
-            t = (y - top_h) / max(1, bot_y - top_h)
-            c = np.array(BOIS) * (1.06 - 0.18 * t)
-        else:
-            c = np.array(BOIS_NOIR)
-        im[y, :, :3] = c
-    im[..., 3] = 255
-    # Veinures douces
+    bois = _load_bois_texture()
+    bh, bw = bois.shape[:2]
+
+    im = np.zeros((h, w, 4), dtype=np.float32)
+    top_y = round(0.8 * SCALE)
+    bevel_y = round(4.8 * SCALE)
+    bot_y = round(12.2 * SCALE)
+    sh_end = h
+
+    # Échantillonnage continu de la texture bois sur toute la longueur de la poutre
     xs = np.arange(w, dtype=np.float32)
-    for k in range(8):
-        y0 = top_h + 2 + k * (bot_y - top_h - 4) / 8.0
-        ph = rng.uniform(0, 6.28)
-        ys = np.clip((y0 + 2.5 * np.sin(xs / (23 * SCALE) + ph)).astype(int), top_h + 1, bot_y - 1)
-        for dy in (0, 1):
-            im[np.clip(ys + dy, top_h, bot_y - 1), np.arange(w), :3] *= 0.84
-    im[top_h:top_h + 3, :, :3] = BOIS_SOMBRE
+    ys = np.arange(h, dtype=np.float32)
+    xx, yy = np.meshgrid(xs, ys)
+    # Répétition douce du bois sur 160*SCALE px avec légère variation verticale
+    u_bois = (xx * (bw / (180.0 * SCALE))) % bw
+    v_bois = (yy * (bh / max(1.0, float(bot_y - top_y))) * 0.75) % bh
+    wood_rgb = _bilerp_wrap(bois, v_bois, u_bois)
+
+    # 1) Ombre portée douce au sol sous la poutre (y = bot_y..h)
+    sh_zone = (yy >= bot_y) & (yy < sh_end)
+    if sh_zone.any():
+        t_sh = np.clip((yy[sh_zone] - bot_y) / max(1.0, float(sh_end - bot_y)), 0.0, 1.0)
+        im[sh_zone, :3] = (22.0, 16.0, 12.0)
+        im[sh_zone, 3] = 155.0 * ((1.0 - t_sh) ** 1.6)
+
+    # 2) Face supérieure chanfreinée ensoleillée (y = top_y..bevel_y)
+    top_zone = (yy >= top_y) & (yy < bevel_y)
+    if top_zone.any():
+        t_top = (yy[top_zone] - top_y) / max(1.0, float(bevel_y - top_y))
+        # Teinte chêne doré lumineux + reflet arête supérieure
+        lit = (1.30 - 0.14 * t_top)[:, None]
+        im[top_zone, :3] = wood_rgb[top_zone] * lit + np.array([18.0, 12.0, 4.0]) * (1.0 - t_top[:, None])
+        im[top_zone, 3] = 255.0
+
+    # 3) Face frontale verticale ombrée (y = bevel_y..bot_y)
+    front_zone = (yy >= bevel_y) & (yy < bot_y)
+    if front_zone.any():
+        t_fr = (yy[front_zone] - bevel_y) / max(1.0, float(bot_y - bevel_y))
+        lit = (0.94 - 0.28 * t_fr)[:, None]
+        im[front_zone, :3] = wood_rgb[front_zone] * lit
+        im[front_zone, 3] = 255.0
+
+    # 4) Arête de chanfrein lumineuse puis creux d'ombre sous le chanfrein
+    im[max(0, bevel_y - 2):bevel_y, :, :3] = np.minimum(255.0, im[max(0, bevel_y - 2):bevel_y, :, :3] * 1.18 + 14.0)
+    im[bevel_y:min(h, bevel_y + 2), :, :3] *= 0.62
+
+    # 5) Joints de traverses en bois + ferrures et boulons forgés tous les 80*SCALE
     step = round(80 * SCALE)
     for x in range(0, w, step):
-        im[:bot_y, x:min(w, x + 5), :3] = BOIS_NOIR
-        for bx in (x + round(8 * SCALE), x + round(70 * SCALE)):
-            if bx + 12 < w:
-                by = round(7 * SCALE)
-                im[by:by + 11, bx:bx + 11, :3] = (68, 68, 74)
-                im[by + 1:by + 4, bx + 1:bx + 4, :3] = (185, 185, 195)
+        # Fente verticale sombre entre deux traverses + chanfrein clair de chaque côté
+        if x > 0:
+            im[top_y:bot_y, max(0, x - 2):min(w, x + 3), :3] *= 0.30
+            if x + 4 < w:
+                im[top_y:bot_y, x + 3:x + 5, :3] = np.minimum(255.0, im[top_y:bot_y, x + 3:x + 5, :3] * 1.18)
+        # Plaques d'attache en fer forgé & têtes de boulons arrondis
+        for bx in (x + round(9 * SCALE), x + round(71 * SCALE)):
+            if 6 < bx < w - 18:
+                # Plaque métallique verticale discrète
+                pw, ph = round(4.5 * SCALE), round(6.2 * SCALE)
+                px0, py0 = bx - pw // 2, bevel_y + round(0.7 * SCALE)
+                px1, py1 = min(w - 2, px0 + pw), min(bot_y - 2, py0 + ph)
+                im[py0:py1, px0:px1, :3] = (54.0, 56.0, 62.0)
+                im[py0:py0 + 2, px0:px1, :3] = (118.0, 122.0, 130.0)
+                im[py1 - 2:py1, px0:px1, :3] = (28.0, 28.0, 32.0)
+                # Tête de boulon circulaire anti-aliasée au centre de la plaque
+                cx_b, cy_b = (px0 + px1) * 0.5, (py0 + py1) * 0.5
+                rb = 1.65 * SCALE
+                gy_b, gx_b = np.mgrid[py0:py1, px0:px1].astype(np.float32)
+                d_b = np.sqrt((gx_b - cx_b) ** 2 + (gy_b - cy_b) ** 2)
+                in_b = d_b <= rb
+                if in_b.any():
+                    hl = np.clip((-(gx_b - cx_b) - (gy_b - cy_b)) / (rb * 1.4), -0.5, 1.0)
+                    col_b = (86.0 + 95.0 * np.clip(hl, 0.0, 1.0) - 42.0 * np.clip(-hl, 0.0, 1.0))
+                    im[py0:py1, px0:px1, 0][in_b] = col_b[in_b]
+                    im[py0:py1, px0:px1, 1][in_b] = col_b[in_b] + 2.0
+                    im[py0:py1, px0:px1, 2][in_b] = col_b[in_b] + 8.0
+
+    # 6) Contour encre BD fin sur le pourtour bois (haut, bas, extrémités)
+    ink = np.array([34.0, 22.0, 14.0], dtype=np.float32)
+    im[max(0, top_y - 2):top_y + 1, :, :3] = ink
+    im[max(0, top_y - 2):top_y + 1, :, 3] = 255.0
+    im[max(0, bot_y - 2):bot_y + 1, :, :3] = ink
+    im[max(0, bot_y - 2):bot_y + 1, :, 3] = 255.0
+    im[top_y:bot_y, :3, :3] = ink
+    im[top_y:bot_y, :3, 3] = 255.0
+    im[top_y:bot_y, w - 3:w, :3] = ink
+    im[top_y:bot_y, w - 3:w, 3] = 255.0
+
     return Image.fromarray(im.clip(0, 255).astype(np.uint8), "RGBA")
 
 
 def render_bord_hd(index, taille):
+    """Morceau de bordure en traverse de chêne HD anti-aliasé (supersampling 4x) :
+    - Texture bois réelle (bois_poteau.png) continue le long de la poutre (zéro blocs zébrés)
+    - Éclairage zénithal cohérent à gauche ET à droite (face ensoleillée toujours vers le haut)
+    - Contour encre BD fin + ombre portée douce au sol + fondu longitudinal sans couture."""
     NB_BORDS, ANGLE_MAX = 16, 80.0
     angle_deg = -ANGLE_MAX + index * 2.0 * ANGLE_MAX / (NB_BORDS - 1)
     sz = round(taille * SCALE)
+    ss = 4
+    S = sz * ss
+
+    bois = _load_bois_texture()
+    bh, bw = bois.shape[:2]
+
     a = math.radians(angle_deg)
     dx, dy = math.sin(a), math.cos(a)
+    # Normale orientée vers le HAUT de l'écran (ny <= 0) -> la face ensoleillée est TOUJOURS au-dessus
+    # sur la bordure gauche comme sur la bordure droite !
     nx, ny = -dy, dx
-    c = (sz - 1) / 2.0
-    yy, xx = np.mgrid[0:sz, 0:sz].astype(np.float32)
-    px, py = xx - c, yy - c
+    if ny > 0.0 or (abs(ny) < 1e-4 and nx < 0.0):
+        nx, ny = -nx, -ny
+
+    c = (S - 1) / 2.0
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    px, py = (xx - c) / ss, (yy - c) / ss
+    # dist > 0 : côté HAUT (ensoleillé), dist < 0 : côté BAS (ombré + ombre au sol)
     dist = px * nx + py * ny
     le = px * dx + py * dy
-    half_w = 3.2 * SCALE
-    im = np.zeros((sz, sz, 4), np.uint8)
-    inside = (np.abs(le) <= sz * 0.75) & (np.abs(dist) <= half_w)
-    grain = ((np.floor((le + 20 * SCALE) / (3 * SCALE)).astype(np.int32) % 3) == 0)
-    im[inside] = (*BOIS, 255)
-    im[inside & grain] = (*BOIS_SOMBRE, 255)
-    im[inside & (dist < -1.8 * SCALE)] = (*BOIS_CLAIR, 255)
-    im[inside & (dist > 1.8 * SCALE)] = (*BOIS_NOIR, 255)
-    return Image.fromarray(im, "RGBA")
+
+    half_w = 3.35 * SCALE
+    half_len = sz * 0.56
+    shadow_w = 2.6 * SCALE
+
+    im = np.zeros((S, S, 4), dtype=np.float32)
+
+    # Échantillonnage bois continu le long du poteau
+    u_bois = ((le + index * 37.0) * (bw / (140.0 * SCALE))) % bw
+    v_bois = (((dist + half_w) / (2.0 * half_w)) * bh * 0.72 + index * 11.0) % bh
+    wood = _bilerp_wrap(bois, v_bois, u_bois)
+
+    # Fondu longitudinal doux aux extrémités -> les 48 segments s'emboîtent en une poutre continue sans couture !
+    len_fade = np.clip((half_len - np.abs(le)) / (2.2 * SCALE), 0.0, 1.0)
+
+    # 1) Ombre portée douce au sol juste sous le bord inférieur (dist dans [-half_w - shadow_w, -half_w])
+    in_sh = (dist < -half_w) & (dist >= -(half_w + shadow_w)) & (len_fade > 0.0)
+    if in_sh.any():
+        t_sh = np.clip((-half_w - dist[in_sh]) / shadow_w, 0.0, 1.0)
+        im[in_sh, :3] = (24.0, 17.0, 12.0)
+        im[in_sh, 3] = 135.0 * ((1.0 - t_sh) ** 1.7) * len_fade[in_sh]
+
+    # 2) Corps de la traverse de bois (dist dans [-half_w, +half_w])
+    in_beam = (np.abs(dist) <= half_w) & (len_fade > 0.0)
+    if in_beam.any():
+        # Profil normalisé s in [-1 (bas), +1 (haut)]
+        s = dist[in_beam] / half_w
+        # Face supérieure ensoleillée (s > 0.22) vs face latérale ombrée (s <= 0.22)
+        is_top = s > 0.22
+        lit = np.where(
+            is_top,
+            1.28 + 0.10 * ((s - 0.22) / 0.78),
+            0.70 + 0.28 * ((s + 1.0) / 1.22),
+        )
+        col = wood[in_beam] * lit[:, None]
+        # Reflet lumineux sur l'arête de chanfrein (s ~ 0.22..0.34)
+        ridge = np.exp(-((s - 0.28) / 0.10) ** 2) * 26.0
+        col += ridge[:, None]
+        # Léger creux sombre juste sous le chanfrein (s ~ 0.12)
+        crease = np.exp(-((s - 0.12) / 0.08) ** 2) * 0.24
+        col *= (1.0 - crease[:, None])
+        # Contour encre BD fin sur les deux bords longs (|s| > 0.84)
+        edge_ink = np.clip((np.abs(s) - 0.82) / 0.18, 0.0, 1.0)
+        ink = np.array([34.0, 22.0, 14.0], dtype=np.float32)
+        col = col * (1.0 - edge_ink[:, None]) + ink[None, :] * edge_ink[:, None]
+
+        # Anti-aliasing doux sur les bords transversaux
+        edge_a = np.clip((half_w - np.abs(dist[in_beam])) / (0.35 * SCALE), 0.0, 1.0)
+        im[in_beam, :3] = col
+        im[in_beam, 3] = 255.0 * np.minimum(1.0, edge_a) * len_fade[in_beam]
+
+    # Downsample 4x -> 1x en alpha prémultiplié pour des bords impeccables sans escalier
+    a_f = im[..., 3:4] / 255.0
+    pm = np.concatenate([im[..., :3] * a_f, im[..., 3:4]], axis=-1)
+    pm_ds = pm.reshape(sz, ss, sz, ss, 4).mean(axis=(1, 3))
+    out = np.zeros((sz, sz, 4), dtype=np.uint8)
+    ra = pm_ds[..., 3:4]
+    m = ra[..., 0] > 0.5
+    out[m, :3] = np.clip(pm_ds[m, :3] * 255.0 / np.maximum(ra[m], 1.0), 0, 255).astype(np.uint8)
+    out[m, 3] = np.clip(ra[m, 0], 0, 255).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
 
 
 def render_logo_hd(tl, th):
@@ -672,12 +1036,17 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_
         used_h = min(ATLAS_MAX, y + row_h + PAD)
         atlases.append(cur_img.crop((0, 0, ATLAS_MAX, max(16, used_h))))
 
-    # Pré-calculer 16 frames de rotation (64x64) pour boules & cochonnet directement dans le dernier atlas
-    # -> zéro canvas détaché (zéro stall GPU sur LG webOS), zéro setTransform, zéro texture supplémentaire.
+    # Empaqueter les planches de rotation 3D PBR Blender (16 frames x 4 cinématiques : roule, droite, gauche, rétro)
+    # pour boules & cochonnet directement dans le dernier atlas (repli rotation 2D si planche absente).
     rot_manifest = {}
     ROT_SZ = 64
     ROT_STRIDE = ROT_SZ + PAD
     ROT_COUNT = 16
+    ROT_SHEETS = {
+        14: os.path.join(HD_BRUT, "boule_rot_sheet.png"),
+        15: os.path.join(HD_BRUT, "boule_rouge_rot_sheet.png"),
+        16: os.path.join(HD_BRUT, "cochonnet_rot_sheet.png"),
+    }
     rot_defs = [idx for idx in (14, 15, 16) if idx in placements]
     if rot_defs:
         def rotate_premult(src_im, deg, out_sz):
@@ -697,9 +1066,10 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_
             out[m, 3] = np.clip(ra[m, 0], 0, 255).astype(np.uint8)
             return Image.fromarray(out, "RGBA")
 
+        rows_per_def = {did: (4 if os.path.exists(ROT_SHEETS[did]) else 1) for did in rot_defs}
+        need_h = sum(rows_per_def[did] * ROT_STRIDE + PAD for did in rot_defs) + PAD
         last_idx = len(atlases) - 1
         last_im = atlases[last_idx]
-        need_h = len(rot_defs) * ROT_STRIDE + PAD
         if last_im.height + need_h <= ATLAS_MAX:
             y0 = last_im.height + PAD
             expanded = Image.new("RGBA", (ATLAS_MAX, last_im.height + need_h), (0, 0, 0, 0))
@@ -712,14 +1082,28 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_
             target_im = Image.new("RGBA", (ATLAS_MAX, need_h + PAD), (0, 0, 0, 0))
             atlases.append(target_im)
 
-        for row_i, did in enumerate(rot_defs):
-            a_i, sx, sy, sw, sh = placements[did]
-            src_crop = atlases[a_i].crop((sx, sy, sx + sw, sy + sh))
-            ry = y0 + row_i * ROT_STRIDE
-            for k in range(ROT_COUNT):
-                frame_im = rotate_premult(src_crop, k * 360.0 / ROT_COUNT, ROT_SZ)
-                target_im.paste(frame_im, (PAD + k * ROT_STRIDE, ry))
-            rot_manifest[str(did)] = [target_idx, PAD, ry, ROT_SZ, ROT_STRIDE, ROT_COUNT]
+        cur_y = y0
+        for did in rot_defs:
+            nrows = rows_per_def[did]
+            if nrows == 4:
+                sh_im = Image.open(ROT_SHEETS[did]).convert("RGBA")
+                fw = sh_im.width // ROT_COUNT
+                fh = sh_im.height // nrows
+                for r_i in range(nrows):
+                    ry = cur_y + r_i * ROT_STRIDE
+                    for k in range(ROT_COUNT):
+                        cell = sh_im.crop((k * fw, r_i * fh, (k + 1) * fw, (r_i + 1) * fh))
+                        frame_im = resize_premult(cell, ROT_SZ, ROT_SZ, sharpen=True)
+                        target_im.paste(frame_im, (PAD + k * ROT_STRIDE, ry))
+                rot_manifest[str(did)] = [target_idx, PAD, cur_y, ROT_SZ, ROT_STRIDE, ROT_COUNT, nrows]
+            else:
+                a_i, sx, sy, sw, sh = placements[did]
+                src_crop = atlases[a_i].crop((sx, sy, sx + sw, sy + sh))
+                for k in range(ROT_COUNT):
+                    frame_im = rotate_premult(src_crop, k * 360.0 / ROT_COUNT, ROT_SZ)
+                    target_im.paste(frame_im, (PAD + k * ROT_STRIDE, cur_y))
+                rot_manifest[str(did)] = [target_idx, PAD, cur_y, ROT_SZ, ROT_STRIDE, ROT_COUNT, 1]
+            cur_y += nrows * ROT_STRIDE + PAD
         atlases[target_idx] = target_im
 
     atlas_names = []
@@ -1012,11 +1396,14 @@ def main():
 
         elif st == "rendu":
             r = s["rendu"]
+            SOL_TO_DECOR = {"sol_terre": "decor_village", "sol_gravier": "decor_parc", "sol_sable": "decor_plage"}
+            DECOR_TO_SOL = {v: k for k, v in SOL_TO_DECOR.items()}
             if r == "sol3d":
-                images[idx] = render_sol3d_hd(s["texture"], s["phase"])
+                dec_im = decors_hd.get(SOL_TO_DECOR.get(s["texture"]))
+                images[idx] = render_sol3d_hd(s["texture"], s["phase"], decor_rgba=dec_im)
                 wide_ids.add(idx)
             elif r == "abords":
-                images[idx] = render_abords_hd(decors_hd[s["decor"]])
+                images[idx] = render_abords_hd(decors_hd[s["decor"]], sol_id=DECOR_TO_SOL.get(s["decor"], "sol_terre"))
                 wide_ids.add(idx)
             elif r == "poutre":
                 images[idx] = render_poutre_hd(tl, th)

@@ -81,9 +81,9 @@ def scale_factor_for(name, w, h):
     if name.startswith("SPR_DECOR_"):
         return min(1.0, (ATLAS_MAX - 2 * PAD) / w)        # 1600x450 -> 1020x287 (net en 720p)
     if name.startswith("SPR_SOL3D_"):
-        return 0.65                                        # 480x162 -> 312x105 (très léger, 48 frames)
+        return 0.45                                        # 720x240 -> 324x108 (net sur TV, zéro VRAM en plus)
     if name.startswith("SPR_ABORDS_"):
-        return 0.65
+        return 0.45
     if name.startswith("SPR_INTRO_"):
         return 0.45                                        # 458x499 -> 206x225
     if name.startswith("SPR_PORTRAIT_"):
@@ -210,12 +210,35 @@ def main():
             row_h = h
         return pos
 
-    # 1) Placer les 3 bandes de rotation (16 x 48x48 = 800x48 chacune) tout en haut du 1er atlas gameplay !
+    # 1) Placer les 3 grilles 3D PBR de rotation (16 x 4 x 48x48 = 798x198 chacune) en haut du 1er atlas gameplay !
     ROT_SZ = 48
     ROT_STRIDE = ROT_SZ + PAD
     ROT_COUNT = 16
+    rot_hd = manifest_hd.get("rot", {})
     new_atlas()
     for did in (14, 15, 16):
+        rinfo = rot_hd.get(str(did))
+        if rinfo and len(rinfo) >= 7 and rinfo[6] > 1:
+            hd_ai, hd_x, hd_y, hd_sz, hd_stride, hd_cnt, hd_rows = rinfo
+            hd_atlas = src_atlases[hd_ai]
+            grid_im = Image.new(
+                "RGBA",
+                (hd_cnt * ROT_STRIDE - PAD, hd_rows * ROT_STRIDE - PAD),
+                (0, 0, 0, 0),
+            )
+            for ri in range(hd_rows):
+                for k in range(hd_cnt):
+                    cell = hd_atlas.crop((
+                        hd_x + k * hd_stride,
+                        hd_y + ri * hd_stride,
+                        hd_x + k * hd_stride + hd_sz,
+                        hd_y + ri * hd_stride + hd_sz,
+                    ))
+                    fr = resize_premult(cell, ROT_SZ, ROT_SZ)
+                    grid_im.paste(fr, (k * ROT_STRIDE, ri * ROT_STRIDE))
+            ai, rx, ry, _, _ = place_image(grid_im)
+            rot_manifest[str(did)] = [ai, rx, ry, ROT_SZ, ROT_STRIDE, hd_cnt, hd_rows]
+            continue
         rect = manifest_hd["sprites"][did]
         if not rect:
             continue
@@ -226,7 +249,7 @@ def main():
             fr = rotate_premult(src_crop, k * 360.0 / ROT_COUNT, ROT_SZ)
             strip.paste(fr, (k * ROT_STRIDE, 0))
         ai, rx, ry, _, _ = place_image(strip)
-        rot_manifest[str(did)] = [ai, rx, ry, ROT_SZ, ROT_STRIDE, ROT_COUNT]
+        rot_manifest[str(did)] = [ai, rx, ry, ROT_SZ, ROT_STRIDE, ROT_COUNT, 1]
 
     # 2) Emballer chaque groupe séparément (pour isoler gameplay vs intros/cinématiques)
     for grp in (0, 1, 2):

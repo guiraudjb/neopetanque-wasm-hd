@@ -630,10 +630,12 @@
           if (!aw) continue;
           const side = dh;
           const bx = (dx + ((dw - side) >> 1)) | 0;
-          const frame = (angle >>> 4) & 15;
+          const rows = rotInfo[6] || 1;
+          const mode = rows > 1 ? ((angle >>> 6) & 3) : 0;
+          const frame = rows > 1 ? ((angle >>> 2) & 15) : ((angle >>> 4) & 15);
           const sz = rotInfo[3];
           const sx = rotInfo[1] + frame * rotInfo[4];
-          const sy = rotInfo[2];
+          const sy = rotInfo[2] + mode * rotInfo[4];
           glPushQuad(ti, bx, dy, bx + side, dy + side, sx / aw, sy / ah, (sx + sz) / aw, (sy + sz) / ah);
         } else {
           const ti = rect[0];
@@ -724,10 +726,12 @@
         if (rotInfo) {
           const side = dh;
           const bx = (dx + ((dw - side) >> 1)) | 0;
-          const frame = (angle >>> 4) & 15;
+          const rows = rotInfo[6] || 1;
+          const mode = rows > 1 ? ((angle >>> 6) & 3) : 0;
+          const frame = rows > 1 ? ((angle >>> 2) & 15) : ((angle >>> 4) & 15);
           const sz = rotInfo[3];
           const rotAtlas = hdAtlases[rotInfo[0]] || atlas;
-          ctx.drawImage(rotAtlas, rotInfo[1] + frame * rotInfo[4], rotInfo[2], sz, sz, bx, dy, side, side);
+          ctx.drawImage(rotAtlas, rotInfo[1] + frame * rotInfo[4], rotInfo[2] + mode * rotInfo[4], sz, sz, bx, dy, side, side);
         } else if (miroir) {
           ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
           ctx.drawImage(atlas, rect[1], rect[2], rect[3], rect[4], 0, 0, dw, dh);

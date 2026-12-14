@@ -156,7 +156,7 @@ static void titre_scene(u32 horloge)
         u32 reste = (u32)(180 - u) * (180 - u);           /* freinage : distance restante en carré */
         bx = (s16)(BUT_X - 18 - (s16)((reste * 230) / (180u * 180u)));
         hw = video_sprite_ancre(hw, SPR_OMBRE, bx, SOL_Y + 6, 120);
-        video_angle((u8)(bx * 5));
+        video_angle((u8)((1u << 6) | (((u8)(bx * 2) & 15u) << 2)));
         hw = video_sprite_ancre(hw, SPR_BOULE, bx, SOL_Y + 3, 130);
         video_angle(0);
     }
@@ -168,12 +168,16 @@ static void titre_scene(u32 horloge)
         u16 v = t < 400 ? (u16)(t - 250) : (u16)(860 - t);  /* 0 au sol, 150 au loin */
         px = (s16)(BUT_X + 70 + v * 2);
         py = (s16)(SOL_Y - 10 - (s16)(v * 4 / 3));
-        hw = video_sprite_ancre(hw, ((t / 6) & 1) ? SPR_OISEAU_VOL_2 : SPR_OISEAU_VOL_1, px, py, ZOOM_PLEIN);
+        video_angle((u8)((t / 3) % 6));
+        hw = video_sprite_ancre(hw, SPR_OISEAU_VOL_1, px, py, ZOOM_PLEIN);
+        video_angle(0);
     }
     /* le chat, un cycle sur deux : traverse de gauche à droite en bas de l'écran */
     if (tour && t >= 450 && t < 950) {
         bx = (s16)(-30 + (s16)((t - 450) * 3 / 4));
-        hw = video_sprite_ancre(hw, ((t / 12) & 1) ? SPR_CHAT_2 : SPR_CHAT_1, bx, SOL_Y + 10, ZOOM_PLEIN);
+        video_angle((u8)(((bx + 640) / 3) % 6));
+        hw = video_sprite_ancre(hw, SPR_CHAT_1, bx, SOL_Y + 10, ZOOM_PLEIN);
+        video_angle(0);
     }
     video_masquer(hw, HW_TITRE_FIN);
 }

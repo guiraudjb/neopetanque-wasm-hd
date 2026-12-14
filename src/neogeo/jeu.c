@@ -116,6 +116,8 @@ static struct {
     u8 ralenti;             /* 1 : le dernier lancer mérite un ralenti (carreau) */
     s8 bilan_avant;         /* points de la mène pour l'équipe qui joue, avant ce lancer */
     u8 lanceur;             /* personnage qui a lancé la boule en cours */
+    u16 rot_phase[MAX_OBJ]; /* phase de rotation 3D cumulée (256 = 1 tour complet) */
+    u8 rot_mode[MAX_OBJ];   /* 0: roule avant, 1: effet droite, 2: effet gauche, 3: rétro */
     u32 images;             /* compteur d'images de la partie */
     u8 interrompu;          /* A pendant la démo */
     u16 chrono;             /* temps restant pour jouer le coup, en images */
@@ -1212,6 +1214,32 @@ static void dessiner_epreuve(void)
     }
 }
 
+static void maj_rotations(const Monde *m, s8 cam_sens)
+{
+    u8 i;
+    for (i = 0; i < m->n; i++) {
+        const Objet *o = &m->obj[i];
+        fx spd;
+        u16 dph;
+        if (o->etat != ETAT_VOL && o->etat != ETAT_ROULE) continue;
+        spd = fx_norme(o->vx, o->vy);
+        /* 1 tour (256 unités) tous les ~24 cm pour une boule, ~10 cm pour le cochonnet */
+        dph = (u16)((spd * (o->type == OBJ_BUT ? 44 : 18)) >> 16);
+        if (o->retro && (o->etat == ETAT_VOL || o->rebonds <= 1)) {
+            J.rot_mode[i] = 3;
+            if (dph < 14) dph = 14;
+            dph = (u16)(dph + (dph >> 1));
+        } else if (o->effet != 0) {
+            fx ef_ecran = cam_sens > 0 ? o->effet : -o->effet;
+            J.rot_mode[i] = ef_ecran > 0 ? 1 : 2;
+        } else {
+            fx vy_ecran = cam_sens > 0 ? o->vy : -o->vy;
+            J.rot_mode[i] = vy_ecran < -FX(0.15) ? 3 : 0;
+        }
+        J.rot_phase[i] = (u16)(J.rot_phase[i] + dph);
+    }
+}
+
 static void etat_vol(void)
 {
     const Objet *o = &J.mene.monde.obj[J.obj];
@@ -1225,6 +1253,7 @@ static void etat_vol(void)
     }
     for (i = 0; i < n; i++) { rebonds[i] = J.mene.monde.obj[i].rebonds; touche[i] = J.mene.monde.obj[i].touche; }
     bouge = physique_image(&J.mene.monde);
+    maj_rotations(&J.mene.monde, J.cam.sens);
     if (MODE_EPREUVE) epreuve_vol(&J.mene.monde.obj[J.obj]);
     /* Bruitages : choc entre objets, chute au sol, début du roulement de l'objet lancé. */
     for (i = 0; i < n; i++)
@@ -1302,7 +1331,7 @@ static void etat_ralenti(void)
     }
     if (++J.minuteur % 3) return;
     if (o->etat != ETAT_NULLE) camera_suivre(&J.cam, o->y);
-    if (physique_image(&J.mene.monde)) return;
+    if (physique_image(&J.mene.monde)) { maj_rotations(&J.mene.monde, J.cam.sens); return; }
     J.mene.monde = J.fin;
     J.etat = E_ARRET;
     J.minuteur = 60;
@@ -1445,10 +1474,10 @@ static void dessiner(void)
         if (!objet_en_jeu(o)) continue;
         if (!(d = camera_projeter(&J.cam, o->x, o->y, o->z, &sx, &sy))) continue;
         if (o->type == OBJ_BUT) {
-            u8 ang = (u8)(((s32)o->x + (s32)o->y) >> 5);
+            u8 ang = (u8)((J.rot_mode[i] << 6) | (((J.rot_phase[i] >> 4) & 15) << 2));
             scene_ajouter_rot(SPR_COCHONNET, sx, sy, camera_zoom(TAILLE_BUT, d, 16), d, ang);
         } else {
-            u8 ang = (u8)(((s32)o->x + (s32)o->y) >> 6);
+            u8 ang = (u8)((J.rot_mode[i] << 6) | (((J.rot_phase[i] >> 4) & 15) << 2));
             scene_ajouter_rot(o->equipe == 0 ? SPR_BOULE : SPR_BOULE_ROUGE, sx, sy,
                               camera_zoom(TAILLE_BOULE, d, 32), d, ang);
             if (o->z > FX(0.01)) {          /* en l'air : l'ombre montre où elle passe au sol */
