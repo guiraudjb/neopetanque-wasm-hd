@@ -137,20 +137,30 @@ void ambiance_fond(void)
     for (i = 0; i < n; i++) {
         const Passant *p = &passants[ordre[i]];
         const TypePassant *t = type_de(p);
-        u16 img = (u16)(((p->x8 >> 3) / t->pas) & 1);
+        s16 px = (s16)(p->x8 >> 3);
+        u8 step = t->pas > 2 ? (u8)(t->pas - 2) : 2;
+        u8 pas = (u8)(((px + 640) / step) % 6);
+        u8 af = p->sens < 0 ? (u8)((6 - pas) % 6) : pas;
         video_miroir(p->sens < 0);
-        hw = video_sprite_ancre(hw, t->spr + img, (s16)(p->x8 >> 3), p->y, p->zoom);
+        video_angle(af);
+        hw = video_sprite_ancre(hw, t->spr, px, p->y, p->zoom);
     }
     for (i = 0; i < 2; i++) {
         Oiseau *o = &oiseaux[i];
         u16 spr = terrain == 2 ? SPR_MOUETTE_VOL_1 : SPR_OISEAU_VOL_1;
+        s16 ox;
+        u8 bpas, baf;
         if (!o->actif) continue;
         o->x8 = (s16)(o->x8 + o->sens * o->vitesse);
         if (o->x8 < -20 * 8 || o->x8 > 336 * 8) { o->actif = 0; continue; }
+        ox = (s16)(o->x8 >> 3);
+        bpas = (u8)(((ox + 640) / 4) % 6);
+        baf = o->sens < 0 ? (u8)((6 - bpas) % 6) : bpas;
         video_miroir(o->sens < 0);
-        hw = video_sprite(hw, spr + (u16)(((o->x8 >> 3) / 6) & 1),
-                          (s16)(o->x8 >> 3), (s16)(o->y + ((o->x8 >> 5) & 3)), ZOOM_PLEIN);
+        video_angle(baf);
+        hw = video_sprite(hw, spr, ox, (s16)(o->y + ((o->x8 >> 5) & 3)), ZOOM_PLEIN);
     }
+    video_angle(0);
     video_miroir(0);
     video_masquer(hw, HW_SOL);
 }
@@ -238,7 +248,7 @@ void ambiance_bord(const Camera *c, const Monde *m)
             /* le long du terrain, en restant hors des limites */
             b->y += b->sens * v;
             if (b->t >= 1000) b->x += (b->x > 0 ? FX(0.02) : -FX(0.02));
-            b->img = (u8)((b->t / (b->genre == BETE_OISEAU ? 10 : 7)) & 1);
+            b->img = (u8)((b->t / (b->t >= 1000 ? 3 : (b->genre == BETE_OISEAU ? 6 : 4))) % 6);
             if (b->y < FX(1.0) || b->y > FX(14.0)) b->sens = (s8)-b->sens;
             if (b->t >= 1000 && fx_abs(b->x) > FX(6.0)) { b->pose = POSE_PARTI; b->t = 0; }
             else if (b->t < 1000 && b->t > 60 + hasard(200)) { b->pose = POSE_REPOS; b->t = 0; }
@@ -247,7 +257,7 @@ void ambiance_bord(const Camera *c, const Monde *m)
         case POSE_ENVOL:
             b->z += FX(0.03);
             b->x += b->x > 0 ? FX(0.025) : -FX(0.025);
-            b->img = (u8)((b->t / 4) & 1);
+            b->img = (u8)((b->t / 3) % 6);
             if (b->z > FX(4.0)) { b->pose = POSE_PARTI; b->t = 0; }
             break;
         case POSE_PARTI:                                          /* revient ailleurs plus tard */
@@ -258,17 +268,28 @@ void ambiance_bord(const Camera *c, const Monde *m)
         if (!(d = camera_projeter(c, b->x, b->y, b->z, &sx, &sy))) continue;
         if (b->genre == BETE_OISEAU) {
             int mouette = terrain == 2;
+            u16 mir = b->sens < 0 ? SCENE_MIROIR : 0;
             taille = mouette ? FX(0.45) : FX(0.32);
-            if (b->pose == POSE_ENVOL) spr = (u16)((mouette ? SPR_MOUETTE_VOL_1 : SPR_OISEAU_VOL_1) + b->img), taille = FX(0.35);
-            else spr = (u16)((mouette ? SPR_MOUETTE_1 : SPR_PIGEON_1) + b->img);
-            scene_ajouter(spr | (b->sens < 0 ? SCENE_MIROIR : 0), sx, sy,
-                          camera_zoom(taille, d, b->pose == POSE_ENVOL ? 16 : 32), d);
+            if (b->pose == POSE_ENVOL) {
+                spr = mouette ? SPR_MOUETTE_VOL_1 : SPR_OISEAU_VOL_1;
+                scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(FX(0.45), d, 16), d, b->img);
+            } else if (b->pose == POSE_MARCHE) {
+                spr = mouette ? SPR_MOUETTE_1 : SPR_PIGEON_1;
+                scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(taille, d, 32), d, b->img);
+            } else {
+                spr = (u16)((mouette ? SPR_MOUETTE_1 : SPR_PIGEON_1) + b->img);
+                scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(taille, d, 32), d, 0);
+            }
         } else if (b->genre == BETE_CHAT) {
-            spr = b->pose == POSE_REPOS ? SPR_CHAT_ASSIS : (u16)(SPR_CHAT_1 + b->img);
-            scene_ajouter(spr | (b->sens < 0 ? SCENE_MIROIR : 0), sx, sy, camera_zoom(FX(0.50), d, 32), d);
+            u16 mir = b->sens < 0 ? SCENE_MIROIR : 0;
+            if (b->pose == POSE_REPOS)
+                scene_ajouter_rot(SPR_CHAT_ASSIS | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, 0);
+            else
+                scene_ajouter_rot(SPR_CHAT_1 | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, b->img);
         } else {
-            spr = (u16)(SPR_CHIEN_1 + (b->pose == POSE_MARCHE ? b->img : 0));
-            scene_ajouter(spr | (b->sens < 0 ? SCENE_MIROIR : 0), sx, sy, camera_zoom(FX(0.60), d, 32), d);
+            u16 mir = b->sens < 0 ? SCENE_MIROIR : 0;
+            scene_ajouter_rot(SPR_CHIEN_1 | mir, sx, sy, camera_zoom(FX(0.60), d, 32), d,
+                              b->pose == POSE_MARCHE ? b->img : 0);
         }
     }
 }

@@ -67,8 +67,9 @@ def classify_sprite(name):
                         "SPR_VISEUR", "SPR_POINT_", "SPR_JAUGE", "SPR_CURSEUR", "SPR_CHUTE",
                         "SPR_TRACE", "SPR_CARTE", "SPR_LUNETTE_", "SPR_ICONE_",
                         "SPR_VIEUX_", "SPR_DAME_", "SPR_JOGGEUSE_", "SPR_PROMENEUR_",
-                        "SPR_POUSSETTE_", "SPR_VACANCIER_", "SPR_OISEAU_", "SPR_CHAT_",
-                        "SPR_CHIEN_", "SPR_CANARD_", "SPR_GOELAND_", "SPR_CINE_SOUCHE",
+                        "SPR_POUSSETTE_", "SPR_VACANCIER_", "SPR_OISEAU_", "SPR_PIGEON_",
+                        "SPR_MOUETTE_", "SPR_CHAT_", "SPR_CHIEN_", "SPR_CANARD_",
+                        "SPR_GOELAND_", "SPR_CINE_SOUCHE",
                         "SPR_CINE_BUCHE", "SPR_CINE_OEUF")):
         return 0
     if any(p in name for p in ("_POINTE_", "_TIR_", "_ATTENTE")):
@@ -160,7 +161,7 @@ def main():
                 nw = max(4, min(ATLAS_MAX - 2 * PAD, round(w * sf)))
                 nh = max(4, min(ATLAS_MAX - 2 * PAD, round(h * sf)))
                 unique_imgs[akey] = resize_premult(crop, nw, nh)
-                unique_group[akey] = 2
+                unique_group[akey] = classify_sprite(name)
                 refs.append(akey)
         anim_keys_map[k_str] = refs
 

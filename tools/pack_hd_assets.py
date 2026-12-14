@@ -622,7 +622,9 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_
     items = list(images_by_idx.items())
     if anim_frames:
         for idx, flist in anim_frames.items():
-            for k, fim in enumerate(flist[:-1]):  # dernière frame = images_by_idx[idx]
+            for k, fim in enumerate(flist):
+                if idx in images_by_idx and images_by_idx[idx] is fim:
+                    continue
                 items.append((("anim", idx, k), fim))
     items.sort(key=lambda kv: (-kv[1].height, -kv[1].width))
     atlases = []        # list of PIL.Image
@@ -743,8 +745,10 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_
     if anim_frames:
         for idx, flist in sorted(anim_frames.items()):
             anim_manifest[str(idx)] = [
-                placements[("anim", idx, k)] for k in range(len(flist) - 1)
-            ] + [placements[idx]]
+                placements[idx] if (idx in images_by_idx and images_by_idx[idx] is fim)
+                else placements[("anim", idx, k)]
+                for k, fim in enumerate(flist)
+            ]
 
     h = hashlib.sha256()
     for name in atlas_names:
@@ -904,6 +908,51 @@ def main():
                     packed_list.append(toile)
                 images[idx] = packed_list[-1]
                 anim_frames[idx] = packed_list
+
+    # 1d) Pré-traitement groupé des animations d'ambiance Wan 2.2 (passants, animaux, oiseaux en vol, 6 frames)
+    AMBIANCE_ANIMS = (
+        "vieux_baguette", "dame_panier", "joggeuse", "promeneur", "poussette",
+        "vacancier", "dame_ombrelle", "chat", "chien", "pigeon", "mouette",
+        "oiseau_vol", "mouette_vol",
+    )
+    for nom in AMBIANCE_ANIMS:
+        sid = f"{nom}_1"
+        if sid not in by_id:
+            continue
+        fpaths = [os.path.join(HD_BRUT, f"{nom}_anim_{k}.png") for k in range(1, 7)]
+        if not all(os.path.exists(fp) for fp in fpaths):
+            continue
+        raw_list = []
+        boxes = []
+        for fp in fpaths:
+            rgba = chroma_key_hd(Image.open(fp))
+            hd_hits += 1
+            bb = rgba.getbbox()
+            if bb:
+                boxes.append(bb)
+            raw_list.append(rgba)
+        if boxes:
+            ux0 = min(b[0] for b in boxes)
+            uy0 = min(b[1] for b in boxes)
+            ux1 = max(b[2] for b in boxes)
+            uy1 = max(b[3] for b in boxes)
+            idx, sp = by_id[sid]
+            tl, th = sp["taille"]
+            sc = SCALE if nom.endswith("_vol") else SPRITE_SCALE
+            tw, th_px = round(tl * sc), round(th * sc)
+            k = min(tw / max(1, ux1 - ux0), th_px / max(1, uy1 - uy0))
+            nw, nh = max(1, round((ux1 - ux0) * k)), max(1, round((uy1 - uy0) * k))
+            ox = (tw - nw) // 2
+            oy = (th_px - nh) // 2 if nom.endswith("_vol") else (th_px - nh)
+            packed_list = []
+            for rgba in raw_list:
+                crop = rgba.crop((ux0, uy0, ux1, uy1))
+                petit = resize_premult(crop, nw, nh, sharpen=True)
+                toile = Image.new("RGBA", (tw, th_px), (0, 0, 0, 0))
+                toile.paste(petit, (ox, oy), petit)
+                packed_list.append(toile)
+            images[idx] = packed_list[0]
+            anim_frames[idx] = packed_list
 
     # 2) Décors (illustrations peintes 1280x448 -> panoramique 16:9 1920x540 HD)
     wide_ids = set()
