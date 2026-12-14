@@ -44,4 +44,9 @@ void ihm_credits(u32 image, u8 insert);   /* insert : 0 si l'écran affiche déj
 void ihm_icone_lancer(int lancer);
 void ihm_icone_cacher(void);
 
+/* Portraits des joueurs dans les coins supérieurs pendant une partie (solo, doublette, triplette). */
+void ihm_portraits_hud(const u8 eq0[3], const u8 eq1[3], u8 nb_joueurs,
+                       int8_t eq_active, u8 j0_actif, u8 j1_actif, u8 solo_gauche);
+void ihm_portraits_hud_cacher(void);
+
 #endif

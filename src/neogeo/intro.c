@@ -73,9 +73,9 @@ int intro_perso(u8 perso, const char *l1, const char *l2)
     son_jouer(SND_MUSIQUE_STOP);
     for (t = 0; t < DUREE; t++) {
         hw = HW_INTRO;
-        /* Bande : arrive de la gauche en 16 images, puis ses lignes défilent. */
-        bx = t < 16 ? (s16)(-336 + t * 21) : (s16)(-12 + (t * 3) % 12);
-        for (k = 0; k < 22; k++)             /* x < -16 : la Neo Geo le replierait à droite */
+        /* Bande : arrive de la gauche en 16 images, puis ses lignes défilent sans couture (modulo 16 = 1 tuile). */
+        bx = t < 16 ? (s16)(-336 + t * 21) : (s16)(-16 + ((t * 4) & 15));
+        for (k = 0; k < 23; k++)             /* x < -16 : la Neo Geo le replierait à droite */
             if (bx + k * 16 > -16) hw = video_sprite(hw, BANDES[perso], (s16)(bx + k * 16), BANDE_Y, ZOOM_PLEIN);
         /* Le personnage : de la droite à sa place entre les images 12 et 36, en ralentissant. */
         if (t < 12) fx = 330;
@@ -122,8 +122,8 @@ void intro_challenger(void)
     son_jouer(SND_MUSIQUE_STOP);
     for (t = 0; t < 180; t++) {
         hw = HW_INTRO;
-        for (k = 0; k < 22; k++) {
-            s16 x = (s16)(-12 + (t * 6) % 12 + k * 16);
+        for (k = 0; k < 23; k++) {
+            s16 x = (s16)(-16 + ((t * 6) & 15) + k * 16);
             if (x > -16) hw = video_sprite(hw, SPR_BANDE_INTRO, x, BANDE_Y, ZOOM_PLEIN);
         }
         tx = t < 20 ? (s16)(330 - (t * (330 - 16)) / 20) : 16;

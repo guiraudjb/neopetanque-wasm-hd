@@ -3736,8 +3736,8 @@
       "style": "portrait",
       "ancre": "centre",
       "taille": [
-        48,
-        48
+        96,
+        96
       ]
     },
     {
@@ -3745,8 +3745,8 @@
       "style": "portrait",
       "ancre": "centre",
       "taille": [
-        48,
-        48
+        96,
+        96
       ]
     },
     {
@@ -3873,6 +3873,60 @@
       "taille": [
         176,
         192
+      ]
+    },
+    {
+      "id": "dame_dakar_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        32,
+        48
+      ]
+    },
+    {
+      "id": "homme_dakar_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        32,
+        48
+      ]
+    },
+    {
+      "id": "chevre_dakar_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "moine_bangkok_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        32,
+        48
+      ]
+    },
+    {
+      "id": "marchande_bangkok_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": "singe_bangkok_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        32,
+        32
       ]
     }
   ]

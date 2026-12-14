@@ -8,7 +8,11 @@
 
 #define PAL_SPRITES_BASE  16     /* palettes 0-15 : calque fixe */
 #define ZOOM_PLEIN        255
+#ifdef WEB_WASM
+#define HW_SPRITES 448          /* sprites matériels étendus HD (381 jeu + portraits HUD) */
+#else
 #define HW_SPRITES 384          /* sprites matériels (381 utilisables) */
+#endif
 
 void video_charger_palettes(void);
 

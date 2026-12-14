@@ -61,16 +61,18 @@ ADN = {
         "trousers with a brown belt, and clean white athletic sneakers"
     ),
     "mei": (
-        "Mei, a poised young Southeast Asian Thai female petanque champion with warm light-olive skin, sleek jet-black "
-        "hair tied back in a high energetic ponytail with a crimson-red and gold ribbon, sharp focused dark eyes, "
-        "serene confident smile, wearing a crisp white short-sleeved athletic polo jersey with crimson-red shoulder panels "
-        "and subtle gold trim, navy-blue sporty pleated knee-length athletic skirt-shorts, and crisp white-and-red sneakers"
+        "Mei, a young East/Southeast Asian female petanque champion with unmistakable authentic Asian facial features "
+        "(distinctive almond-shaped dark brown eyes with delicate epicanthic fold, refined Asian cheekbones, delicate nose, "
+        "warm light-olive skin, serene confident smile), sleek glossy jet-black hair tied back in a high ponytail with a "
+        "small crimson-red hair tie, wearing a COMPLETELY CLEAN plain smooth crisp white short-sleeved athletic polo shirt "
+        "with a neat solid crimson-red collar and thin crimson sleeve cuffs (strictly NO tie, NO ribbon, NO bow, NO logo, "
+        "NO badge, NO necklace), a dark navy-blue pleated athletic skirt, and clean white-and-red athletic sneakers"
     ),
 }
 
 DETAIL_DOS = {
     "amina": "the back of her black box-braids high bun wrapped in a gold-and-emerald wax headband, emerald-green polo shirt with gold trim, cream-beige trousers and white sneakers",
-    "mei": "the back of her sleek black high ponytail with crimson-and-gold ribbon, white-and-crimson athletic polo jersey, navy pleated skirt-shorts and white-and-red sneakers",
+    "mei": "the back of her sleek glossy jet-black high ponytail with a small crimson hair tie, plain smooth white athletic polo shirt with neat solid crimson collar and thin red cuffs (no prints, no ribbons), dark navy pleated athletic skirt, and white-and-red sneakers",
 }
 
 DECOR_PROMPTS = {

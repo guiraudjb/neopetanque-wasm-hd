@@ -56,8 +56,18 @@ static const TypePassant PLAGE[] = {
     { SPR_DAME_OMBRELLE_1, 3, 5, 150, 0 },
     { SPR_MOUETTE_1,       3, 3, 120, 0 },
 };
+static const TypePassant AFRIQUE[] = {
+    { SPR_DAME_DAKAR_1,   4, 5, 155, 0 },
+    { SPR_HOMME_DAKAR_1,  4, 5, 150, 0 },
+    { SPR_CHEVRE_DAKAR_1, 6, 4, 120, 0 },
+};
+static const TypePassant ASIE[] = {
+    { SPR_MOINE_BANGKOK_1,     3, 5, 150, 0 },
+    { SPR_MARCHANDE_BANGKOK_1, 4, 5, 155, 0 },
+    { SPR_SINGE_BANGKOK_1,     7, 4, 115, 0 },
+};
 static const TypePassant CHIEN_SUIVEUR = { SPR_CHIEN_1, 4, 4, 120, 0 };
-static const TypePassant *const TYPES[5] = { VILLAGE, PARC, PLAGE, VILLAGE, PARC };
+static const TypePassant *const TYPES[5] = { VILLAGE, PARC, PLAGE, AFRIQUE, ASIE };
 
 static u8 terrain;
 static Passant passants[NB_PASSANTS + 1];   /* + le chien qui suit */
@@ -197,11 +207,12 @@ void ambiance_bord_init(void)
 {
     u8 i;
     for (i = 0; i < NB_BETES; i++) betes[i].actif = 0;
-    /* village : chat et pigeons ; parc : chien et pigeons ; plage : mouettes */
+    /* village : chat et pigeons ; parc : chien et pigeons ; plage : mouettes ;
+       Dakar : chèvre pie et oiseaux ; Bangkok : petit macaque et oiseaux */
     betes[0].genre = BETE_OISEAU; placer(&betes[0]);
     betes[1].genre = BETE_OISEAU; placer(&betes[1]);
     betes[1].x = betes[0].x + FX(0.35); betes[1].y = betes[0].y + FX(0.2);   /* en petit groupe */
-    betes[2].genre = terrain == 0 ? BETE_CHAT : (terrain == 1 ? BETE_CHIEN : BETE_OISEAU);
+    betes[2].genre = terrain == 0 ? BETE_CHAT : (terrain == 2 ? BETE_OISEAU : BETE_CHIEN);
     placer(&betes[2]);
     if (terrain == 2) { betes[3].genre = BETE_OISEAU; placer(&betes[3]); }
 }
@@ -288,7 +299,9 @@ void ambiance_bord(const Camera *c, const Monde *m)
                 scene_ajouter_rot(SPR_CHAT_1 | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, b->img);
         } else {
             u16 mir = b->sens < 0 ? SCENE_MIROIR : 0;
-            scene_ajouter_rot(SPR_CHIEN_1 | mir, sx, sy, camera_zoom(FX(0.60), d, 32), d,
+            u16 ani = terrain == 3 ? SPR_CHEVRE_DAKAR_1 : (terrain == 4 ? SPR_SINGE_BANGKOK_1 : SPR_CHIEN_1);
+            fx t_ani = terrain == 4 ? FX(0.52) : FX(0.60);
+            scene_ajouter_rot(ani | mir, sx, sy, camera_zoom(t_ani, d, 32), d,
                               b->pose == POSE_MARCHE ? b->img : 0);
         }
     }

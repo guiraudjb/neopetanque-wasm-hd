@@ -1564,6 +1564,23 @@ static void dessiner(void)
         } else J.apercu = J.vive = 0;
 
         scene_afficher();
+        {
+            u8 nb_j = MODE_EPREUVE ? 1 : joueurs_par_equipe((Formation)J.opt.formation);
+            u8 j0 = MODE_EPREUVE ? 0 : joueur_courant(&J.mene, (Formation)J.opt.formation, 0);
+            u8 j1 = MODE_EPREUVE ? 0 : joueur_courant(&J.mene, (Formation)J.opt.formation, 1);
+            int8_t eq_act = (J.etat == E_FIN_MENE || J.etat == E_FIN_PARTIE) ? -1 : J.equipe;
+            if ((J.etat == E_VOL || J.etat == E_ARRET || J.etat == E_RALENTI) && eq_act >= 0) {
+                u8 k;
+                for (k = 0; k < nb_j; k++) {
+                    if (J.equipes[eq_act][k] == J.lanceur) {
+                        if (eq_act == 0) j0 = k;
+                        else j1 = k;
+                        break;
+                    }
+                }
+            }
+            ihm_portraits_hud(J.equipes[0], J.equipes[1], nb_j, eq_act, j0, j1, MODE_EPREUVE ? 1 : 0);
+        }
         if (aides != AIDES_AUCUNE)
             ihm_carte(&J.mene, J.etat == E_VISEE || J.etat == E_JAUGE, J.wx, J.wy,
                       aides == AIDES_COMPLETES && J.apercu, J.chute_x, J.chute_y);
@@ -1644,6 +1661,7 @@ static void pause_entrer(void)
     ihm_carte_cacher();
     ihm_jauge_cacher();
     ihm_icone_cacher();
+    ihm_portraits_hud_cacher();
     son_jouer(SND_MUSIQUE_STOP);
     pause_dessiner();
 }

@@ -15,7 +15,14 @@
 
 static const char *const FORMATIONS[3] = { "TETE-A-TETE", "DOUBLETTE  ", "TRIPLETTE  " };
 static const char *const NIVEAUX[4]    = { "DEBUTANT   ", "AMATEUR    ", "CONFIRME   ", "CHAMPION   " };
-static const char *const EQUIPES[4]    = { "FANNY  (TIREUSE) ", "MARIUS (POINTEUR)", "KADER  (TIREUR)  ", "LUCIEN (POINTEUR)" };
+static const char *const EQUIPES[NB_PERSOS] = {
+    "FANNY  (TIREUSE) ",
+    "MARIUS (POINTEUR)",
+    "KADER  (TIREUR)  ",
+    "LUCIEN (POINTEUR)",
+    "AMINA  (DAKAR)   ",
+    "MEI    (BANGKOK) ",
+};
 static const char *const FORMATS[NB_FORMATS] = { "13 POINTS  ", "11 POINTS  ", "5 MENES    " };
 static const char *const NOMS_EPREUVES[NB_EPREUVES] = { "TIR DE PRECISION ", "TIR SUR LA SOUCHE", "TIR DE L'OEUF    " };
 static const char *const DESC_EPREUVES[NB_EPREUVES] = {
@@ -265,11 +272,13 @@ static void classement_joueurs_dessiner(u8 onglet, u8 perso)
         classement_dessiner_lignes(6, -1);
         ihm_centre(27, PAL_BLEU, "C D OU DROITE:JOUEURS   B:RETOUR");
     } else {
+        static const u8 TX_PERSO[NB_PERSOS] = { 1, 7, 14, 20, 27, 35 };
         for (i = 0; i < NB_PERSOS; i++) {
-            u8 z = (i == perso) ? 160 : 100;
-            s16 y = (i == perso) ? 46 : 58;
-            hw = video_sprite(hw, PORTRAITS[i], (s16)(10 + i * 50), y, z);
-            ihm_texte((u8)(1 + i * 6), 15, i == perso ? PAL_JAUNE : PAL_BLANC, NOMS[i]);
+            u8 z = (i == perso) ? 136 : 108;
+            s16 x = (s16)(6 + i * 52 - (i == perso ? 5 : 0));
+            s16 y = (i == perso) ? 54 : 62;
+            hw = video_sprite(hw, PORTRAITS[i], x, y, z);
+            ihm_texte(TX_PERSO[i], 15, i == perso ? PAL_JAUNE : PAL_BLANC, NOMS[i]);
         }
         ihm_centre(17, PAL_JAUNE, STYLES[perso]);
         ihm_texte(7, 19, PAL_BLEU,  "POINT :"); ihm_texte(16, 19, PAL_BLANC, STAT_PT[perso]);
@@ -418,6 +427,10 @@ static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
     static const char *const LIB[7] = {
         "ADVERSAIRE", "FORMATION", "EQUIPE", "TERRAIN", "NIVEAU CPU", "FORMAT", "LANCER"
     };
+    static const u16 PORTRAITS_LIBRE[NB_PERSOS] = {
+        SPR_PORTRAIT_FANNY, SPR_PORTRAIT_MARIUS, SPR_PORTRAIT_KADER,
+        SPR_PORTRAIT_LUCIEN, SPR_PORTRAIT_AMINA, SPR_PORTRAIT_MEI,
+    };
     u8 deux_j = opt->mode == MODE_2J;
     u8 fmt = libre_format_courant(opt);
     u8 i, y = 10;
@@ -426,7 +439,7 @@ static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
     video_masquer(HW_MONDE, HW_MAX);
     ihm_centre(3, PAL_JAUNE, mvs_2j ? "=== MATCH 2 JOUEURS ===" : "=== PARTIE LIBRE ===");
     /* Portrait du capitaine de l'équipe Bleue (distribution choisie). */
-    video_sprite(HW_MENU_SPR, (u16)(SPR_PORTRAIT_FANNY + (opt->distribution & 3)), 256, 36, 112);
+    video_sprite(HW_MENU_SPR, PORTRAITS_LIBRE[opt->distribution % NB_PERSOS], 256, 36, 112);
 
     for (i = 0; i < 7; i++) {
         u8 pal = i == ligne ? PAL_JAUNE : PAL_BLANC;
@@ -441,7 +454,7 @@ static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
         switch (i) {
         case 0: ihm_texte(17, y, pal, deux_j ? "2 JOUEURS        " : "1J VS CPU        "); break;
         case 1: ihm_texte(17, y, pal, FORMATIONS[opt->formation % 3]); break;
-        case 2: ihm_texte(17, y, pal, EQUIPES[opt->distribution & 3]); break;
+        case 2: ihm_texte(17, y, pal, EQUIPES[opt->distribution % NB_PERSOS]); break;
         case 3: ihm_texte(17, y, pal, TERRAINS[opt->terrain % NB_TERRAINS].nom); break;
         case 4: ihm_texte(17, y, pal, NIVEAUX[opt->niveau & 3]); break;
         case 5: ihm_texte(17, y, pal, FORMATS[fmt]); break;
@@ -511,7 +524,7 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
                 opt->formation = (u8)((opt->formation + 3 + sens) % 3);
                 break;
             case 2:
-                opt->distribution = (u8)((opt->distribution + 4 + sens) % 4);
+                opt->distribution = (u8)((opt->distribution + NB_PERSOS + sens) % NB_PERSOS);
                 break;
             case 3:
                 opt->terrain = (u8)((opt->terrain + NB_TERRAINS + sens) % NB_TERRAINS);

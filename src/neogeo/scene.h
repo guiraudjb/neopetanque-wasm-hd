@@ -17,6 +17,10 @@
 #define SCENE_MIROIR 0x8000    /* à ajouter au numéro de sprite : dessiné retourné */
 #define HW_HUD     320         /* IHM en sprites (jauge, carte), au-dessus de tout */
 #define HW_MAX     381
+#ifdef WEB_WASM
+#define HW_PORTRAITS_HUD 381   /* 36 sprites : jusqu'à 6 portraits 6x6 en haut gauche/droite */
+#define HW_PORTRAITS_FIN 420
+#endif
 
 void scene_decor(int terrain);
 void scene_cacher_decor(void);

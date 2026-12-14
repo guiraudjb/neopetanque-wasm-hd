@@ -171,6 +171,72 @@ SUJETS = {
         "Pure side-profile view facing RIGHT of a white seagull with grey wings flying gracefully, flapping its long "
         "wings in smooth rhythmic upstrokes and downstrokes. Static camera, centered, plain flat solid magenta #FF00FF background.",
     ),
+    "dame_dakar": (
+        "dame_panier_1.png",
+        "Replace the woman in Picture 1 with an elegant young West African Senegalese woman with rich dark-brown ebony skin, "
+        "wearing a vibrant flowing colorful golden-yellow and emerald-green African wax-print boubou dress, matching headwrap "
+        "and sandals, gracefully balancing a round woven reed basket filled with colorful tropical mangoes on her head, "
+        "mid-stride walking to the RIGHT (one leg forward, one leg back, full body head-to-feet and basket fully inside frame). "
+        + STYLE,
+        "Smooth crisp HD 2D comic cel-shaded walking cycle animation IN PLACE (treadmill walk, stays centered in frame). "
+        "Pure side-profile view facing RIGHT of an elegant West African Senegalese woman in a colorful wax-print boubou dress "
+        "and headwrap carrying a woven fruit basket gracefully balanced on her head. Smooth natural walking strides, flowing dress "
+        "swaying gently. Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow.",
+    ),
+    "homme_dakar": (
+        "vieux_baguette_1.png",
+        "Replace the man in Picture 1 with a friendly smiling West African Senegalese man with rich dark-brown skin, wearing "
+        "a crisp sky-blue embroidered traditional Senegalese tunic (boubou), matching patterned kufi cap, white trousers and "
+        "leather sandals, carrying a small carved wooden West African djembe drum under his arm, mid-stride walking to the RIGHT "
+        "(one leg forward, one leg back, NO baguette, NO beret). " + STYLE,
+        "Smooth crisp HD 2D comic cel-shaded walking cycle animation IN PLACE (treadmill walk, stays centered in frame). "
+        "Pure side-profile view facing RIGHT of a smiling West African man in a sky-blue embroidered tunic, kufi cap and white "
+        "trousers carrying a small wooden djembe drum under his arm. Smooth continuous natural walking strides. "
+        "Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow.",
+    ),
+    "chevre_dakar": (
+        "chien_1.png",
+        "Replace the animal in Picture 1 with a cute lively small West African brown-and-white spotted dwarf goat with short "
+        "curved horns, floppy ears and little upright tail, in pure side-profile facing RIGHT, trotting happily with hooves "
+        "mid-stride. " + STYLE,
+        "Smooth crisp HD 2D comic cel-shaded trotting cycle animation IN PLACE (treadmill trot, stays centered in frame). "
+        "Pure side-profile view facing RIGHT of a cute brown-and-white spotted West African goat trotting briskly, all four "
+        "legs stepping in a smooth natural gait, little tail bobbing. "
+        "Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow.",
+    ),
+    "moine_bangkok": (
+        "vieux_baguette_1.png",
+        "Replace the man in Picture 1 with a serene Thai Buddhist monk with shaved head, warm light-olive Southeast Asian skin, "
+        "wearing a traditional bright saffron-orange draped monastic robe and simple sandals, holding a small brass alms bowl "
+        "calmly in front of him, mid-stride walking peacefully to the RIGHT (one leg forward, one leg back, NO baguette, NO beret). "
+        + STYLE,
+        "Smooth crisp HD 2D comic cel-shaded walking cycle animation IN PLACE (treadmill walk, stays centered in frame). "
+        "Pure side-profile view facing RIGHT of a serene Thai Buddhist monk in a bright saffron-orange draped robe walking "
+        "peacefully with smooth calm alternating steps, robe hem swaying gently. "
+        "Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow.",
+    ),
+    "marchande_bangkok": (
+        "dame_panier_1.png",
+        "Replace the woman in Picture 1 with a cheerful Southeast Asian Thai market woman with warm light-olive skin, wearing "
+        "a traditional woven conical bamboo hat (non la), light indigo-blue cotton tunic, dark trousers and sandals, carrying a "
+        "balanced bamboo shoulder pole with two hanging woven baskets filled with bright pink lotus flowers and tropical fruit, "
+        "mid-stride walking briskly to the RIGHT (one leg forward, one leg back, entire woman and both baskets fully inside frame). "
+        + STYLE,
+        "Smooth crisp HD 2D comic cel-shaded walking cycle animation IN PLACE (treadmill walk, stays centered in frame). "
+        "Pure side-profile view facing RIGHT of a Southeast Asian market woman in a conical bamboo hat and indigo tunic carrying "
+        "a bamboo shoulder pole with two hanging woven baskets. She walks briskly with smooth alternating strides as the baskets "
+        "bob gently. Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow.",
+    ),
+    "singe_bangkok": (
+        "chat_1.png",
+        "Replace the animal in Picture 1 with a playful cute small Southeast Asian golden-brown macaque monkey with a warm tan "
+        "face, small round ears and a long curled tail, in pure side-profile facing RIGHT, scampering/trotting briskly on all "
+        "four limbs mid-stride. " + STYLE,
+        "Smooth crisp HD 2D comic cel-shaded trotting cycle animation IN PLACE (treadmill scamper, stays centered in frame). "
+        "Pure side-profile view facing RIGHT of a cute small golden-brown Southeast Asian macaque monkey scampering cheerfully "
+        "on all fours, limbs cycling smoothly and curled tail bobbing playfully. "
+        "Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow.",
+    ),
 }
 
 # Variantes statiques générées depuis le base.png homologué (même ADN au pixel près)

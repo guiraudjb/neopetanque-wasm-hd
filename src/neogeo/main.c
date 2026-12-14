@@ -24,11 +24,11 @@
 #include "menu.h"
 #include <ngdevkit/bios-calls.h>
 
-#define HW_PORTRAITS HW_MONDE           /* 4 portraits de 6 colonnes */
-#define HW_LOGO      (HW_MONDE + 24)    /* logo : 18 colonnes */
-#define HW_LOGO_BOULE (HW_MONDE + 42)   /* boule qui fait le O de NEO : 2 colonnes */
-#define HW_TITRE_ANIM (HW_MONDE + 44)  /* petite scène au sol en bas du titre : 12 colonnes */
-#define HW_TITRE_FIN (HW_MONDE + 56)
+#define HW_PORTRAITS HW_MONDE           /* 6 portraits de 6 colonnes */
+#define HW_LOGO      (HW_MONDE + 36)    /* logo : 18 colonnes */
+#define HW_LOGO_BOULE (HW_MONDE + 54)   /* boule qui fait le O de NEO : 2 colonnes */
+#define HW_TITRE_ANIM (HW_MONDE + 56)   /* petite scène au sol en bas du titre : 12 colonnes */
+#define HW_TITRE_FIN (HW_MONDE + 68)
 #define LOGO_X 16
 #define LOGO_Y 4
 #define SYSTEME_MVS 0x80
@@ -211,8 +211,18 @@ static int ecran_titre(u8 menu)
     ihm_effacer();
     scene_vider();
     scene_decor(options.terrain);
-    for (i = 0; i < 4; i++)                    /* Fanny, Marius, Kader, Lucien */
-        hw = video_sprite(hw, SPR_PORTRAIT_FANNY + i, (s16)(24 + i * 76), 81, 143);
+    static const u16 PORTRAITS_TITRE[NB_PERSOS] = {
+        SPR_PORTRAIT_FANNY, SPR_PORTRAIT_MARIUS, SPR_PORTRAIT_KADER,
+        SPR_PORTRAIT_LUCIEN, SPR_PORTRAIT_AMINA, SPR_PORTRAIT_MEI,
+    };
+    static const char *const PRENOMS_TITRE[NB_PERSOS] = {
+        "FANNY", "MARIUS", "KADER", "LUCIEN", "AMINA", "MEI",
+    };
+    static const u8 TX_TITRE[NB_PERSOS] = { 1, 7, 14, 20, 27, 35 };
+    for (i = 0; i < NB_PERSOS; i++) {
+        hw = video_sprite(hw, PORTRAITS_TITRE[i], (s16)(6 + i * 52), 82, 120);
+        ihm_texte(TX_TITRE[i], 16, PAL_BLANC, PRENOMS_TITRE[i]);
+    }
     depart = 0;
     if (titre_arcade) {
         choix_mvs = 0;

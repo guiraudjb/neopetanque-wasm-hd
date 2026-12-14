@@ -397,7 +397,13 @@ typedef struct { uint16_t tuile; uint8_t larg, haut; uint8_t palette; } SpriteDe
 #define SPR_INTRO_MEI_5 388
 #define SPR_INTRO_MEI_6 389
 #define SPR_INTRO_MEI_7 390
-#define NB_SPRITES 391
+#define SPR_DAME_DAKAR_1 391
+#define SPR_HOMME_DAKAR_1 392
+#define SPR_CHEVRE_DAKAR_1 393
+#define SPR_MOINE_BANGKOK_1 394
+#define SPR_MARCHANDE_BANGKOK_1 395
+#define SPR_SINGE_BANGKOK_1 396
+#define NB_SPRITES 397
 #define NB_PALETTES_SPRITES 121
 
 extern const SpriteDef SPRITES[NB_SPRITES];

@@ -955,19 +955,89 @@ def render_proc_hd(nom, taille):
         d.polygon([(c, c - r), (c + k, c - k), (c + r, c), (c + k, c + k), (c, c + r), (c - k, c + k), (c - r, c), (c - k, c - k)], fill=(255, 232, 96, 255))
         d.ellipse((c - k, c - k, c + k, c + k), fill=(255, 255, 255, 255))
     elif nom.startswith("bande_intro"):
-        fond, ligne, trait, bord = {
-            "bande_intro":       ((120, 10, 20), (200, 40, 30), (255, 120, 40), (255, 200, 80)),
-            "bande_intro_bleu":  ((15, 30, 110), (40, 80, 200), (120, 180, 255), (200, 230, 255)),
-            "bande_intro_vert":  ((10, 70, 30), (30, 140, 60), (120, 230, 120), (210, 255, 180)),
-            "bande_intro_jaune": ((120, 80, 0), (210, 150, 20), (255, 220, 80), (255, 250, 200)),
-        }[nom]
-        d.rectangle((0, 0, w - 1, h - 1), fill=fond + (255,))
-        step = round(12 * S)
-        for k in range(-h, w + h, step):
-            d.line((k, h - 1, k + h // 2, 0), fill=ligne + (255,), width=round(3 * S))
-            d.line((k + round(5 * S), h - 1, k + round(5 * S) + h // 2, 0), fill=trait + (255,), width=round(1 * S))
-        d.rectangle((0, 0, w - 1, round(1.5 * S)), fill=bord + (255,))
-        d.rectangle((0, h - round(1.5 * S), w - 1, h - 1), fill=bord + (255,))
+        # Bandeau de vitesse arcade HD 100 % raccordable horizontalement (période exacte = w) :
+        # dégradé vertical profond -> cœur incandescent, faisceaux diagonaux fluides sans couture,
+        # lignes de vitesse horizontales façon Neo Geo / KOF, liserés métalliques biseautés + lueur.
+        pal_map = {
+            "bande_intro": (
+                (68, 6, 18), (168, 18, 34), (235, 62, 42),
+                (255, 148, 68), (255, 224, 120), (255, 246, 200),
+            ),
+            "bande_intro_bleu": (
+                (8, 18, 66), (22, 58, 162), (56, 126, 232),
+                (128, 198, 255), (196, 234, 255), (236, 248, 255),
+            ),
+            "bande_intro_vert": (
+                (6, 42, 20), (16, 108, 48), (44, 174, 82),
+                (118, 232, 134), (198, 252, 184), (236, 255, 224),
+            ),
+            "bande_intro_jaune": (
+                (76, 44, 4), (178, 114, 12), (240, 176, 30),
+                (255, 224, 96), (255, 244, 172), (255, 252, 226),
+            ),
+        }
+        c_dark, c_mid, c_core, c_glow, c_bord, c_spec = [np.array(c, np.float32) for c in pal_map[nom]]
+
+        yy = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]       # (h, 1)
+        xx = np.arange(w, dtype=np.float32)[None, :]                    # (1, w)
+
+        # 1) Dégradé vertical riche (bords sombres profonds -> centre lumineux incandescent)
+        dist_c = np.abs(yy - 0.5) * 2.0                                 # 0 au centre, 1 aux bords
+        t_mid = np.clip(1.0 - dist_c ** 1.45, 0.0, 1.0)
+        t_core = np.clip(1.0 - (dist_c / 0.62) ** 1.8, 0.0, 1.0) ** 1.4
+        rgb = c_dark[None, None, :] * (1.0 - t_mid[..., None]) + c_mid[None, None, :] * t_mid[..., None]
+        rgb = rgb * (1.0 - 0.72 * t_core[..., None]) + c_core[None, None, :] * (0.72 * t_core[..., None])
+
+        # 2) Bandes diagonales cinétiques 100 % périodiques sur w (zéro couture de tuile !)
+        # Pente constante : u tourne exactement d'un tour sur w pixels horizontaux
+        y_px = np.arange(h, dtype=np.float32)[:, None]
+        phase = ((xx + y_px * 0.42) % float(w)) / float(w)              # [0, 1) parfaitement périodique
+        # Large faisceau oblique doux + strie lumineuse fine + filet spéculaire
+        band_a = np.exp(-((np.minimum(np.abs(phase - 0.28), 1.0 - np.abs(phase - 0.28))) / 0.14) ** 2)
+        band_b = np.exp(-((np.minimum(np.abs(phase - 0.68), 1.0 - np.abs(phase - 0.68))) / 0.055) ** 2)
+        band_sh = np.exp(-((np.minimum(np.abs(phase - 0.88), 1.0 - np.abs(phase - 0.88))) / 0.11) ** 2)
+        edge_fade = np.clip(1.0 - (dist_c ** 3.2), 0.15, 1.0)
+        rgb = rgb * (1.0 - 0.18 * band_sh[..., None] * edge_fade[..., None])
+        rgb = rgb + (c_glow - rgb) * (0.36 * band_a[..., None] * edge_fade[..., None])
+        rgb = rgb + (c_spec - rgb) * (0.34 * band_b[..., None] * edge_fade[..., None])
+
+        # 3) Lignes de vitesse horizontales arcade (100 % continues sur toute la largeur 16:9)
+        h_stripes = (
+            (0.11, 0.008, 0.28), (0.18, 0.005, 0.42), (0.26, 0.011, 0.22),
+            (0.36, 0.006, 0.35), (0.44, 0.014, 0.24), (0.52, 0.005, 0.46),
+            (0.61, 0.009, 0.30), (0.72, 0.006, 0.38), (0.81, 0.010, 0.24),
+            (0.89, 0.006, 0.32),
+        )
+        for yc, sig, amp in h_stripes:
+            s_mask = np.exp(-((yy - yc) / sig) ** 2)[..., None]
+            rgb = rgb + (c_spec[None, None, :] - rgb) * (amp * s_mask)
+
+        # 4) Lueur d'énergie interne le long des bordures haut et bas
+        rim_top = np.exp(-(yy / 0.055) ** 2)[..., None]
+        rim_bot = np.exp(-((1.0 - yy) / 0.055) ** 2)[..., None]
+        rgb = rgb + (c_glow[None, None, :] - rgb) * (0.48 * (rim_top + rim_bot))
+
+        # 5) Liserés métalliques biseautés (ombre extérieure + barre métallique + reflet blanc + filet sombre)
+        b_out = max(2, round(1.0 * S))
+        b_bar = max(4, round(2.2 * S))
+        b_in = max(2, round(0.8 * S))
+        # Haut
+        rgb[0:b_out, :] = c_dark * 0.22
+        for r in range(b_out, b_out + b_bar):
+            u_b = (r - b_out) / max(1.0, b_bar - 1.0)
+            hi = math.sin(u_b * math.pi)
+            rgb[r, :] = c_bord * (0.65 + 0.35 * hi) + c_spec * (0.45 * (hi ** 2))
+        rgb[b_out + b_bar:b_out + b_bar + b_in, :] = c_dark * 0.45
+        # Bas
+        rgb[h - b_out:h, :] = c_dark * 0.22
+        for r in range(h - b_out - b_bar, h - b_out):
+            u_b = (r - (h - b_out - b_bar)) / max(1.0, b_bar - 1.0)
+            hi = math.sin(u_b * math.pi)
+            rgb[r, :] = c_bord * (0.65 + 0.35 * hi) + c_spec * (0.45 * (hi ** 2))
+        rgb[h - b_out - b_bar - b_in:h - b_out - b_bar, :] = c_dark * 0.45
+
+        rgba = np.concatenate([rgb.clip(0, 255), np.full((h, w, 1), 255.0, np.float32)], axis=-1).astype(np.uint8)
+        return Image.fromarray(rgba, "RGBA")
     elif nom == "curseur":
         d.polygon([(1*S, 2*S), (14*S, 2*S), (7.5*S, 12.5*S)], fill=blanc, outline=sombre, width=round(1.0*S))
     else:
@@ -977,7 +1047,7 @@ def render_proc_hd(nom, taille):
 
 # ---------------------------------------------------------------- empaquetage en atlas WebP
 
-def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_frames=None):
+def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_frames=None, portrait_ids=None):
     """Empaquette les images RGBA dans des atlas WebP <= 2048x2048 (shelf packing trié par hauteur)."""
     os.makedirs(out_dir, exist_ok=True)
     # Nettoyer les anciens atlas
@@ -1029,6 +1099,12 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_
         if y + h + PAD > ATLAS_MAX:
             new_atlas()
         cur_img.paste(im, (x, y))
+        if isinstance(idx, int) and idx in tile_wide_ids:
+            # Répéter les colonnes de bord dans la marge PAD -> filtrage WebGL GL_LINEAR sans couture !
+            if x >= 1:
+                cur_img.paste(im.crop((w - 1, 0, w, h)), (x - 1, y))
+            if x + w < ATLAS_MAX:
+                cur_img.paste(im.crop((0, 0, 1, h)), (x + w, y))
         placements[idx] = [cur_idx, x, y, w, h]
         x += w + PAD
         if h > row_h:
@@ -1147,6 +1223,7 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_
         "sprites": manifest_sprites,
         "wide": sorted(wide_ids),
         "tileWide": sorted(tile_wide_ids),
+        "portraits": sorted(portrait_ids or []),
         "rot": rot_manifest,
         "anim": anim_manifest,
     }
@@ -1300,6 +1377,8 @@ def main():
         "vieux_baguette", "dame_panier", "joggeuse", "promeneur", "poussette",
         "vacancier", "dame_ombrelle", "chat", "chien", "pigeon", "mouette",
         "oiseau_vol", "mouette_vol",
+        "dame_dakar", "homme_dakar", "chevre_dakar",
+        "moine_bangkok", "marchande_bangkok", "singe_bangkok",
     )
     for nom in AMBIANCE_ANIMS:
         sid = f"{nom}_1"
@@ -1343,6 +1422,7 @@ def main():
     # 2) Décors (illustrations peintes 1280x448 -> panoramique 16:9 1920x540 HD)
     wide_ids = set()
     tile_wide_ids = set()
+    portrait_ids = {i for i, s in enumerate(sprites) if s["id"].startswith("portrait_")}
     for idx, s in enumerate(sprites):
         if s["style"] != "decor":
             continue
@@ -1432,7 +1512,7 @@ def main():
                 tile_wide_ids.add(idx)
 
     print(f"Sprites HD Krea2/Canon utilisés : {hd_hits}, fallbacks : {hd_fallbacks}, anims réactions : {len(anim_frames)}")
-    pack_atlases(images, aliases, wide_ids, tile_wide_ids, OUT_DIR, anim_frames=anim_frames)
+    pack_atlases(images, aliases, wide_ids, tile_wide_ids, OUT_DIR, anim_frames=anim_frames, portrait_ids=portrait_ids)
 
 
 if __name__ == "__main__":

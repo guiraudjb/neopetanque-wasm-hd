@@ -377,8 +377,8 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 0, 6, 7, 0 }, /* mei_tir_7 */
     { 0, 6, 7, 0 }, /* mei_tir_8 */
     { 0, 6, 7, 0 }, /* mei_tir_9 */
-    { 0, 3, 3, 0 }, /* portrait_amina */
-    { 0, 3, 3, 0 }, /* portrait_mei */
+    { 0, 6, 6, 0 }, /* portrait_amina */
+    { 0, 6, 6, 0 }, /* portrait_mei */
     { 0, 11, 12, 0 }, /* intro_amina_1 */
     { 0, 11, 12, 0 }, /* intro_amina_2 */
     { 0, 11, 12, 0 }, /* intro_amina_3 */
@@ -393,6 +393,12 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 0, 11, 12, 0 }, /* intro_mei_5 */
     { 0, 11, 12, 0 }, /* intro_mei_6 */
     { 0, 11, 12, 0 }, /* intro_mei_7 */
+    { 0, 2, 3, 0 }, /* dame_dakar_1 */
+    { 0, 2, 3, 0 }, /* homme_dakar_1 */
+    { 0, 2, 2, 0 }, /* chevre_dakar_1 */
+    { 0, 2, 3, 0 }, /* moine_bangkok_1 */
+    { 0, 3, 3, 0 }, /* marchande_bangkok_1 */
+    { 0, 2, 2, 0 }, /* singe_bangkok_1 */
 };
 
 const uint16_t PALETTES_SPRITES[NB_PALETTES_SPRITES][16] = {

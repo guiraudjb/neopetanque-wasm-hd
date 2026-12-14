@@ -265,3 +265,52 @@ void ihm_icone_cacher(void)
 {
     video_masquer(HW_ICONE, HW_ICONE + 2);
 }
+
+void ihm_portraits_hud(const u8 eq0[3], const u8 eq1[3], u8 nb_joueurs,
+                       int8_t eq_active, u8 j0_actif, u8 j1_actif, u8 solo_gauche)
+{
+#ifdef WEB_WASM
+    static const u16 PORTRAITS[6] = {
+        SPR_PORTRAIT_FANNY, SPR_PORTRAIT_MARIUS, SPR_PORTRAIT_KADER,
+        SPR_PORTRAIT_LUCIEN, SPR_PORTRAIT_AMINA, SPR_PORTRAIT_MEI,
+    };
+    u16 hw = HW_PORTRAITS_HUD;
+    u8 k, zoom, n = nb_joueurs;
+    s16 y0, step, xL, xR;
+    if (n < 1) n = 1;
+    if (n > 3) n = 3;
+    if (n == 1) {
+        zoom = 104; y0 = 4; step = 0;  xL = -36; xR = 317;
+    } else if (n == 2) {
+        zoom = 84;  y0 = 4; step = 34; xL = -36; xR = 325;
+    } else {
+        zoom = 72;  y0 = 3; step = 30; xL = -36; xR = 329;
+    }
+    for (k = 0; k < n; k++) {
+        u8 p0 = eq0[k] < 6 ? eq0[k] : 0;
+        u8 actif0 = (eq_active == 0 && k == j0_actif) ? 1 : 0;
+        video_angle(actif0 ? 2 : 1);
+        hw = video_sprite(hw, PORTRAITS[p0], xL, (s16)(y0 + k * step), zoom);
+    }
+    if (!solo_gauche) {
+        for (k = 0; k < n; k++) {
+            u8 p1 = eq1[k] < 6 ? eq1[k] : 0;
+            u8 actif1 = (eq_active == 1 && k == j1_actif) ? 1 : 0;
+            video_angle(actif1 ? 4 : 3);
+            hw = video_sprite(hw, PORTRAITS[p1], xR, (s16)(y0 + k * step), zoom);
+        }
+    }
+    video_angle(0);
+    video_masquer(hw, HW_PORTRAITS_FIN);
+#else
+    (void)eq0; (void)eq1; (void)nb_joueurs; (void)eq_active;
+    (void)j0_actif; (void)j1_actif; (void)solo_gauche;
+#endif
+}
+
+void ihm_portraits_hud_cacher(void)
+{
+#ifdef WEB_WASM
+    video_masquer(HW_PORTRAITS_HUD, HW_PORTRAITS_FIN);
+#endif
+}

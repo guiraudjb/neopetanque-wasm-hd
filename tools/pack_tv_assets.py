@@ -69,7 +69,9 @@ def classify_sprite(name):
                         "SPR_VIEUX_", "SPR_DAME_", "SPR_JOGGEUSE_", "SPR_PROMENEUR_",
                         "SPR_POUSSETTE_", "SPR_VACANCIER_", "SPR_OISEAU_", "SPR_PIGEON_",
                         "SPR_MOUETTE_", "SPR_CHAT_", "SPR_CHIEN_", "SPR_CANARD_",
-                        "SPR_GOELAND_", "SPR_CINE_SOUCHE",
+                        "SPR_GOELAND_", "SPR_PORTRAIT_", "SPR_HOMME_DAKAR_",
+                        "SPR_CHEVRE_DAKAR_", "SPR_MOINE_BANGKOK_", "SPR_MARCHANDE_BANGKOK_",
+                        "SPR_SINGE_BANGKOK_", "SPR_CINE_SOUCHE",
                         "SPR_CINE_BUCHE", "SPR_CINE_OEUF")):
         return 0
     if any(p in name for p in ("_POINTE_", "_TIR_", "_ATTENTE")):
@@ -192,7 +194,9 @@ def main():
         y = PAD
         row_h = 0
 
-    def place_image(im):
+    tile_wide_set = set(manifest_hd.get("tileWide", []))
+
+    def place_image(im, wrap_x=False):
         nonlocal x, y, row_h
         w, h = im.size
         if cur_img is None:
@@ -204,6 +208,11 @@ def main():
         if y + h + PAD > ATLAS_MAX:
             new_atlas()
         cur_img.paste(im, (x, y))
+        if wrap_x:
+            if x >= 1:
+                cur_img.paste(im.crop((w - 1, 0, w, h)), (x - 1, y))
+            if x + w < ATLAS_MAX:
+                cur_img.paste(im.crop((0, 0, 1, h)), (x + w, y))
         pos = [cur_idx, x, y, w, h]
         x += w + PAD
         if h > row_h:
@@ -258,7 +267,7 @@ def main():
         if grp > 0 and cur_img is not None and y > ATLAS_MAX * 0.65:
             new_atlas()
         for idx, im in items:
-            placements[idx] = place_image(im)
+            placements[idx] = place_image(im, wrap_x=(isinstance(idx, int) and idx in tile_wide_set))
 
     finish_atlas()
 
@@ -301,6 +310,7 @@ def main():
         "sprites": manifest_sprites,
         "wide": manifest_hd.get("wide", []),
         "tileWide": manifest_hd.get("tileWide", []),
+        "portraits": manifest_hd.get("portraits", []),
         "rot": rot_manifest,
         "anim": anim_tv,
     }

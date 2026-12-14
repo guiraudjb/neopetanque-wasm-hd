@@ -66,6 +66,7 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
     ihm_carte_cacher();
     ihm_icone_cacher();
     ihm_jauge_cacher();
+    ihm_portraits_hud_cacher();
     for (t = 0; t < duree; t++) {
         u8 choc = t >= T_CHOC && t < fin_choc;
         u16 d = t >= fin_choc ? (u16)(t - fin_choc) : 0;
@@ -166,6 +167,7 @@ void cine_point(u8 type, u8 interruptible)
     ihm_carte_cacher();
     ihm_icone_cacher();
     ihm_jauge_cacher();
+    ihm_portraits_hud_cacher();
     son_jouer(SND_ROULE);
     for (t = 0; t < duree; t++) {
         u8 pose = t >= T_ROULE && t < T_ROULE + 14;          /* arrêt sur image à l'arrivée */

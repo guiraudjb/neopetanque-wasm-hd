@@ -165,5 +165,8 @@ void scene_vider(void)
     nb = 0;
     video_masquer(HW_FOND_ANIM, HW_SOL);
     video_masquer(HW_MONDE, HW_MAX);
+#ifdef WEB_WASM
+    video_masquer(HW_PORTRAITS_HUD, HW_PORTRAITS_FIN);
+#endif
     hw_avant = HW_MONDE;
 }

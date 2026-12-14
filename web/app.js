@@ -333,7 +333,76 @@
   let hdAnim = [];
   let wideSet = new Set();
   let tileWideSet = new Set();
+  let portraitSet = new Set();
+  let hudFrameCanvas = null;
+  let glHudFrameIdx = -1;
   let running = false;
+
+  function buildHudFrameCanvas() {
+    if (hudFrameCanvas) return hudFrameCanvas;
+    const S = 128;
+    const c = document.createElement('canvas');
+    c.width = S * 4;
+    c.height = S;
+    const g = c.getContext('2d');
+    const styles = [
+      // 0: Bleu (repos)
+      { bg0: 'rgba(12, 28, 64, 0.72)', bg1: 'rgba(24, 62, 134, 0.78)', border: '#4da3ff', outer: 'rgba(6, 12, 28, 0.85)', glow: null, bw: 4.5 },
+      // 1: Bleu (ACTIF - tour en cours)
+      { bg0: 'rgba(18, 48, 114, 0.86)', bg1: 'rgba(42, 112, 224, 0.88)', border: '#ffd84a', outer: 'rgba(255, 228, 120, 0.75)', glow: 'rgba(255, 216, 74, 0.42)', bw: 6.5 },
+      // 2: Rouge (repos)
+      { bg0: 'rgba(62, 14, 22, 0.72)', bg1: 'rgba(132, 28, 38, 0.78)', border: '#ff5c54', outer: 'rgba(28, 6, 10, 0.85)', glow: null, bw: 4.5 },
+      // 3: Rouge (ACTIF - tour en cours)
+      { bg0: 'rgba(116, 20, 30, 0.86)', bg1: 'rgba(218, 48, 52, 0.88)', border: '#ffd84a', outer: 'rgba(255, 228, 120, 0.75)', glow: 'rgba(255, 216, 74, 0.42)', bw: 6.5 },
+    ];
+    const rr = (x, y, w, h, r) => {
+      g.beginPath();
+      g.moveTo(x + r, y);
+      g.arcTo(x + w, y, x + w, y + h, r);
+      g.arcTo(x + w, y + h, x, y + h, r);
+      g.arcTo(x, y + h, x, y, r);
+      g.arcTo(x, y, x + w, y, r);
+      g.closePath();
+    };
+    for (let i = 0; i < 4; i++) {
+      const st = styles[i];
+      const ox = i * S;
+      const m = 8;
+      const w = S - m * 2;
+      const r = 18;
+      g.save();
+      if (st.glow) {
+        g.shadowColor = st.glow;
+        g.shadowBlur = 10;
+      }
+      const grad = g.createLinearGradient(ox, m, ox, m + w);
+      grad.addColorStop(0, st.bg1);
+      grad.addColorStop(1, st.bg0);
+      rr(ox + m, m, w, w, r);
+      g.fillStyle = grad;
+      g.fill();
+      g.shadowBlur = 0;
+      // Reflet vitré discret en haut du cadre
+      const shine = g.createLinearGradient(ox, m, ox, m + w * 0.45);
+      shine.addColorStop(0, 'rgba(255,255,255,0.22)');
+      shine.addColorStop(1, 'rgba(255,255,255,0.0)');
+      rr(ox + m + 3, m + 3, w - 6, w * 0.45, r - 3);
+      g.fillStyle = shine;
+      g.fill();
+      // Contour externe sombre + bordure principale
+      rr(ox + m, m, w, w, r);
+      g.lineWidth = st.bw + 3;
+      g.strokeStyle = st.outer;
+      g.stroke();
+      rr(ox + m, m, w, w, r);
+      g.lineWidth = st.bw;
+      g.strokeStyle = st.border;
+      g.stroke();
+      g.restore();
+    }
+    hudFrameCanvas = c;
+    return c;
+  }
 
   // Inputs
   let keyP1 = 0;
@@ -619,9 +688,16 @@
         const isTileWide = tileWideSet.has(def);
         const dx = isWide ? 0 : ((OX + x * SCALE_U) | 0);
         const dy = (y * SCALE_U) | 0;
-        const dw = isWide ? CANVAS_W : (((outW * SCALE_U) + 0.5) | 0);
+        const dw = isWide ? CANVAS_W : (isTileWide ? (((OX + (x + outW) * SCALE_U) | 0) - dx) : (((outW * SCALE_U) + 0.5) | 0));
         const dh = ((outH * SCALE_U) + 0.5) | 0;
         if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
+
+        if (glHudFrameIdx >= 0 && angle >= 1 && angle <= 4 && portraitSet.has(def)) {
+          const slot = angle - 1;
+          const padF = Math.max(2, (dw * 0.06) | 0);
+          glPushQuad(glHudFrameIdx, dx - padF, dy - padF, dx + dw + padF, dy + dh + padF,
+                     slot * 0.25, 0, (slot + 1) * 0.25, 1);
+        }
 
         const rotInfo = hdRot[def];
         if (rotInfo) {
@@ -718,9 +794,16 @@
         const isTileWide = tileWideSet.has(def);
         const dx = isWide ? 0 : ((OX + x * SCALE_U) | 0);
         const dy = (y * SCALE_U) | 0;
-        const dw = isWide ? CANVAS_W : (((outW * SCALE_U) + 0.5) | 0);
+        const dw = isWide ? CANVAS_W : (isTileWide ? (((OX + (x + outW) * SCALE_U) | 0) - dx) : (((outW * SCALE_U) + 0.5) | 0));
         const dh = ((outH * SCALE_U) + 0.5) | 0;
         if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
+
+        if (angle >= 1 && angle <= 4 && portraitSet.has(def)) {
+          const fc = buildHudFrameCanvas();
+          const slot = angle - 1;
+          const padF = Math.max(2, (dw * 0.06) | 0);
+          ctx.drawImage(fc, slot * 128, 0, 128, 128, dx - padF, dy - padF, dw + padF * 2, dh + padF * 2);
+        }
 
         const rotInfo = hdRot[def];
         if (rotInfo) {
@@ -1238,6 +1321,7 @@
       }
       wideSet = new Set(manifest.wide || []);
       tileWideSet = new Set(manifest.tileWide || []);
+      portraitSet = new Set(manifest.portraits || []);
       const assetVer = manifest.v || String(Date.now());
 
       // Charger les atlas WebP par lots de 3 max sur TV (évite la saturation de sockets webOS) + retry anti-cache
@@ -1265,8 +1349,14 @@
         glTextures = imgs.map((img) => glUploadAtlas(img));
         glTexW = imgs.map((img) => img.naturalWidth || img.width);
         glTexH = imgs.map((img) => img.naturalHeight || img.height);
+        const fc = buildHudFrameCanvas();
+        glHudFrameIdx = glTextures.length;
+        glTextures.push(glUploadAtlas(fc));
+        glTexW.push(fc.width);
+        glTexH.push(fc.height);
         hdAtlases = [];
       } else {
+        buildHudFrameCanvas();
         hdAtlases = imgs;
       }
 
