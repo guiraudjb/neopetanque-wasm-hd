@@ -284,9 +284,11 @@ def _load_hd_texture(ident, taille=512):
 
     # Palettes calibrées sur chaque décor provençal (Village = ocre chaud, Parc = gravillon naturel, Plage = sable doré)
     PROFILES = {
-        "sol_terre":   (np.array([186.0, 148.0, 102.0], np.float32), 1.15, 0.045, 560, (2.2, 6.2), 0.16),
-        "sol_gravier": (np.array([144.0, 147.0, 152.0], np.float32), 1.50, 0.044, 1950, (2.4, 7.2), 0.36),
-        "sol_sable":   (np.array([234.0, 208.0, 154.0], np.float32), 0.72, 0.028, 300, (1.5, 3.6), 0.12),
+        "sol_terre":    (np.array([186.0, 148.0, 102.0], np.float32), 1.15, 0.045, 560, (2.2, 6.2), 0.16),
+        "sol_gravier":  (np.array([144.0, 147.0, 152.0], np.float32), 1.50, 0.044, 1950, (2.4, 7.2), 0.36),
+        "sol_sable":    (np.array([234.0, 208.0, 154.0], np.float32), 0.72, 0.028, 300, (1.5, 3.6), 0.12),
+        "sol_laterite": (np.array([188.0, 106.0, 66.0],  np.float32), 1.25, 0.050, 720, (2.2, 6.4), 0.22),
+        "sol_temple":   (np.array([196.0, 190.0, 176.0], np.float32), 1.35, 0.036, 1450, (2.0, 5.6), 0.28),
     }
     base_col, det_gain, var_amp, nb_cailloux, (rmin, rmax), caillou_contrast = PROFILES.get(
         ident, (np.array([186.0, 148.0, 102.0], np.float32), 1.1, 0.04, 480, (2.2, 6.0), 0.15)
@@ -1166,7 +1168,7 @@ def main():
     hd_fallbacks = 0
 
     # 1) Pré-traitement groupé des animations de jeu (boîte englobante unifiée par personnage -> zéro sautillement)
-    for perso in ("fanny", "marius", "kader", "lucien"):
+    for perso in ("fanny", "marius", "kader", "lucien", "amina", "mei"):
         frame_ids = [f"{perso}_pointe_{k}" for k in range(1, 10)] + [f"{perso}_tir_{k}" for k in range(1, 10)]
         raw_rgbas = {}
         boxes = []
@@ -1214,7 +1216,7 @@ def main():
             aliases[by_id[att][0]] = by_id[p1][0]
 
     # 1b) Pré-traitement groupé des intros animées Wan 2.2 (boîte englobante unifiée -> zéro tremblement)
-    for perso in ("fanny", "marius", "kader", "lucien"):
+    for perso in ("fanny", "marius", "kader", "lucien", "amina", "mei"):
         intro_ids = [f"intro_{perso}_{k}" for k in range(1, 8) if f"intro_{perso}_{k}" in by_id]
         if not intro_ids:
             continue
@@ -1254,7 +1256,7 @@ def main():
 
     # 1c) Pré-traitement groupé des réactions animées Wan 2.2 (joie & déception, 6 frames -> boîte unifiée)
     anim_frames = {}
-    for perso in ("fanny", "marius", "kader", "lucien"):
+    for perso in ("fanny", "marius", "kader", "lucien", "amina", "mei"):
         for emo in ("joie", "deception"):
             sid = f"{perso}_{emo}"
             if sid not in by_id:
@@ -1396,7 +1398,13 @@ def main():
 
         elif st == "rendu":
             r = s["rendu"]
-            SOL_TO_DECOR = {"sol_terre": "decor_village", "sol_gravier": "decor_parc", "sol_sable": "decor_plage"}
+            SOL_TO_DECOR = {
+                "sol_terre": "decor_village",
+                "sol_gravier": "decor_parc",
+                "sol_sable": "decor_plage",
+                "sol_laterite": "decor_afrique",
+                "sol_temple": "decor_asie",
+            }
             DECOR_TO_SOL = {v: k for k, v in SOL_TO_DECOR.items()}
             if r == "sol3d":
                 dec_im = decors_hd.get(SOL_TO_DECOR.get(s["texture"]))

@@ -25,10 +25,18 @@
 #define DUREE         250
 #define FOND          MMAP_PALBANK1[4095]          /* couleur de fond */
 
-static const u16 IMAGES[NB_PERSOS] = { SPR_INTRO_FANNY_1, SPR_INTRO_MARIUS_1, SPR_INTRO_KADER_1, SPR_INTRO_LUCIEN_1 };
-static const u16 BANDES[NB_PERSOS] = { SPR_BANDE_INTRO, SPR_BANDE_INTRO_BLEU, SPR_BANDE_INTRO_VERT, SPR_BANDE_INTRO_JAUNE };
-static const char *const NOMS_ESPACES[NB_PERSOS] = { "F A N N Y", "M A R I U S", "K A D E R", "L U C I E N" };
-static const u8 PAL_NOM[NB_PERSOS] = { PAL_JAUNE, PAL_BLANC, PAL_JAUNE, PAL_ROUGE };
+static const u16 IMAGES[NB_PERSOS] = {
+    SPR_INTRO_FANNY_1, SPR_INTRO_MARIUS_1, SPR_INTRO_KADER_1,
+    SPR_INTRO_LUCIEN_1, SPR_INTRO_AMINA_1, SPR_INTRO_MEI_1,
+};
+static const u16 BANDES[NB_PERSOS] = {
+    SPR_BANDE_INTRO, SPR_BANDE_INTRO_BLEU, SPR_BANDE_INTRO_VERT,
+    SPR_BANDE_INTRO_JAUNE, SPR_BANDE_INTRO_JAUNE, SPR_BANDE_INTRO,
+};
+static const char *const NOMS_ESPACES[NB_PERSOS] = {
+    "F A N N Y", "M A R I U S", "K A D E R", "L U C I E N", "A M I N A", "M E I",
+};
+static const u8 PAL_NOM[NB_PERSOS] = { PAL_JAUNE, PAL_BLANC, PAL_JAUNE, PAL_ROUGE, PAL_JAUNE, PAL_ROUGE };
 
 /* Images du gros plan (7). Fanny : 0 visage, 1-4 sourire, 5 l'œil se ferme, 6 clin d'œil, puis
    elle rouvre l'œil. Adversaires : l'expression monte de 0 à 6 et reste. */

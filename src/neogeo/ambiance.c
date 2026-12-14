@@ -57,7 +57,7 @@ static const TypePassant PLAGE[] = {
     { SPR_MOUETTE_1,       3, 3, 120, 0 },
 };
 static const TypePassant CHIEN_SUIVEUR = { SPR_CHIEN_1, 4, 4, 120, 0 };
-static const TypePassant *const TYPES[3] = { VILLAGE, PARC, PLAGE };
+static const TypePassant *const TYPES[5] = { VILLAGE, PARC, PLAGE, VILLAGE, PARC };
 
 static u8 terrain;
 static Passant passants[NB_PASSANTS + 1];   /* + le chien qui suit */

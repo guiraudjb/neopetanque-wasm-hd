@@ -13,6 +13,8 @@ const Terrain TERRAINS[NB_TERRAINS] = {
     { FX(0.080), FX(0.05), FX(0.000), FX(1.00), "TERRE BATTUE" },
     { FX(0.140), FX(0.08), FX(0.060), FX(0.80), "GRAVIER" },
     { FX(0.220), FX(0.20), FX(0.010), FX(0.50), "SABLE" },
+    { FX(0.105), FX(0.06), FX(0.025), FX(0.90), "DAKAR LATERITE" },
+    { FX(0.125), FX(0.07), FX(0.035), FX(0.85), "BANGKOK TEMPLE" },
 };
 
 #define SEUIL_REBOND  FX(0.6)    /* m/s verticaux sous lesquels on roule */

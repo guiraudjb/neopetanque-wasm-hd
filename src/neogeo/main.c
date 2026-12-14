@@ -364,11 +364,14 @@ static void demo(void)
    peut entrer à tout moment (START) : panneau « NOUVEAU CHALLENGER ! » et match à deux. */
 #define MENES_ARCADE   5
 #define JAUGE_DEUX     105          /* arcade à deux joueurs (1,75 s) */
-#define NB_ADVERSAIRES 3
-static const u8 ADVERSAIRES[NB_ADVERSAIRES] = { MARIUS, LUCIEN, KADER };
-static const u8 TERRAINS_HISTOIRE[NB_ADVERSAIRES] = { TERRAIN_TERRE, TERRAIN_GRAVIER, TERRAIN_SABLE };
-static const u8 JAUGES_HISTOIRE[NB_ADVERSAIRES] = { 120, 105, 90 };
-static const char *const NOMS_PERSOS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN" };
+#define NB_ADVERSAIRES 5
+static const u8 ADVERSAIRES[NB_ADVERSAIRES] = { MARIUS, LUCIEN, KADER, AMINA, MEI };
+static const u8 TERRAINS_HISTOIRE[NB_ADVERSAIRES] = {
+    TERRAIN_TERRE, TERRAIN_GRAVIER, TERRAIN_SABLE, TERRAIN_LATERITE, TERRAIN_TEMPLE,
+};
+static const u8 JAUGES_HISTOIRE[NB_ADVERSAIRES] = { 120, 110, 100, 90, 82 };
+static const u8 NIVEAUX_HISTOIRE[NB_ADVERSAIRES] = { 1, 1, 2, 2, 3 };
+static const char *const NOMS_PERSOS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN", "AMINA", "MEI" };
 
 static void copier(char **q, const char *t) { while (*t) *(*q)++ = *t++; **q = 0; }
 
@@ -520,7 +523,7 @@ static const char *const EXPLICATIONS[NB_EPREUVES][2] = {
 static void epreuve_bonus(u8 rang)
 {
     OptionsJeu o = options;
-    u8 e = EPREUVES[rang % NB_ADVERSAIRES];
+    u8 e = EPREUVES[rang % NB_EPREUVES];
     u16 t;
     char buf[32], *q;
     ihm_effacer();
@@ -604,14 +607,14 @@ static void histoire(void)
         char l1[24], l2[32], *q;
         OptionsJeu o = options;
         int r;
-        q = l1; copier(&q, "MATCH "); q = ihm_entier(q, rang + 1, 1); copier(&q, " / 3");
+        q = l1; copier(&q, "MATCH "); q = ihm_entier(q, rang + 1, 1); copier(&q, " / 5");
         q = l2; copier(&q, "FANNY CONTRE "); copier(&q, NOMS_PERSOS[adv]);
         intro_perso(adv, l1, l2);
         options_arcade(&o);
         o.mode = MODE_HISTOIRE;
         o.formation = FORMATION_TAT;
         o.adversaire = adv;
-        o.niveau = (u8)(rang + 1);
+        o.niveau = NIVEAUX_HISTOIRE[rang];
         o.terrain = TERRAINS_HISTOIRE[rang];
         o.jauge = JAUGES_HISTOIRE[rang];
         o.arcade = (u8)arcade();

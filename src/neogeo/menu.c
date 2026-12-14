@@ -227,15 +227,30 @@ void menu_options(void)
 
 static void classement_joueurs_dessiner(u8 onglet, u8 perso)
 {
-    static const char *const NOMS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN" };
-    static const char *const STYLES[NB_PERSOS] = { "TIREUSE POLYVALENTE", "POINTEUR DE PRECISION", "TIREUR D'ELITE", "POINTEUR REGULIER" };
-    static const char *const STAT_PT[NB_PERSOS] = { "***--  (X 1.1)", "*****  (X 0.7)", "**---  (X 1.3)", "****-  (X 0.8)" };
-    static const char *const STAT_TR[NB_PERSOS] = { "****-  (X 0.9)", "**---  (X 1.3)", "*****  (X 0.7)", "***--  (X 1.2)" };
+    static const u16 PORTRAITS[NB_PERSOS] = {
+        SPR_PORTRAIT_FANNY, SPR_PORTRAIT_MARIUS, SPR_PORTRAIT_KADER,
+        SPR_PORTRAIT_LUCIEN, SPR_PORTRAIT_AMINA, SPR_PORTRAIT_MEI,
+    };
+    static const char *const NOMS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN", "AMINA", "MEI" };
+    static const char *const STYLES[NB_PERSOS] = {
+        "TIREUSE POLYVALENTE", "POINTEUR DE PRECISION", "TIREUR D'ELITE",
+        "POINTEUR REGULIER", "CHAMPIONNE DE DAKAR", "MAITRESSE DE BANGKOK",
+    };
+    static const char *const STAT_PT[NB_PERSOS] = {
+        "***--  (X 1.1)", "*****  (X 0.7)", "**---  (X 1.3)",
+        "****-  (X 0.8)", "***--  (X 1.15)", "*****  (X 0.75)",
+    };
+    static const char *const STAT_TR[NB_PERSOS] = {
+        "****-  (X 0.9)", "**---  (X 1.3)", "*****  (X 0.7)",
+        "***--  (X 1.2)", "*****  (X 0.75)", "*****  (X 0.80)",
+    };
     static const char *const BIO[NB_PERSOS] = {
         "EQUILIBREE, A L'AISE AU TIR AU FER",
         "REDOUTABLE AU POINT PRES DU BUT",
         "FRAPPE SECHE POUR LES CARREAUX",
-        "REGULIER SUR TOUS LES TERRAINS"
+        "REGULIER SUR TOUS LES TERRAINS",
+        "TIR PUISSANT SUR LA LATERITE DE DAKAR",
+        "PRECISION REDOUTABLE AU TEMPLE DE BANGKOK",
     };
     u16 hw = (u16)(HW_MENU_SPR + 28);
     u8 i;
@@ -250,11 +265,11 @@ static void classement_joueurs_dessiner(u8 onglet, u8 perso)
         classement_dessiner_lignes(6, -1);
         ihm_centre(27, PAL_BLEU, "C D OU DROITE:JOUEURS   B:RETOUR");
     } else {
-        for (i = 0; i < 4; i++) {
-            u8 z = (i == perso) ? 168 : 112;
-            s16 y = (i == perso) ? 46 : 56;
-            hw = video_sprite(hw, (u16)(SPR_PORTRAIT_FANNY + i), (s16)(22 + i * 74), y, z);
-            ihm_texte((u8)(4 + i * 9), 15, i == perso ? PAL_JAUNE : PAL_BLANC, NOMS[i]);
+        for (i = 0; i < NB_PERSOS; i++) {
+            u8 z = (i == perso) ? 160 : 100;
+            s16 y = (i == perso) ? 46 : 58;
+            hw = video_sprite(hw, PORTRAITS[i], (s16)(10 + i * 50), y, z);
+            ihm_texte((u8)(1 + i * 6), 15, i == perso ? PAL_JAUNE : PAL_BLANC, NOMS[i]);
         }
         ihm_centre(17, PAL_JAUNE, STYLES[perso]);
         ihm_texte(7, 19, PAL_BLEU,  "POINT :"); ihm_texte(16, 19, PAL_BLANC, STAT_PT[perso]);
@@ -289,7 +304,7 @@ void menu_classement_joueurs(void)
             son_jouer(SND_BIP);
             classement_joueurs_dessiner(onglet, perso);
         } else if (onglet == 1 && (c & (CNT_LEFT | CNT_RIGHT))) {
-            perso = (u8)((perso + 4 + ((c & CNT_RIGHT) ? 1 : -1)) % 4);
+            perso = (u8)((perso + NB_PERSOS + ((c & CNT_RIGHT) ? 1 : -1)) % NB_PERSOS);
             son_jouer(SND_BIP);
             classement_joueurs_dessiner(onglet, perso);
         }

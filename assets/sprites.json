@@ -1,2969 +1,3879 @@
 {
- "_doc": "Catalogue des sprites générés par krea2. taille = taille finale en pixels, multiple de 16. style : sprite | portrait | icone | texture | decor | proc (dessiné par convertir.py, sans krea2). Le fond magenta est détouré, sauf pour les textures et les décors. ancre : bas (personnages) ou centre. anim : image déjà prête (assets/<fichier>, 96x112, index 0 transparent), faite par outils/sprites/anim_vers_sprites.py depuis une vidéo Wan ; reprise telle quelle avec sa palette. Options de détourage : \"boucher\": n rend opaques les trous enfermés de n pixels au plus (motif d'un tissu pris pour du fond) ; \"fond_extra\": [[[r, g, b], tolérance], …] retire aussi d'autres couleurs reliée aux bords (sable sous une mouette).",
- "styles": {
-  "sprite": "16-bit pixel art sprite from a 1990s Neo Geo arcade sports game: {sujet}. Single full figure, centered, crisp chunky square pixels, dark outline, vibrant limited color palette, plain solid flat pure magenta #FF00FF background, no ground, no shadow, no text, no letters",
-  "portrait": "16-bit pixel art character portrait from the select screen of a 1990s Neo Geo arcade sports game: {sujet}. Head and shoulders, facing the viewer, crisp chunky pixels, dark outline, vibrant limited palette, plain solid flat pure magenta #FF00FF background, no text, no letters",
-  "icone": "16-bit pixel art game icon of {sujet}. Single centered object, crisp chunky square pixels, thick dark outline, limited color palette, plain solid flat pure magenta #FF00FF background, no text, no letters, no numbers",
-  "texture": "seamless tileable top-down ground texture, 16-bit pixel art, {sujet}, flat even lighting, seen from directly above, no objects, no text",
-  "decor": "16-bit pixel art background scenery from a 1990s Neo Geo arcade sports game, wide panoramic view: {sujet}, no people, no text, no letters"
- },
- "sprites": [
-  {
-   "id": "cercle",
-   "style": "proc",
-   "proc": "cercle",
-   "taille": [
-    64,
-    16
-   ]
-  },
-  {
-   "id": "ombre",
-   "style": "proc",
-   "proc": "ombre",
-   "taille": [
-    32,
-    16
-   ]
-  },
-  {
-   "id": "ficelle",
-   "style": "proc",
-   "proc": "ficelle",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "viseur",
-   "style": "proc",
-   "proc": "viseur",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "point_bleu",
-   "style": "proc",
-   "proc": "point_bleu",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "point_rouge",
-   "style": "proc",
-   "proc": "point_rouge",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "point_but",
-   "style": "proc",
-   "proc": "point_but",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "carte",
-   "style": "proc",
-   "proc": "carte",
-   "taille": [
-    32,
-    96
-   ]
-  },
-  {
-   "id": "jauge",
-   "style": "proc",
-   "proc": "jauge",
-   "taille": [
-    128,
-    16
-   ]
-  },
-  {
-   "id": "curseur",
-   "style": "proc",
-   "proc": "curseur",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "chute",
-   "style": "proc",
-   "proc": "chute",
-   "taille": [
-    32,
-    16
-   ]
-  },
-  {
-   "id": "trace",
-   "style": "proc",
-   "proc": "trace",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "chute_vive",
-   "style": "proc",
-   "proc": "chute_vive",
-   "taille": [
-    32,
-    16
-   ]
-  },
-  {
-   "id": "trace_vive",
-   "style": "proc",
-   "proc": "trace_vive",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "boule",
-   "style": "icone",
-   "sujet": "a shiny polished steel petanque ball with fine engraved stripes, sphere seen from the side, highlight on top left",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 101
-  },
-  {
-   "id": "boule_rouge",
-   "style": "icone",
-   "sujet": "a shiny steel petanque ball with a thin red painted ring, sphere seen from the side, highlight on top left",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 102
-  },
-  {
-   "id": "cochonnet",
-   "style": "icone",
-   "sujet": "a small round orange-yellow wooden jack ball, plain sphere",
-   "taille": [
-    16,
-    16
-   ],
-   "graine": 103
-  },
-  {
-   "id": "fanny_attente",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_joie",
-   "style": "sprite",
-   "sujet": "a young pin-up woman petanque player with black hair in a high bun, a red bandana tied in a bow on her head, a red and white gingham shirt knotted at the waist, a red flared knee-length skirt, dark tights and black ankle boots, seen from the front, celebrating, jumping with joy with both fists raised high in the air, big happy smile, front view",
-   "taille": [
-    64,
-    112
-   ],
-   "graine": 205,
-   "ancre": "bas"
-  },
-  {
-   "id": "fanny_deception",
-   "style": "sprite",
-   "sujet": "a young pin-up woman petanque player with black hair in a high bun, a red bandana tied in a bow on her head, a red and white gingham shirt knotted at the waist, a red flared knee-length skirt, dark tights and black ankle boots, seen from the front, disappointed, both hands on her head, looking down, front view",
-   "taille": [
-    64,
-    112
-   ],
-   "graine": 205,
-   "ancre": "bas"
-  },
-  {
-   "id": "fanny_pointe_1",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_pointe_2",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_02.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_pointe_3",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_03.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_pointe_4",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_04.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_pointe_5",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_05.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_pointe_6",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_06.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_pointe_7",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_07.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_pointe_8",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_08.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_pointe_9",
-   "style": "anim",
-   "fichier": "anim/fanny_pointe_09.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_1",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_2",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_02.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_3",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_03.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_4",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_04.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_5",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_05.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_6",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_06.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_7",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_07.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_8",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_08.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "fanny_tir_9",
-   "style": "anim",
-   "fichier": "anim/fanny_tir_09.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_attente",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_joie",
-   "style": "sprite",
-   "sujet": "an old Provencal petanque player with a white moustache, flat cap, blue striped shirt and beige trousers, seen from the front, celebrating, jumping with joy with both fists raised high in the air, big happy smile, front view",
-   "taille": [
-    64,
-    112
-   ],
-   "graine": 201,
-   "ancre": "bas"
-  },
-  {
-   "id": "marius_deception",
-   "style": "sprite",
-   "sujet": "an old Provencal petanque player with a white moustache, flat cap, blue striped shirt and beige trousers, seen from the front, disappointed, both hands on his head, looking down, front view",
-   "taille": [
-    64,
-    112
-   ],
-   "graine": 201,
-   "ancre": "bas"
-  },
-  {
-   "id": "marius_pointe_1",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_pointe_2",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_02.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_pointe_3",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_03.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_pointe_4",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_04.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_pointe_5",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_05.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_pointe_6",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_06.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_pointe_7",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_07.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_pointe_8",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_08.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_pointe_9",
-   "style": "anim",
-   "fichier": "anim/marius_pointe_09.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_1",
-   "style": "anim",
-   "fichier": "anim/marius_tir_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_2",
-   "style": "anim",
-   "fichier": "anim/marius_tir_02.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_3",
-   "style": "anim",
-   "fichier": "anim/marius_tir_03.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_4",
-   "style": "anim",
-   "fichier": "anim/marius_tir_04.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_5",
-   "style": "anim",
-   "fichier": "anim/marius_tir_05.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_6",
-   "style": "anim",
-   "fichier": "anim/marius_tir_06.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_7",
-   "style": "anim",
-   "fichier": "anim/marius_tir_07.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_8",
-   "style": "anim",
-   "fichier": "anim/marius_tir_08.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "marius_tir_9",
-   "style": "anim",
-   "fichier": "anim/marius_tir_09.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_attente",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_joie",
-   "style": "sprite",
-   "sujet": "a tall athletic petanque shooter with short black hair, green tracksuit jacket and black trousers, seen from the front, celebrating, jumping with joy with both fists raised high in the air, big happy smile, front view",
-   "taille": [
-    64,
-    112
-   ],
-   "graine": 203,
-   "ancre": "bas"
-  },
-  {
-   "id": "kader_deception",
-   "style": "sprite",
-   "sujet": "a tall athletic petanque shooter with short black hair, green tracksuit jacket and black trousers, seen from the front, disappointed, both hands on his head, looking down, front view",
-   "taille": [
-    64,
-    112
-   ],
-   "graine": 203,
-   "ancre": "bas"
-  },
-  {
-   "id": "kader_pointe_1",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_pointe_2",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_02.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_pointe_3",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_03.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_pointe_4",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_04.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_pointe_5",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_05.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_pointe_6",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_06.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_pointe_7",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_07.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_pointe_8",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_08.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_pointe_9",
-   "style": "anim",
-   "fichier": "anim/kader_pointe_09.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_1",
-   "style": "anim",
-   "fichier": "anim/kader_tir_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_2",
-   "style": "anim",
-   "fichier": "anim/kader_tir_02.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_3",
-   "style": "anim",
-   "fichier": "anim/kader_tir_03.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_4",
-   "style": "anim",
-   "fichier": "anim/kader_tir_04.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_5",
-   "style": "anim",
-   "fichier": "anim/kader_tir_05.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_6",
-   "style": "anim",
-   "fichier": "anim/kader_tir_06.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_7",
-   "style": "anim",
-   "fichier": "anim/kader_tir_07.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_8",
-   "style": "anim",
-   "fichier": "anim/kader_tir_08.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "kader_tir_9",
-   "style": "anim",
-   "fichier": "anim/kader_tir_09.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_attente",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_joie",
-   "style": "sprite",
-   "sujet": "a chubby retired petanque player with a straw hat, round glasses, yellow short-sleeved shirt and brown trousers, seen from the front, celebrating, jumping with joy with both fists raised high in the air, big happy smile, front view",
-   "taille": [
-    64,
-    112
-   ],
-   "graine": 204,
-   "ancre": "bas"
-  },
-  {
-   "id": "lucien_deception",
-   "style": "sprite",
-   "sujet": "a chubby retired petanque player with a straw hat, round glasses, yellow short-sleeved shirt and brown trousers, seen from the front, disappointed, both hands on his head, looking down, front view",
-   "taille": [
-    64,
-    112
-   ],
-   "graine": 204,
-   "ancre": "bas"
-  },
-  {
-   "id": "lucien_pointe_1",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_pointe_2",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_02.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_pointe_3",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_03.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_pointe_4",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_04.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_pointe_5",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_05.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_pointe_6",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_06.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_pointe_7",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_07.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_pointe_8",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_08.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_pointe_9",
-   "style": "anim",
-   "fichier": "anim/lucien_pointe_09.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_1",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_01.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_2",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_02.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_3",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_03.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_4",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_04.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_5",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_05.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_6",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_06.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_7",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_07.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_8",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_08.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "lucien_tir_9",
-   "style": "anim",
-   "fichier": "anim/lucien_tir_09.png",
-   "taille": [
-    96,
-    112
-   ]
-  },
-  {
-   "id": "portrait_fanny",
-   "style": "portrait",
-   "sujet": "a young cheerful pin-up woman with black hair in a high bun and short bangs, a red bandana tied in a bow on her head, red lipstick and a red and white gingham shirt, playful confident smile",
-   "taille": [
-    96,
-    96
-   ],
-   "graine": 305
-  },
-  {
-   "id": "portrait_marius",
-   "style": "portrait",
-   "sujet": "an old Provencal man with a white moustache, tanned wrinkled face, flat cap and blue striped shirt, confident smile",
-   "taille": [
-    96,
-    96
-   ],
-   "graine": 301
-  },
-  {
-   "id": "portrait_kader",
-   "style": "portrait",
-   "sujet": "a tall athletic man with short black hair, light beard and green tracksuit jacket, focused intense look",
-   "taille": [
-    96,
-    96
-   ],
-   "graine": 303
-  },
-  {
-   "id": "portrait_lucien",
-   "style": "portrait",
-   "sujet": "a chubby jovial retired man with a straw hat, round glasses and yellow shirt, laughing",
-   "taille": [
-    96,
-    96
-   ],
-   "graine": 304
-  },
-  {
-   "id": "icone_roulette",
-   "style": "icone",
-   "sujet": "a steel ball rolling along the ground with three small motion lines behind it",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 401
-  },
-  {
-   "id": "icone_demi_portee",
-   "style": "icone",
-   "sujet": "a steel ball following a medium dotted arc trajectory then rolling on the ground",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 402
-  },
-  {
-   "id": "icone_plombee",
-   "style": "icone",
-   "sujet": "a steel ball falling down from a high dotted arc and landing with a small dust puff",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 403
-  },
-  {
-   "id": "icone_rafle",
-   "style": "icone",
-   "sujet": "a fast steel ball skimming the ground hitting another ball, with speed lines",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 404
-  },
-  {
-   "id": "icone_fer",
-   "style": "icone",
-   "sujet": "a steel ball striking another steel ball in mid-air with a bright star-shaped impact spark",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 405
-  },
-  {
-   "id": "sol_terre",
-   "style": "texture",
-   "sujet": "packed light brown dirt petanque ground with tiny pebbles",
-   "taille": [
-    64,
-    64
-   ],
-   "graine": 501
-  },
-  {
-   "id": "sol_gravier",
-   "style": "texture",
-   "sujet": "light grey fine gravel petanque ground with small stones",
-   "taille": [
-    64,
-    64
-   ],
-   "graine": 502
-  },
-  {
-   "id": "sol_sable",
-   "style": "texture",
-   "sujet": "pale golden beach sand with gentle footprints",
-   "taille": [
-    64,
-    64
-   ],
-   "graine": 503
-  },
-  {
-   "id": "decor_village",
-   "style": "decor",
-   "sujet": "a sunny Provencal village square with plane trees, old stone houses with blue shutters, a fountain and a cafe terrace, summer afternoon",
-   "taille": [
-    320,
-    112
-   ],
-   "graine": 601,
-   "gen": [
-    1280,
-    448
-   ]
-  },
-  {
-   "id": "decor_parc",
-   "style": "decor",
-   "sujet": "a green city park with tall chestnut trees, wooden benches, a bandstand and flower beds, sunny day",
-   "taille": [
-    320,
-    112
-   ],
-   "graine": 602,
-   "gen": [
-    1280,
-    448
-   ]
-  },
-  {
-   "id": "decor_plage",
-   "style": "decor",
-   "sujet": "a Mediterranean beach with turquoise sea, white sailboats on the horizon, palm trees and a seaside promenade, bright sun",
-   "taille": [
-    320,
-    112
-   ],
-   "graine": 603,
-   "gen": [
-    1280,
-    448
-   ]
-  },
-  {
-   "id": "vieux_baguette_1",
-   "style": "sprite",
-   "sujet": "an old Provencal man with a black beret, grey waistcoat and a long baguette under his arm, side view facing right, walking, mid-stride with legs wide apart",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 401,
-   "ancre": "bas"
-  },
-  {
-   "id": "vieux_baguette_2",
-   "style": "sprite",
-   "sujet": "an old Provencal man with a black beret, grey waistcoat and a long baguette under his arm, side view facing right, walking, legs passing together under the body",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 401,
-   "ancre": "bas"
-  },
-  {
-   "id": "dame_panier_1",
-   "style": "sprite",
-   "sujet": "a middle-aged Provencal woman in a flowery summer dress carrying a wicker market basket, side view facing right, walking, mid-stride with legs wide apart",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 402,
-   "ancre": "bas",
-   "boucher": 16
-  },
-  {
-   "id": "dame_panier_2",
-   "style": "sprite",
-   "sujet": "a middle-aged Provencal woman in a flowery summer dress carrying a wicker market basket, side view facing right, walking, legs passing together under the body",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 402,
-   "ancre": "bas",
-   "boucher": 16
-  },
-  {
-   "id": "chat_1",
-   "style": "sprite",
-   "sujet": "a small tabby cat, side view facing right, walking, mid-stride with legs wide apart",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 403,
-   "ancre": "bas"
-  },
-  {
-   "id": "chat_2",
-   "style": "sprite",
-   "sujet": "a small tabby cat, side view facing right, walking, legs passing together under the body",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 403,
-   "ancre": "bas"
-  },
-  {
-   "id": "chat_assis",
-   "style": "sprite",
-   "sujet": "a small tabby cat sitting, side view facing right, tail curled around its paws",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 403,
-   "ancre": "bas"
-  },
-  {
-   "id": "pigeon_1",
-   "style": "sprite",
-   "sujet": "a grey city pigeon standing, side view facing right, head up",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 404,
-   "ancre": "bas"
-  },
-  {
-   "id": "pigeon_2",
-   "style": "sprite",
-   "sujet": "a grey city pigeon pecking the ground, side view facing right, head down",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 404,
-   "ancre": "bas"
-  },
-  {
-   "id": "joggeuse_1",
-   "style": "sprite",
-   "sujet": "a jogger in a blue tracksuit with headphones, side view facing right, running, mid-stride with legs wide apart",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 405,
-   "ancre": "bas"
-  },
-  {
-   "id": "joggeuse_2",
-   "style": "sprite",
-   "sujet": "a jogger in a blue tracksuit with headphones, side view facing right, running, legs passing together under the body",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 405,
-   "ancre": "bas"
-  },
-  {
-   "id": "promeneur_1",
-   "style": "sprite",
-   "sujet": "a man in a beige jacket and cap holding a dog leash, side view facing right, walking, mid-stride with legs wide apart",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 406,
-   "ancre": "bas"
-  },
-  {
-   "id": "promeneur_2",
-   "style": "sprite",
-   "sujet": "a man in a beige jacket and cap holding a dog leash, side view facing right, walking, legs passing together under the body",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 406,
-   "ancre": "bas"
-  },
-  {
-   "id": "chien_1",
-   "style": "sprite",
-   "sujet": "a brown and white beagle dog, side view facing right, walking, mid-stride with legs wide apart",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 407,
-   "ancre": "bas"
-  },
-  {
-   "id": "chien_2",
-   "style": "sprite",
-   "sujet": "a brown and white beagle dog, side view facing right, walking, legs passing together under the body",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 407,
-   "ancre": "bas"
-  },
-  {
-   "id": "poussette_1",
-   "style": "sprite",
-   "sujet": "a young woman in jeans pushing a baby stroller, side view facing right, walking, mid-stride with legs wide apart",
-   "taille": [
-    48,
-    48
-   ],
-   "graine": 408,
-   "ancre": "bas"
-  },
-  {
-   "id": "poussette_2",
-   "style": "sprite",
-   "sujet": "a young woman in jeans pushing a baby stroller, side view facing right, walking, legs passing together under the body",
-   "taille": [
-    48,
-    48
-   ],
-   "graine": 408,
-   "ancre": "bas"
-  },
-  {
-   "id": "vacancier_1",
-   "style": "sprite",
-   "sujet": "a tanned man in a Hawaiian shirt, shorts, sunglasses and a straw hat carrying a beach towel, side view facing right, walking, mid-stride with legs wide apart",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 409,
-   "ancre": "bas"
-  },
-  {
-   "id": "vacancier_2",
-   "style": "sprite",
-   "sujet": "a tanned man in a Hawaiian shirt, shorts, sunglasses and a straw hat carrying a beach towel, side view facing right, walking, legs passing together under the body",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 409,
-   "ancre": "bas"
-  },
-  {
-   "id": "dame_ombrelle_1",
-   "style": "sprite",
-   "sujet": "an elegant woman in a white summer dress and wide sun hat holding a parasol, side view facing right, walking, mid-stride with legs wide apart",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 410,
-   "ancre": "bas"
-  },
-  {
-   "id": "dame_ombrelle_2",
-   "style": "sprite",
-   "sujet": "an elegant woman in a white summer dress and wide sun hat holding a parasol, side view facing right, walking, legs passing together under the body",
-   "taille": [
-    32,
-    48
-   ],
-   "graine": 410,
-   "ancre": "bas"
-  },
-  {
-   "id": "mouette_1",
-   "style": "sprite",
-   "sujet": "a white and grey seagull standing on the sand, side view facing right",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 411,
-   "ancre": "bas",
-   "fond_extra": [
-    [
-     [
-      250,
-      224,
-      157
-     ],
-     40
-    ],
-    [
-     [
-      166,
-      121,
-      64
-     ],
-     35
-    ],
-    [
-     [
-      211,
-      171,
-      98
-     ],
-     35
-    ]
-   ]
-  },
-  {
-   "id": "mouette_2",
-   "style": "sprite",
-   "sujet": "a white and grey seagull walking on the sand, side view facing right, one leg raised",
-   "taille": [
-    32,
-    32
-   ],
-   "graine": 411,
-   "ancre": "bas"
-  },
-  {
-   "id": "oiseau_vol_1",
-   "style": "proc",
-   "proc": "oiseau_vol_1",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "oiseau_vol_2",
-   "style": "proc",
-   "proc": "oiseau_vol_2",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "mouette_vol_1",
-   "style": "proc",
-   "proc": "mouette_vol_1",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "mouette_vol_2",
-   "style": "proc",
-   "proc": "mouette_vol_2",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "logo_titre",
-   "style": "rendu",
-   "rendu": "logo",
-   "taille": [
-    288,
-    80
-   ]
-  },
-  {
-   "id": "logo_boule_0",
-   "style": "rendu",
-   "rendu": "logo_boule",
-   "phase": 0,
-   "taille": [
-    32,
-    32
-   ]
-  },
-  {
-   "id": "logo_boule_1",
-   "style": "rendu",
-   "rendu": "logo_boule",
-   "phase": 1,
-   "taille": [
-    32,
-    32
-   ]
-  },
-  {
-   "id": "logo_boule_2",
-   "style": "rendu",
-   "rendu": "logo_boule",
-   "phase": 2,
-   "taille": [
-    32,
-    32
-   ]
-  },
-  {
-   "id": "logo_boule_3",
-   "style": "rendu",
-   "rendu": "logo_boule",
-   "phase": 3,
-   "taille": [
-    32,
-    32
-   ]
-  },
-  {
-   "id": "sol3d_terre_0",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 0,
-   "taille": [
-    320,
-    128
-   ]
-  },
-  {
-   "id": "sol3d_terre_1",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 1,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_2",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 2,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_3",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 3,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_4",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 4,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_5",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 5,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_6",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 6,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_7",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 7,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_8",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 8,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_9",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 9,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_10",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 10,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_11",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 11,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_12",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 12,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_13",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 13,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_14",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 14,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_terre_15",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_terre",
-   "phase": 15,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_terre_0"
-  },
-  {
-   "id": "sol3d_gravier_0",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 0,
-   "taille": [
-    320,
-    128
-   ]
-  },
-  {
-   "id": "sol3d_gravier_1",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 1,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_2",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 2,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_3",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 3,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_4",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 4,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_5",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 5,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_6",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 6,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_7",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 7,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_8",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 8,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_9",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 9,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_10",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 10,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_11",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 11,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_12",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 12,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_13",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 13,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_14",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 14,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_gravier_15",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_gravier",
-   "phase": 15,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_gravier_0"
-  },
-  {
-   "id": "sol3d_sable_0",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 0,
-   "taille": [
-    320,
-    128
-   ]
-  },
-  {
-   "id": "sol3d_sable_1",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 1,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_2",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 2,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_3",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 3,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_4",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 4,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_5",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 5,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_6",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 6,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_7",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 7,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_8",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 8,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_9",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 9,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_10",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 10,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_11",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 11,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_12",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 12,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_13",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 13,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_14",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 14,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "sol3d_sable_15",
-   "style": "rendu",
-   "rendu": "sol3d",
-   "texture": "sol_sable",
-   "phase": 15,
-   "taille": [
-    320,
-    128
-   ],
-   "palette_de": "sol3d_sable_0"
-  },
-  {
-   "id": "abords_village",
-   "style": "rendu",
-   "rendu": "abords",
-   "decor": "decor_village",
-   "taille": [
-    320,
-    128
-   ]
-  },
-  {
-   "id": "abords_parc",
-   "style": "rendu",
-   "rendu": "abords",
-   "decor": "decor_parc",
-   "taille": [
-    320,
-    128
-   ]
-  },
-  {
-   "id": "abords_plage",
-   "style": "rendu",
-   "rendu": "abords",
-   "decor": "decor_plage",
-   "taille": [
-    320,
-    128
-   ]
-  },
-  {
-   "id": "poutre",
-   "style": "rendu",
-   "rendu": "poutre",
-   "taille": [
-    320,
-    16
-   ]
-  },
-  {
-   "id": "bord_0",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 0,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_1",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 1,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_2",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 2,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_3",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 3,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_4",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 4,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_5",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 5,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_6",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 6,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_7",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 7,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_8",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 8,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_9",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 9,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_10",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 10,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_11",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 11,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_12",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 12,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_13",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 13,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_14",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 14,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bord_15",
-   "style": "rendu",
-   "rendu": "bord",
-   "index": 15,
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "stick_centre",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "stick_centre"
-  },
-  {
-   "id": "stick_haut",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "stick_haut"
-  },
-  {
-   "id": "stick_bas",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "stick_bas"
-  },
-  {
-   "id": "stick_gauche",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "stick_gauche"
-  },
-  {
-   "id": "stick_droite",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "stick_droite"
-  },
-  {
-   "id": "bouton_a",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "bouton_a"
-  },
-  {
-   "id": "bouton_a_appui",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "bouton_a_appui"
-  },
-  {
-   "id": "bouton_b",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "bouton_b"
-  },
-  {
-   "id": "bouton_b_appui",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "bouton_b_appui"
-  },
-  {
-   "id": "bouton_c",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "bouton_c"
-  },
-  {
-   "id": "bouton_c_appui",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "bouton_c_appui"
-  },
-  {
-   "id": "bouton_d",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "bouton_d"
-  },
-  {
-   "id": "bouton_d_appui",
-   "style": "proc",
-   "taille": [
-    32,
-    32
-   ],
-   "proc": "bouton_d_appui"
-  },
-  {
-   "id": "intro_fanny_1",
-   "style": "anim",
-   "fichier": "anim/intro_fanny_01.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_fanny_2",
-   "style": "anim",
-   "fichier": "anim/intro_fanny_02.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_fanny_3",
-   "style": "anim",
-   "fichier": "anim/intro_fanny_03.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_fanny_4",
-   "style": "anim",
-   "fichier": "anim/intro_fanny_04.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_fanny_5",
-   "style": "anim",
-   "fichier": "anim/intro_fanny_05.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_fanny_6",
-   "style": "anim",
-   "fichier": "anim/intro_fanny_06.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_fanny_7",
-   "style": "anim",
-   "fichier": "anim/intro_fanny_07.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "etincelle_1",
-   "style": "proc",
-   "proc": "etincelle_1",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "etincelle_2",
-   "style": "proc",
-   "proc": "etincelle_2",
-   "taille": [
-    16,
-    16
-   ]
-  },
-  {
-   "id": "bande_intro",
-   "style": "proc",
-   "proc": "bande_intro",
-   "taille": [
-    16,
-    128
-   ]
-  },
-  {
-   "id": "cine_boule_a_0",
-   "style": "proc",
-   "proc": "cine_boule_a_0",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "cine_boule_a_1",
-   "style": "proc",
-   "proc": "cine_boule_a_1",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "cine_boule_a_2",
-   "style": "proc",
-   "proc": "cine_boule_a_2",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "cine_boule_a_3",
-   "style": "proc",
-   "proc": "cine_boule_a_3",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "cine_boule_b_0",
-   "style": "proc",
-   "proc": "cine_boule_b_0",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "cine_boule_b_1",
-   "style": "proc",
-   "proc": "cine_boule_b_1",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "cine_boule_b_2",
-   "style": "proc",
-   "proc": "cine_boule_b_2",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "cine_boule_b_3",
-   "style": "proc",
-   "proc": "cine_boule_b_3",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "cine_vitesse",
-   "style": "proc",
-   "proc": "cine_vitesse",
-   "taille": [
-    416,
-    176
-   ]
-  },
-  {
-   "id": "cine_concentration_1",
-   "style": "proc",
-   "proc": "cine_concentration_1",
-   "taille": [
-    320,
-    224
-   ]
-  },
-  {
-   "id": "cine_concentration_2",
-   "style": "proc",
-   "proc": "cine_concentration_2",
-   "taille": [
-    320,
-    224
-   ]
-  },
-  {
-   "id": "cine_sol",
-   "style": "proc",
-   "proc": "cine_sol",
-   "taille": [
-    320,
-    48
-   ]
-  },
-  {
-   "id": "cine_etoile_1",
-   "style": "proc",
-   "proc": "cine_etoile_1",
-   "taille": [
-    128,
-    128
-   ]
-  },
-  {
-   "id": "cine_etoile_2",
-   "style": "proc",
-   "proc": "cine_etoile_2",
-   "taille": [
-    128,
-    128
-   ]
-  },
-  {
-   "id": "cine_trainee",
-   "style": "proc",
-   "proc": "cine_trainee",
-   "taille": [
-    96,
-    64
-   ]
-  },
-  {
-   "id": "cine_poussiere_1",
-   "style": "proc",
-   "proc": "cine_poussiere_1",
-   "taille": [
-    48,
-    32
-   ]
-  },
-  {
-   "id": "cine_poussiere_2",
-   "style": "proc",
-   "proc": "cine_poussiere_2",
-   "taille": [
-    48,
-    32
-   ]
-  },
-  {
-   "id": "cine_poussiere_3",
-   "style": "proc",
-   "proc": "cine_poussiere_3",
-   "taille": [
-    48,
-    32
-   ]
-  },
-  {
-   "id": "cine_txt_carreau",
-   "style": "proc",
-   "proc": "cine_txt_carreau",
-   "taille": [
-    224,
-    48
-   ]
-  },
-  {
-   "id": "cine_txt_tir",
-   "style": "proc",
-   "proc": "cine_txt_tir",
-   "taille": [
-    256,
-    48
-   ]
-  },
-  {
-   "id": "intro_marius_1",
-   "style": "anim",
-   "fichier": "anim/intro_marius_01.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_marius_2",
-   "style": "anim",
-   "fichier": "anim/intro_marius_02.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_marius_3",
-   "style": "anim",
-   "fichier": "anim/intro_marius_03.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_marius_4",
-   "style": "anim",
-   "fichier": "anim/intro_marius_04.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_marius_5",
-   "style": "anim",
-   "fichier": "anim/intro_marius_05.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_marius_6",
-   "style": "anim",
-   "fichier": "anim/intro_marius_06.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_marius_7",
-   "style": "anim",
-   "fichier": "anim/intro_marius_07.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_kader_1",
-   "style": "anim",
-   "fichier": "anim/intro_kader_01.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_kader_2",
-   "style": "anim",
-   "fichier": "anim/intro_kader_02.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_kader_3",
-   "style": "anim",
-   "fichier": "anim/intro_kader_03.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_kader_4",
-   "style": "anim",
-   "fichier": "anim/intro_kader_04.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_kader_5",
-   "style": "anim",
-   "fichier": "anim/intro_kader_05.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_kader_6",
-   "style": "anim",
-   "fichier": "anim/intro_kader_06.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_kader_7",
-   "style": "anim",
-   "fichier": "anim/intro_kader_07.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_lucien_1",
-   "style": "anim",
-   "fichier": "anim/intro_lucien_01.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_lucien_2",
-   "style": "anim",
-   "fichier": "anim/intro_lucien_02.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_lucien_3",
-   "style": "anim",
-   "fichier": "anim/intro_lucien_03.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_lucien_4",
-   "style": "anim",
-   "fichier": "anim/intro_lucien_04.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_lucien_5",
-   "style": "anim",
-   "fichier": "anim/intro_lucien_05.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_lucien_6",
-   "style": "anim",
-   "fichier": "anim/intro_lucien_06.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "intro_lucien_7",
-   "style": "anim",
-   "fichier": "anim/intro_lucien_07.png",
-   "taille": [
-    176,
-    192
-   ]
-  },
-  {
-   "id": "bande_intro_bleu",
-   "style": "proc",
-   "proc": "bande_intro_bleu",
-   "taille": [
-    16,
-    128
-   ]
-  },
-  {
-   "id": "bande_intro_vert",
-   "style": "proc",
-   "proc": "bande_intro_vert",
-   "taille": [
-    16,
-    128
-   ]
-  },
-  {
-   "id": "bande_intro_jaune",
-   "style": "proc",
-   "proc": "bande_intro_jaune",
-   "taille": [
-    16,
-    128
-   ]
-  },
-  {
-   "id": "cine_txt_challenger",
-   "style": "proc",
-   "proc": "cine_txt_challenger",
-   "taille": [
-    288,
-    48
-   ]
-  },
-  {
-   "id": "cine_txt_champion",
-   "style": "proc",
-   "proc": "cine_txt_champion",
-   "taille": [
-    256,
-    48
-   ]
-  },
-  {
-   "id": "cine_txt_biberon",
-   "style": "proc",
-   "proc": "cine_txt_biberon",
-   "taille": [
-    224,
-    48
-   ]
-  },
-  {
-   "id": "cine_txt_parfait",
-   "style": "proc",
-   "proc": "cine_txt_parfait",
-   "taille": [
-    288,
-    48
-   ]
-  },
-  {
-   "id": "cine_txt_devant",
-   "style": "proc",
-   "proc": "cine_txt_devant",
-   "taille": [
-    320,
-    48
-   ]
-  },
-  {
-   "id": "cine_txt_bonus",
-   "style": "proc",
-   "proc": "cine_txt_bonus",
-   "taille": [
-    288,
-    48
-   ]
-  },
-  {
-   "id": "cine_but",
-   "style": "proc",
-   "proc": "cine_but",
-   "taille": [
-    48,
-    48
-   ]
-  },
-  {
-   "id": "cine_coeur",
-   "style": "proc",
-   "proc": "cine_coeur",
-   "taille": [
-    32,
-    32
-   ]
-  },
-  {
-   "id": "cine_souche",
-   "style": "proc",
-   "proc": "cine_souche",
-   "taille": [
-    64,
-    96
-   ]
-  },
-  {
-   "id": "cine_buche",
-   "style": "proc",
-   "proc": "cine_buche",
-   "taille": [
-    112,
-    48
-   ]
-  },
-  {
-   "id": "cine_oeuf",
-   "style": "proc",
-   "proc": "cine_oeuf",
-   "taille": [
-    32,
-    32
-   ]
-  },
-  {
-   "id": "cine_oeuf_casse",
-   "style": "proc",
-   "proc": "cine_oeuf_casse",
-   "taille": [
-    48,
-    32
-   ]
-  },
-  {
-   "id": "lunette_fond",
-   "style": "proc",
-   "proc": "lunette_fond",
-   "taille": [
-    96,
-    96
-   ]
-  },
-  {
-   "id": "lunette_reticule",
-   "style": "proc",
-   "proc": "lunette_reticule",
-   "taille": [
-    96,
-    96
-   ]
-  }
- ]
+  "_doc": "Catalogue des sprites générés par krea2. taille = taille finale en pixels, multiple de 16. style : sprite | portrait | icone | texture | decor | proc (dessiné par convertir.py, sans krea2). Le fond magenta est détouré, sauf pour les textures et les décors. ancre : bas (personnages) ou centre. anim : image déjà prête (assets/<fichier>, 96x112, index 0 transparent), faite par outils/sprites/anim_vers_sprites.py depuis une vidéo Wan ; reprise telle quelle avec sa palette. Options de détourage : \"boucher\": n rend opaques les trous enfermés de n pixels au plus (motif d'un tissu pris pour du fond) ; \"fond_extra\": [[[r, g, b], tolérance], …] retire aussi d'autres couleurs reliée aux bords (sable sous une mouette).",
+  "styles": {
+    "sprite": "16-bit pixel art sprite from a 1990s Neo Geo arcade sports game: {sujet}. Single full figure, centered, crisp chunky square pixels, dark outline, vibrant limited color palette, plain solid flat pure magenta #FF00FF background, no ground, no shadow, no text, no letters",
+    "portrait": "16-bit pixel art character portrait from the select screen of a 1990s Neo Geo arcade sports game: {sujet}. Head and shoulders, facing the viewer, crisp chunky pixels, dark outline, vibrant limited palette, plain solid flat pure magenta #FF00FF background, no text, no letters",
+    "icone": "16-bit pixel art game icon of {sujet}. Single centered object, crisp chunky square pixels, thick dark outline, limited color palette, plain solid flat pure magenta #FF00FF background, no text, no letters, no numbers",
+    "texture": "seamless tileable top-down ground texture, 16-bit pixel art, {sujet}, flat even lighting, seen from directly above, no objects, no text",
+    "decor": "16-bit pixel art background scenery from a 1990s Neo Geo arcade sports game, wide panoramic view: {sujet}, no people, no text, no letters"
+  },
+  "sprites": [
+    {
+      "id": "cercle",
+      "style": "proc",
+      "proc": "cercle",
+      "taille": [
+        64,
+        16
+      ]
+    },
+    {
+      "id": "ombre",
+      "style": "proc",
+      "proc": "ombre",
+      "taille": [
+        32,
+        16
+      ]
+    },
+    {
+      "id": "ficelle",
+      "style": "proc",
+      "proc": "ficelle",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "viseur",
+      "style": "proc",
+      "proc": "viseur",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "point_bleu",
+      "style": "proc",
+      "proc": "point_bleu",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "point_rouge",
+      "style": "proc",
+      "proc": "point_rouge",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "point_but",
+      "style": "proc",
+      "proc": "point_but",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "carte",
+      "style": "proc",
+      "proc": "carte",
+      "taille": [
+        32,
+        96
+      ]
+    },
+    {
+      "id": "jauge",
+      "style": "proc",
+      "proc": "jauge",
+      "taille": [
+        128,
+        16
+      ]
+    },
+    {
+      "id": "curseur",
+      "style": "proc",
+      "proc": "curseur",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "chute",
+      "style": "proc",
+      "proc": "chute",
+      "taille": [
+        32,
+        16
+      ]
+    },
+    {
+      "id": "trace",
+      "style": "proc",
+      "proc": "trace",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "chute_vive",
+      "style": "proc",
+      "proc": "chute_vive",
+      "taille": [
+        32,
+        16
+      ]
+    },
+    {
+      "id": "trace_vive",
+      "style": "proc",
+      "proc": "trace_vive",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "boule",
+      "style": "icone",
+      "sujet": "a shiny polished steel petanque ball with fine engraved stripes, sphere seen from the side, highlight on top left",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 101
+    },
+    {
+      "id": "boule_rouge",
+      "style": "icone",
+      "sujet": "a shiny steel petanque ball with a thin red painted ring, sphere seen from the side, highlight on top left",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 102
+    },
+    {
+      "id": "cochonnet",
+      "style": "icone",
+      "sujet": "a small round orange-yellow wooden jack ball, plain sphere",
+      "taille": [
+        16,
+        16
+      ],
+      "graine": 103
+    },
+    {
+      "id": "fanny_attente",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_joie",
+      "style": "sprite",
+      "sujet": "a young pin-up woman petanque player with black hair in a high bun, a red bandana tied in a bow on her head, a red and white gingham shirt knotted at the waist, a red flared knee-length skirt, dark tights and black ankle boots, seen from the front, celebrating, jumping with joy with both fists raised high in the air, big happy smile, front view",
+      "taille": [
+        64,
+        112
+      ],
+      "graine": 205,
+      "ancre": "bas"
+    },
+    {
+      "id": "fanny_deception",
+      "style": "sprite",
+      "sujet": "a young pin-up woman petanque player with black hair in a high bun, a red bandana tied in a bow on her head, a red and white gingham shirt knotted at the waist, a red flared knee-length skirt, dark tights and black ankle boots, seen from the front, disappointed, both hands on her head, looking down, front view",
+      "taille": [
+        64,
+        112
+      ],
+      "graine": 205,
+      "ancre": "bas"
+    },
+    {
+      "id": "fanny_pointe_1",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_pointe_2",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_02.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_pointe_3",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_03.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_pointe_4",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_04.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_pointe_5",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_05.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_pointe_6",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_06.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_pointe_7",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_07.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_pointe_8",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_08.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_pointe_9",
+      "style": "anim",
+      "fichier": "anim/fanny_pointe_09.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_1",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_2",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_02.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_3",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_03.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_4",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_04.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_5",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_05.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_6",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_06.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_7",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_07.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_8",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_08.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "fanny_tir_9",
+      "style": "anim",
+      "fichier": "anim/fanny_tir_09.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_attente",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_joie",
+      "style": "sprite",
+      "sujet": "an old Provencal petanque player with a white moustache, flat cap, blue striped shirt and beige trousers, seen from the front, celebrating, jumping with joy with both fists raised high in the air, big happy smile, front view",
+      "taille": [
+        64,
+        112
+      ],
+      "graine": 201,
+      "ancre": "bas"
+    },
+    {
+      "id": "marius_deception",
+      "style": "sprite",
+      "sujet": "an old Provencal petanque player with a white moustache, flat cap, blue striped shirt and beige trousers, seen from the front, disappointed, both hands on his head, looking down, front view",
+      "taille": [
+        64,
+        112
+      ],
+      "graine": 201,
+      "ancre": "bas"
+    },
+    {
+      "id": "marius_pointe_1",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_pointe_2",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_02.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_pointe_3",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_03.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_pointe_4",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_04.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_pointe_5",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_05.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_pointe_6",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_06.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_pointe_7",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_07.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_pointe_8",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_08.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_pointe_9",
+      "style": "anim",
+      "fichier": "anim/marius_pointe_09.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_1",
+      "style": "anim",
+      "fichier": "anim/marius_tir_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_2",
+      "style": "anim",
+      "fichier": "anim/marius_tir_02.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_3",
+      "style": "anim",
+      "fichier": "anim/marius_tir_03.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_4",
+      "style": "anim",
+      "fichier": "anim/marius_tir_04.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_5",
+      "style": "anim",
+      "fichier": "anim/marius_tir_05.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_6",
+      "style": "anim",
+      "fichier": "anim/marius_tir_06.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_7",
+      "style": "anim",
+      "fichier": "anim/marius_tir_07.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_8",
+      "style": "anim",
+      "fichier": "anim/marius_tir_08.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "marius_tir_9",
+      "style": "anim",
+      "fichier": "anim/marius_tir_09.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_attente",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_joie",
+      "style": "sprite",
+      "sujet": "a tall athletic petanque shooter with short black hair, green tracksuit jacket and black trousers, seen from the front, celebrating, jumping with joy with both fists raised high in the air, big happy smile, front view",
+      "taille": [
+        64,
+        112
+      ],
+      "graine": 203,
+      "ancre": "bas"
+    },
+    {
+      "id": "kader_deception",
+      "style": "sprite",
+      "sujet": "a tall athletic petanque shooter with short black hair, green tracksuit jacket and black trousers, seen from the front, disappointed, both hands on his head, looking down, front view",
+      "taille": [
+        64,
+        112
+      ],
+      "graine": 203,
+      "ancre": "bas"
+    },
+    {
+      "id": "kader_pointe_1",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_pointe_2",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_02.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_pointe_3",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_03.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_pointe_4",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_04.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_pointe_5",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_05.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_pointe_6",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_06.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_pointe_7",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_07.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_pointe_8",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_08.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_pointe_9",
+      "style": "anim",
+      "fichier": "anim/kader_pointe_09.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_1",
+      "style": "anim",
+      "fichier": "anim/kader_tir_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_2",
+      "style": "anim",
+      "fichier": "anim/kader_tir_02.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_3",
+      "style": "anim",
+      "fichier": "anim/kader_tir_03.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_4",
+      "style": "anim",
+      "fichier": "anim/kader_tir_04.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_5",
+      "style": "anim",
+      "fichier": "anim/kader_tir_05.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_6",
+      "style": "anim",
+      "fichier": "anim/kader_tir_06.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_7",
+      "style": "anim",
+      "fichier": "anim/kader_tir_07.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_8",
+      "style": "anim",
+      "fichier": "anim/kader_tir_08.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "kader_tir_9",
+      "style": "anim",
+      "fichier": "anim/kader_tir_09.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_attente",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_joie",
+      "style": "sprite",
+      "sujet": "a chubby retired petanque player with a straw hat, round glasses, yellow short-sleeved shirt and brown trousers, seen from the front, celebrating, jumping with joy with both fists raised high in the air, big happy smile, front view",
+      "taille": [
+        64,
+        112
+      ],
+      "graine": 204,
+      "ancre": "bas"
+    },
+    {
+      "id": "lucien_deception",
+      "style": "sprite",
+      "sujet": "a chubby retired petanque player with a straw hat, round glasses, yellow short-sleeved shirt and brown trousers, seen from the front, disappointed, both hands on his head, looking down, front view",
+      "taille": [
+        64,
+        112
+      ],
+      "graine": 204,
+      "ancre": "bas"
+    },
+    {
+      "id": "lucien_pointe_1",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_pointe_2",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_02.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_pointe_3",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_03.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_pointe_4",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_04.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_pointe_5",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_05.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_pointe_6",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_06.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_pointe_7",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_07.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_pointe_8",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_08.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_pointe_9",
+      "style": "anim",
+      "fichier": "anim/lucien_pointe_09.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_1",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_01.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_2",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_02.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_3",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_03.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_4",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_04.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_5",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_05.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_6",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_06.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_7",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_07.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_8",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_08.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "lucien_tir_9",
+      "style": "anim",
+      "fichier": "anim/lucien_tir_09.png",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "portrait_fanny",
+      "style": "portrait",
+      "sujet": "a young cheerful pin-up woman with black hair in a high bun and short bangs, a red bandana tied in a bow on her head, red lipstick and a red and white gingham shirt, playful confident smile",
+      "taille": [
+        96,
+        96
+      ],
+      "graine": 305
+    },
+    {
+      "id": "portrait_marius",
+      "style": "portrait",
+      "sujet": "an old Provencal man with a white moustache, tanned wrinkled face, flat cap and blue striped shirt, confident smile",
+      "taille": [
+        96,
+        96
+      ],
+      "graine": 301
+    },
+    {
+      "id": "portrait_kader",
+      "style": "portrait",
+      "sujet": "a tall athletic man with short black hair, light beard and green tracksuit jacket, focused intense look",
+      "taille": [
+        96,
+        96
+      ],
+      "graine": 303
+    },
+    {
+      "id": "portrait_lucien",
+      "style": "portrait",
+      "sujet": "a chubby jovial retired man with a straw hat, round glasses and yellow shirt, laughing",
+      "taille": [
+        96,
+        96
+      ],
+      "graine": 304
+    },
+    {
+      "id": "icone_roulette",
+      "style": "icone",
+      "sujet": "a steel ball rolling along the ground with three small motion lines behind it",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 401
+    },
+    {
+      "id": "icone_demi_portee",
+      "style": "icone",
+      "sujet": "a steel ball following a medium dotted arc trajectory then rolling on the ground",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 402
+    },
+    {
+      "id": "icone_plombee",
+      "style": "icone",
+      "sujet": "a steel ball falling down from a high dotted arc and landing with a small dust puff",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 403
+    },
+    {
+      "id": "icone_rafle",
+      "style": "icone",
+      "sujet": "a fast steel ball skimming the ground hitting another ball, with speed lines",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 404
+    },
+    {
+      "id": "icone_fer",
+      "style": "icone",
+      "sujet": "a steel ball striking another steel ball in mid-air with a bright star-shaped impact spark",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 405
+    },
+    {
+      "id": "sol_terre",
+      "style": "texture",
+      "sujet": "packed light brown dirt petanque ground with tiny pebbles",
+      "taille": [
+        64,
+        64
+      ],
+      "graine": 501
+    },
+    {
+      "id": "sol_gravier",
+      "style": "texture",
+      "sujet": "light grey fine gravel petanque ground with small stones",
+      "taille": [
+        64,
+        64
+      ],
+      "graine": 502
+    },
+    {
+      "id": "sol_sable",
+      "style": "texture",
+      "sujet": "pale golden beach sand with gentle footprints",
+      "taille": [
+        64,
+        64
+      ],
+      "graine": 503
+    },
+    {
+      "id": "decor_village",
+      "style": "decor",
+      "sujet": "a sunny Provencal village square with plane trees, old stone houses with blue shutters, a fountain and a cafe terrace, summer afternoon",
+      "taille": [
+        320,
+        112
+      ],
+      "graine": 601,
+      "gen": [
+        1280,
+        448
+      ]
+    },
+    {
+      "id": "decor_parc",
+      "style": "decor",
+      "sujet": "a green city park with tall chestnut trees, wooden benches, a bandstand and flower beds, sunny day",
+      "taille": [
+        320,
+        112
+      ],
+      "graine": 602,
+      "gen": [
+        1280,
+        448
+      ]
+    },
+    {
+      "id": "decor_plage",
+      "style": "decor",
+      "sujet": "a Mediterranean beach with turquoise sea, white sailboats on the horizon, palm trees and a seaside promenade, bright sun",
+      "taille": [
+        320,
+        112
+      ],
+      "graine": 603,
+      "gen": [
+        1280,
+        448
+      ]
+    },
+    {
+      "id": "vieux_baguette_1",
+      "style": "sprite",
+      "sujet": "an old Provencal man with a black beret, grey waistcoat and a long baguette under his arm, side view facing right, walking, mid-stride with legs wide apart",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 401,
+      "ancre": "bas"
+    },
+    {
+      "id": "vieux_baguette_2",
+      "style": "sprite",
+      "sujet": "an old Provencal man with a black beret, grey waistcoat and a long baguette under his arm, side view facing right, walking, legs passing together under the body",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 401,
+      "ancre": "bas"
+    },
+    {
+      "id": "dame_panier_1",
+      "style": "sprite",
+      "sujet": "a middle-aged Provencal woman in a flowery summer dress carrying a wicker market basket, side view facing right, walking, mid-stride with legs wide apart",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 402,
+      "ancre": "bas",
+      "boucher": 16
+    },
+    {
+      "id": "dame_panier_2",
+      "style": "sprite",
+      "sujet": "a middle-aged Provencal woman in a flowery summer dress carrying a wicker market basket, side view facing right, walking, legs passing together under the body",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 402,
+      "ancre": "bas",
+      "boucher": 16
+    },
+    {
+      "id": "chat_1",
+      "style": "sprite",
+      "sujet": "a small tabby cat, side view facing right, walking, mid-stride with legs wide apart",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 403,
+      "ancre": "bas"
+    },
+    {
+      "id": "chat_2",
+      "style": "sprite",
+      "sujet": "a small tabby cat, side view facing right, walking, legs passing together under the body",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 403,
+      "ancre": "bas"
+    },
+    {
+      "id": "chat_assis",
+      "style": "sprite",
+      "sujet": "a small tabby cat sitting, side view facing right, tail curled around its paws",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 403,
+      "ancre": "bas"
+    },
+    {
+      "id": "pigeon_1",
+      "style": "sprite",
+      "sujet": "a grey city pigeon standing, side view facing right, head up",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 404,
+      "ancre": "bas"
+    },
+    {
+      "id": "pigeon_2",
+      "style": "sprite",
+      "sujet": "a grey city pigeon pecking the ground, side view facing right, head down",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 404,
+      "ancre": "bas"
+    },
+    {
+      "id": "joggeuse_1",
+      "style": "sprite",
+      "sujet": "a jogger in a blue tracksuit with headphones, side view facing right, running, mid-stride with legs wide apart",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 405,
+      "ancre": "bas"
+    },
+    {
+      "id": "joggeuse_2",
+      "style": "sprite",
+      "sujet": "a jogger in a blue tracksuit with headphones, side view facing right, running, legs passing together under the body",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 405,
+      "ancre": "bas"
+    },
+    {
+      "id": "promeneur_1",
+      "style": "sprite",
+      "sujet": "a man in a beige jacket and cap holding a dog leash, side view facing right, walking, mid-stride with legs wide apart",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 406,
+      "ancre": "bas"
+    },
+    {
+      "id": "promeneur_2",
+      "style": "sprite",
+      "sujet": "a man in a beige jacket and cap holding a dog leash, side view facing right, walking, legs passing together under the body",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 406,
+      "ancre": "bas"
+    },
+    {
+      "id": "chien_1",
+      "style": "sprite",
+      "sujet": "a brown and white beagle dog, side view facing right, walking, mid-stride with legs wide apart",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 407,
+      "ancre": "bas"
+    },
+    {
+      "id": "chien_2",
+      "style": "sprite",
+      "sujet": "a brown and white beagle dog, side view facing right, walking, legs passing together under the body",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 407,
+      "ancre": "bas"
+    },
+    {
+      "id": "poussette_1",
+      "style": "sprite",
+      "sujet": "a young woman in jeans pushing a baby stroller, side view facing right, walking, mid-stride with legs wide apart",
+      "taille": [
+        48,
+        48
+      ],
+      "graine": 408,
+      "ancre": "bas"
+    },
+    {
+      "id": "poussette_2",
+      "style": "sprite",
+      "sujet": "a young woman in jeans pushing a baby stroller, side view facing right, walking, legs passing together under the body",
+      "taille": [
+        48,
+        48
+      ],
+      "graine": 408,
+      "ancre": "bas"
+    },
+    {
+      "id": "vacancier_1",
+      "style": "sprite",
+      "sujet": "a tanned man in a Hawaiian shirt, shorts, sunglasses and a straw hat carrying a beach towel, side view facing right, walking, mid-stride with legs wide apart",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 409,
+      "ancre": "bas"
+    },
+    {
+      "id": "vacancier_2",
+      "style": "sprite",
+      "sujet": "a tanned man in a Hawaiian shirt, shorts, sunglasses and a straw hat carrying a beach towel, side view facing right, walking, legs passing together under the body",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 409,
+      "ancre": "bas"
+    },
+    {
+      "id": "dame_ombrelle_1",
+      "style": "sprite",
+      "sujet": "an elegant woman in a white summer dress and wide sun hat holding a parasol, side view facing right, walking, mid-stride with legs wide apart",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 410,
+      "ancre": "bas"
+    },
+    {
+      "id": "dame_ombrelle_2",
+      "style": "sprite",
+      "sujet": "an elegant woman in a white summer dress and wide sun hat holding a parasol, side view facing right, walking, legs passing together under the body",
+      "taille": [
+        32,
+        48
+      ],
+      "graine": 410,
+      "ancre": "bas"
+    },
+    {
+      "id": "mouette_1",
+      "style": "sprite",
+      "sujet": "a white and grey seagull standing on the sand, side view facing right",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 411,
+      "ancre": "bas",
+      "fond_extra": [
+        [
+          [
+            250,
+            224,
+            157
+          ],
+          40
+        ],
+        [
+          [
+            166,
+            121,
+            64
+          ],
+          35
+        ],
+        [
+          [
+            211,
+            171,
+            98
+          ],
+          35
+        ]
+      ]
+    },
+    {
+      "id": "mouette_2",
+      "style": "sprite",
+      "sujet": "a white and grey seagull walking on the sand, side view facing right, one leg raised",
+      "taille": [
+        32,
+        32
+      ],
+      "graine": 411,
+      "ancre": "bas"
+    },
+    {
+      "id": "oiseau_vol_1",
+      "style": "proc",
+      "proc": "oiseau_vol_1",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "oiseau_vol_2",
+      "style": "proc",
+      "proc": "oiseau_vol_2",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "mouette_vol_1",
+      "style": "proc",
+      "proc": "mouette_vol_1",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "mouette_vol_2",
+      "style": "proc",
+      "proc": "mouette_vol_2",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "logo_titre",
+      "style": "rendu",
+      "rendu": "logo",
+      "taille": [
+        288,
+        80
+      ]
+    },
+    {
+      "id": "logo_boule_0",
+      "style": "rendu",
+      "rendu": "logo_boule",
+      "phase": 0,
+      "taille": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "logo_boule_1",
+      "style": "rendu",
+      "rendu": "logo_boule",
+      "phase": 1,
+      "taille": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "logo_boule_2",
+      "style": "rendu",
+      "rendu": "logo_boule",
+      "phase": 2,
+      "taille": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "logo_boule_3",
+      "style": "rendu",
+      "rendu": "logo_boule",
+      "phase": 3,
+      "taille": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "sol3d_terre_0",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 0,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_terre_1",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 1,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_2",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 2,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_3",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 3,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_4",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 4,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_5",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 5,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_6",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 6,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_7",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 7,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_8",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 8,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_9",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 9,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_10",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 10,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_11",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 11,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_12",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 12,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_13",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 13,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_14",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 14,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_terre_15",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_terre",
+      "phase": 15,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_terre_0"
+    },
+    {
+      "id": "sol3d_gravier_0",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 0,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_gravier_1",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 1,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_2",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 2,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_3",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 3,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_4",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 4,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_5",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 5,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_6",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 6,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_7",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 7,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_8",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 8,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_9",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 9,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_10",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 10,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_11",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 11,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_12",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 12,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_13",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 13,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_14",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 14,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_gravier_15",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_gravier",
+      "phase": 15,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_gravier_0"
+    },
+    {
+      "id": "sol3d_sable_0",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 0,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_sable_1",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 1,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_2",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 2,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_3",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 3,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_4",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 4,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_5",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 5,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_6",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 6,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_7",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 7,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_8",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 8,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_9",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 9,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_10",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 10,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_11",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 11,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_12",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 12,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_13",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 13,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_14",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 14,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "sol3d_sable_15",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_sable",
+      "phase": 15,
+      "taille": [
+        320,
+        128
+      ],
+      "palette_de": "sol3d_sable_0"
+    },
+    {
+      "id": "abords_village",
+      "style": "rendu",
+      "rendu": "abords",
+      "decor": "decor_village",
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "abords_parc",
+      "style": "rendu",
+      "rendu": "abords",
+      "decor": "decor_parc",
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "abords_plage",
+      "style": "rendu",
+      "rendu": "abords",
+      "decor": "decor_plage",
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "poutre",
+      "style": "rendu",
+      "rendu": "poutre",
+      "taille": [
+        320,
+        16
+      ]
+    },
+    {
+      "id": "bord_0",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 0,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_1",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 1,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_2",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 2,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_3",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 3,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_4",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 4,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_5",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 5,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_6",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 6,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_7",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 7,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_8",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 8,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_9",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 9,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_10",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 10,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_11",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 11,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_12",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 12,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_13",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 13,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_14",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 14,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bord_15",
+      "style": "rendu",
+      "rendu": "bord",
+      "index": 15,
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "stick_centre",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "stick_centre"
+    },
+    {
+      "id": "stick_haut",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "stick_haut"
+    },
+    {
+      "id": "stick_bas",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "stick_bas"
+    },
+    {
+      "id": "stick_gauche",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "stick_gauche"
+    },
+    {
+      "id": "stick_droite",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "stick_droite"
+    },
+    {
+      "id": "bouton_a",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "bouton_a"
+    },
+    {
+      "id": "bouton_a_appui",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "bouton_a_appui"
+    },
+    {
+      "id": "bouton_b",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "bouton_b"
+    },
+    {
+      "id": "bouton_b_appui",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "bouton_b_appui"
+    },
+    {
+      "id": "bouton_c",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "bouton_c"
+    },
+    {
+      "id": "bouton_c_appui",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "bouton_c_appui"
+    },
+    {
+      "id": "bouton_d",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "bouton_d"
+    },
+    {
+      "id": "bouton_d_appui",
+      "style": "proc",
+      "taille": [
+        32,
+        32
+      ],
+      "proc": "bouton_d_appui"
+    },
+    {
+      "id": "intro_fanny_1",
+      "style": "anim",
+      "fichier": "anim/intro_fanny_01.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_fanny_2",
+      "style": "anim",
+      "fichier": "anim/intro_fanny_02.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_fanny_3",
+      "style": "anim",
+      "fichier": "anim/intro_fanny_03.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_fanny_4",
+      "style": "anim",
+      "fichier": "anim/intro_fanny_04.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_fanny_5",
+      "style": "anim",
+      "fichier": "anim/intro_fanny_05.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_fanny_6",
+      "style": "anim",
+      "fichier": "anim/intro_fanny_06.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_fanny_7",
+      "style": "anim",
+      "fichier": "anim/intro_fanny_07.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "etincelle_1",
+      "style": "proc",
+      "proc": "etincelle_1",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "etincelle_2",
+      "style": "proc",
+      "proc": "etincelle_2",
+      "taille": [
+        16,
+        16
+      ]
+    },
+    {
+      "id": "bande_intro",
+      "style": "proc",
+      "proc": "bande_intro",
+      "taille": [
+        16,
+        128
+      ]
+    },
+    {
+      "id": "cine_boule_a_0",
+      "style": "proc",
+      "proc": "cine_boule_a_0",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "cine_boule_a_1",
+      "style": "proc",
+      "proc": "cine_boule_a_1",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "cine_boule_a_2",
+      "style": "proc",
+      "proc": "cine_boule_a_2",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "cine_boule_a_3",
+      "style": "proc",
+      "proc": "cine_boule_a_3",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "cine_boule_b_0",
+      "style": "proc",
+      "proc": "cine_boule_b_0",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "cine_boule_b_1",
+      "style": "proc",
+      "proc": "cine_boule_b_1",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "cine_boule_b_2",
+      "style": "proc",
+      "proc": "cine_boule_b_2",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "cine_boule_b_3",
+      "style": "proc",
+      "proc": "cine_boule_b_3",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "cine_vitesse",
+      "style": "proc",
+      "proc": "cine_vitesse",
+      "taille": [
+        416,
+        176
+      ]
+    },
+    {
+      "id": "cine_concentration_1",
+      "style": "proc",
+      "proc": "cine_concentration_1",
+      "taille": [
+        320,
+        224
+      ]
+    },
+    {
+      "id": "cine_concentration_2",
+      "style": "proc",
+      "proc": "cine_concentration_2",
+      "taille": [
+        320,
+        224
+      ]
+    },
+    {
+      "id": "cine_sol",
+      "style": "proc",
+      "proc": "cine_sol",
+      "taille": [
+        320,
+        48
+      ]
+    },
+    {
+      "id": "cine_etoile_1",
+      "style": "proc",
+      "proc": "cine_etoile_1",
+      "taille": [
+        128,
+        128
+      ]
+    },
+    {
+      "id": "cine_etoile_2",
+      "style": "proc",
+      "proc": "cine_etoile_2",
+      "taille": [
+        128,
+        128
+      ]
+    },
+    {
+      "id": "cine_trainee",
+      "style": "proc",
+      "proc": "cine_trainee",
+      "taille": [
+        96,
+        64
+      ]
+    },
+    {
+      "id": "cine_poussiere_1",
+      "style": "proc",
+      "proc": "cine_poussiere_1",
+      "taille": [
+        48,
+        32
+      ]
+    },
+    {
+      "id": "cine_poussiere_2",
+      "style": "proc",
+      "proc": "cine_poussiere_2",
+      "taille": [
+        48,
+        32
+      ]
+    },
+    {
+      "id": "cine_poussiere_3",
+      "style": "proc",
+      "proc": "cine_poussiere_3",
+      "taille": [
+        48,
+        32
+      ]
+    },
+    {
+      "id": "cine_txt_carreau",
+      "style": "proc",
+      "proc": "cine_txt_carreau",
+      "taille": [
+        224,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_tir",
+      "style": "proc",
+      "proc": "cine_txt_tir",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "intro_marius_1",
+      "style": "anim",
+      "fichier": "anim/intro_marius_01.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_marius_2",
+      "style": "anim",
+      "fichier": "anim/intro_marius_02.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_marius_3",
+      "style": "anim",
+      "fichier": "anim/intro_marius_03.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_marius_4",
+      "style": "anim",
+      "fichier": "anim/intro_marius_04.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_marius_5",
+      "style": "anim",
+      "fichier": "anim/intro_marius_05.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_marius_6",
+      "style": "anim",
+      "fichier": "anim/intro_marius_06.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_marius_7",
+      "style": "anim",
+      "fichier": "anim/intro_marius_07.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_kader_1",
+      "style": "anim",
+      "fichier": "anim/intro_kader_01.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_kader_2",
+      "style": "anim",
+      "fichier": "anim/intro_kader_02.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_kader_3",
+      "style": "anim",
+      "fichier": "anim/intro_kader_03.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_kader_4",
+      "style": "anim",
+      "fichier": "anim/intro_kader_04.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_kader_5",
+      "style": "anim",
+      "fichier": "anim/intro_kader_05.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_kader_6",
+      "style": "anim",
+      "fichier": "anim/intro_kader_06.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_kader_7",
+      "style": "anim",
+      "fichier": "anim/intro_kader_07.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_lucien_1",
+      "style": "anim",
+      "fichier": "anim/intro_lucien_01.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_lucien_2",
+      "style": "anim",
+      "fichier": "anim/intro_lucien_02.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_lucien_3",
+      "style": "anim",
+      "fichier": "anim/intro_lucien_03.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_lucien_4",
+      "style": "anim",
+      "fichier": "anim/intro_lucien_04.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_lucien_5",
+      "style": "anim",
+      "fichier": "anim/intro_lucien_05.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_lucien_6",
+      "style": "anim",
+      "fichier": "anim/intro_lucien_06.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_lucien_7",
+      "style": "anim",
+      "fichier": "anim/intro_lucien_07.png",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "bande_intro_bleu",
+      "style": "proc",
+      "proc": "bande_intro_bleu",
+      "taille": [
+        16,
+        128
+      ]
+    },
+    {
+      "id": "bande_intro_vert",
+      "style": "proc",
+      "proc": "bande_intro_vert",
+      "taille": [
+        16,
+        128
+      ]
+    },
+    {
+      "id": "bande_intro_jaune",
+      "style": "proc",
+      "proc": "bande_intro_jaune",
+      "taille": [
+        16,
+        128
+      ]
+    },
+    {
+      "id": "cine_txt_challenger",
+      "style": "proc",
+      "proc": "cine_txt_challenger",
+      "taille": [
+        288,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_champion",
+      "style": "proc",
+      "proc": "cine_txt_champion",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_biberon",
+      "style": "proc",
+      "proc": "cine_txt_biberon",
+      "taille": [
+        224,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_parfait",
+      "style": "proc",
+      "proc": "cine_txt_parfait",
+      "taille": [
+        288,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_devant",
+      "style": "proc",
+      "proc": "cine_txt_devant",
+      "taille": [
+        320,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_bonus",
+      "style": "proc",
+      "proc": "cine_txt_bonus",
+      "taille": [
+        288,
+        48
+      ]
+    },
+    {
+      "id": "cine_but",
+      "style": "proc",
+      "proc": "cine_but",
+      "taille": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": "cine_coeur",
+      "style": "proc",
+      "proc": "cine_coeur",
+      "taille": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "cine_souche",
+      "style": "proc",
+      "proc": "cine_souche",
+      "taille": [
+        64,
+        96
+      ]
+    },
+    {
+      "id": "cine_buche",
+      "style": "proc",
+      "proc": "cine_buche",
+      "taille": [
+        112,
+        48
+      ]
+    },
+    {
+      "id": "cine_oeuf",
+      "style": "proc",
+      "proc": "cine_oeuf",
+      "taille": [
+        32,
+        32
+      ]
+    },
+    {
+      "id": "cine_oeuf_casse",
+      "style": "proc",
+      "proc": "cine_oeuf_casse",
+      "taille": [
+        48,
+        32
+      ]
+    },
+    {
+      "id": "lunette_fond",
+      "style": "proc",
+      "proc": "lunette_fond",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "lunette_reticule",
+      "style": "proc",
+      "proc": "lunette_reticule",
+      "taille": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "decor_afrique",
+      "style": "decor",
+      "taille": [
+        320,
+        112
+      ]
+    },
+    {
+      "id": "decor_asie",
+      "style": "decor",
+      "taille": [
+        320,
+        112
+      ]
+    },
+    {
+      "id": "abords_afrique",
+      "style": "rendu",
+      "rendu": "abords",
+      "decor": "decor_afrique",
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "abords_asie",
+      "style": "rendu",
+      "rendu": "abords",
+      "decor": "decor_asie",
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_0",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 0,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_1",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 1,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_2",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 2,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_3",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 3,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_4",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 4,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_5",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 5,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_6",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 6,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_7",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 7,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_8",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 8,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_9",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 9,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_10",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 10,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_11",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 11,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_12",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 12,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_13",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 13,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_14",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 14,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_laterite_15",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_laterite",
+      "phase": 15,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_0",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 0,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_1",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 1,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_2",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 2,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_3",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 3,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_4",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 4,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_5",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 5,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_6",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 6,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_7",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 7,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_8",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 8,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_9",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 9,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_10",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 10,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_11",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 11,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_12",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 12,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_13",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 13,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_14",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 14,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "sol3d_temple_15",
+      "style": "rendu",
+      "rendu": "sol3d",
+      "texture": "sol_temple",
+      "phase": 15,
+      "taille": [
+        320,
+        128
+      ]
+    },
+    {
+      "id": "amina_attente",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_joie",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        64,
+        112
+      ]
+    },
+    {
+      "id": "amina_deception",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        64,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_2",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_3",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_4",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_5",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_6",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_7",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_8",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_pointe_9",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_2",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_3",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_4",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_5",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_6",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_7",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_8",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "amina_tir_9",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_attente",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_joie",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        64,
+        112
+      ]
+    },
+    {
+      "id": "mei_deception",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        64,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_2",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_3",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_4",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_5",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_6",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_7",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_8",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_pointe_9",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_1",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_2",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_3",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_4",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_5",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_6",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_7",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_8",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "mei_tir_9",
+      "style": "sprite",
+      "ancre": "bas",
+      "taille": [
+        96,
+        112
+      ]
+    },
+    {
+      "id": "portrait_amina",
+      "style": "portrait",
+      "ancre": "centre",
+      "taille": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": "portrait_mei",
+      "style": "portrait",
+      "ancre": "centre",
+      "taille": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": "intro_amina_1",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_amina_2",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_amina_3",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_amina_4",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_amina_5",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_amina_6",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_amina_7",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_mei_1",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_mei_2",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_mei_3",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_mei_4",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_mei_5",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_mei_6",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    },
+    {
+      "id": "intro_mei_7",
+      "style": "anim",
+      "ancre": "bas",
+      "taille": [
+        176,
+        192
+      ]
+    }
+  ]
 }

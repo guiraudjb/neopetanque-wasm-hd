@@ -27,7 +27,11 @@ enum { POSE_ATTENTE = 0, POSE_JOIE, POSE_DECEPTION, POSE_POINTE,
        POSE_TIR = POSE_POINTE + NB_IMG_GESTE, NB_POSES = POSE_TIR + NB_IMG_GESTE };
 #define IMG_DUREE  4                /* images (1/60 s) par image d'animation */
 #define DUREE_ELAN (IMG_LACHER * IMG_DUREE)   /* élan avant que la boule parte */
-#define SPR_PERSO(perso, pose) (SPR_FANNY_ATTENTE + (perso) * NB_POSES + (pose))
+static const u16 PERSO_BASE[NB_PERSOS] = {
+    SPR_FANNY_ATTENTE, SPR_MARIUS_ATTENTE, SPR_KADER_ATTENTE,
+    SPR_LUCIEN_ATTENTE, SPR_AMINA_ATTENTE, SPR_MEI_ATTENTE,
+};
+#define SPR_PERSO(perso, pose) (PERSO_BASE[(perso)] + (pose))
 
 #ifndef POINTS_PARTIE
 #define POINTS_PARTIE 13          /* essais : make rom POINTS=1 */
@@ -36,24 +40,28 @@ enum { POSE_ATTENTE = 0, POSE_JOIE, POSE_DECEPTION, POSE_POINTE,
 
 /* Compositions des équipes (capitaine d'abord). La 0 est celle des parties ; la démo les
    fait tourner pour montrer tous les personnages, de chaque côté. */
-static const u8 DISTRIBUTIONS[4][2][3] = {
-    { { FANNY, MARIUS, KADER },  { LUCIEN, KADER, MARIUS } },
-    { { MARIUS, FANNY, LUCIEN }, { KADER, LUCIEN, FANNY } },
-    { { KADER, LUCIEN, FANNY },  { MARIUS, FANNY, LUCIEN } },
-    { { LUCIEN, MARIUS, KADER }, { FANNY, KADER, MARIUS } },
+static const u8 DISTRIBUTIONS[6][2][3] = {
+    { { FANNY, MARIUS, KADER },  { LUCIEN, AMINA, MEI } },
+    { { MARIUS, FANNY, AMINA },  { KADER, LUCIEN, MEI } },
+    { { KADER, MEI, FANNY },     { MARIUS, AMINA, LUCIEN } },
+    { { LUCIEN, MARIUS, AMINA }, { FANNY, MEI, KADER } },
+    { { AMINA, FANNY, LUCIEN },  { MEI, KADER, MARIUS } },
+    { { MEI, KADER, MARIUS },    { AMINA, FANNY, LUCIEN } },
 };
 #define EQUIPIERS J.equipes
-static const char *const NOMS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN" };
+static const char *const NOMS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN", "AMINA", "MEI" };
 static const char *const NOMS_EQUIPE[2] = { "BLEUS", "ROUGES" };
 
 /* Caractéristiques des personnages : multiplicateur des erreurs (puissance et écart)
-   au point et au tir. Moins de 1 : plus précis. La somme est la même pour tous. */
+   au point et au tir. Moins de 1 : plus précis. */
 typedef struct { fx point, tir; const char *style; } Carac;
 static const Carac CARAC[NB_PERSOS] = {
     { FX(1.10), FX(0.90), "TIREUSE" },      /* Fanny */
     { FX(0.70), FX(1.30), "POINTEUR" },     /* Marius */
     { FX(1.30), FX(0.70), "TIREUR" },       /* Kader */
     { FX(0.80), FX(1.20), "POINTEUR" },     /* Lucien */
+    { FX(1.15), FX(0.75), "TIREUSE" },      /* Amina (Dakar) */
+    { FX(0.75), FX(0.80), "CHAMPIONNE" },   /* Mei (Bangkok) */
 };
 /* Effets : latéral (la boule tourne en roulant) ou rétro (elle mord le sol à la chute
    et s'arrête près de la donnée : pour passer par-dessus un obstacle). */
@@ -354,7 +362,7 @@ void jeu_demarrer(const OptionsJeu *o)
     {
         u8 e, k;
         for (e = 0; e < 2; e++)
-            for (k = 0; k < 3; k++) J.equipes[e][k] = DISTRIBUTIONS[o->distribution & 3][e][k];
+            for (k = 0; k < 3; k++) J.equipes[e][k] = DISTRIBUTIONS[o->distribution % 6][e][k];
         if (o->mode == MODE_BONUS) J.equipes[0][0] = FANNY;
         if (o->mode == MODE_HISTOIRE) {             /* Fanny contre l'adversaire du moment */
             J.equipes[0][0] = FANNY;

@@ -11,10 +11,16 @@ static u8 ordre[MAX_ELEMENTS];
 static u8 nb;
 static u16 hw_avant = HW_MONDE;
 
-static const u16 DECORS[3] = { SPR_DECOR_VILLAGE, SPR_DECOR_PARC, SPR_DECOR_PLAGE };
+static const u16 DECORS[5] = {
+    SPR_DECOR_VILLAGE, SPR_DECOR_PARC, SPR_DECOR_PLAGE, SPR_DECOR_AFRIQUE, SPR_DECOR_ASIE,
+};
 /* Sol en perspective : 16 images par terrain, décalées de 1/16 m (outils/sprites/rendus.py). */
-static const u16 SOLS3D[3] = { SPR_SOL3D_TERRE_0, SPR_SOL3D_GRAVIER_0, SPR_SOL3D_SABLE_0 };
-static const u16 ABORDS[3] = { SPR_ABORDS_VILLAGE, SPR_ABORDS_PARC, SPR_ABORDS_PLAGE };
+static const u16 SOLS3D[5] = {
+    SPR_SOL3D_TERRE_0, SPR_SOL3D_GRAVIER_0, SPR_SOL3D_SABLE_0, SPR_SOL3D_LATERITE_0, SPR_SOL3D_TEMPLE_0,
+};
+static const u16 ABORDS[5] = {
+    SPR_ABORDS_VILLAGE, SPR_ABORDS_PARC, SPR_ABORDS_PLAGE, SPR_ABORDS_AFRIQUE, SPR_ABORDS_ASIE,
+};
 static u8 terrain_courant;
 
 /* Morceaux de bordure : 16 inclinaisons de -80° à +80° depuis la verticale.

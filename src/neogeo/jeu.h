@@ -16,7 +16,7 @@ enum { EPREUVE_PRECISION = 0, EPREUVE_SOUCHE, EPREUVE_OEUF, NB_EPREUVES };
 #define BONUS_BIBERON  300      /* la boule pointée touche le cochonnet et prend le point */
 #define BONUS_PARFAIT  200      /* à 3 cm au plus du cochonnet, et prend le point */
 #define BONUS_DEVANT   150      /* devant de boule qui prend le point */
-enum { FANNY = 0, MARIUS, KADER, LUCIEN, NB_PERSOS };
+enum { FANNY = 0, MARIUS, KADER, LUCIEN, AMINA, MEI, NB_PERSOS };
 /* Résultat d'une partie (jeu_resultat) : équipe gagnante 0 ou 1, ou : */
 #define RES_INTERROMPUE (-1)    /* A ou START pendant la démo */
 #define RES_DEFI        (-2)    /* le joueur 2 a appuyé sur START : nouveau challenger */
