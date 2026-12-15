@@ -70,6 +70,7 @@
     23: 'bangkok',
   };
   const SND_MUSIQUE_STOP = 19;
+  const MUSIC_VER = 26;
 
   const KEY_P1 = {
     ArrowUp: CNT.UP, KeyW: CNT.UP,
@@ -437,8 +438,15 @@
   let musicVoices = [null, null, null, null];
   // Rendus orchestrés YuE2 (assets/musiques_yue2/<nom>.ogg, mélodie identique au tracker).
   // Tant qu'un rendu n'est pas décodé (ou si le navigateur ne lit pas l'Ogg), le synthé tracker joue.
+  // Pack TV / navigateurs sans Vorbis : <nom>.mp3 mono 22 kHz, boucle jouée sur la fenêtre
+  // [debut, debut + duree] de boucles_mp3.json (voir tools/musiques_tv_mp3.py).
+  // Sur TV, une seule boucle est décodée à la fois (à la demande) pour borner la mémoire.
   const musicRaw = {};
   const musicBuffers = {};
+  const musicFmt = {};
+  const musicDecoding = {};
+  let musicLoopsMp3 = null;
+  const musicLazy = useTvPack;
   let musicSource = null;
 
   // Cache couleurs CSS pour palettes texte & fond (zéro allocation string par frame)
@@ -586,6 +594,11 @@
         gain.gain.value = 0.8;
         src.buffer = buf;
         src.loop = !!song.boucle;
+        const fen = buf.__fenetre;
+        if (src.loop && fen) {
+          src.loopStart = fen.debut;
+          src.loopEnd = fen.debut + fen.duree;
+        }
         src.connect(gain);
         gain.connect(masterGain);
         const m = { src, gain };
@@ -596,11 +609,13 @@
             if (currentMusic === name && !song.boucle) currentMusic = null;
           }
         };
-        src.start();
+        if (src.loop && fen) src.start(0, fen.debut);
+        else src.start();
         musicSource = m;
         return;
       } catch {}
     }
+    decodeMusic(name);
 
     const rowMs = (song.vitesse / 60) * 1000;
     const maps = song.voices.map((evs) => {
@@ -639,17 +654,59 @@
     decodeAllMusic();
   }
 
+  function isMusicLoop(name) {
+    return !!(musiquesData && musiquesData[name] && musiquesData[name].boucle);
+  }
+
+  async function fetchMusic(name, fmt) {
+    try {
+      if (fmt === 'mp3') {
+        if (!musicLoopsMp3) {
+          musicLoopsMp3 = fetch(`assets/musiques_yue2/boucles_mp3.json?v=${MUSIC_VER}`)
+            .then((rj) => (rj.ok ? rj.json() : {})).catch(() => ({}));
+        }
+        musicLoopsMp3 = await musicLoopsMp3;
+      }
+      const r = await fetch(`assets/musiques_yue2/${name}.${fmt}?v=${MUSIC_VER}`);
+      if (!r.ok) return;
+      musicRaw[name] = await r.arrayBuffer();
+      musicFmt[name] = fmt;
+      // TV : seuls les jingles sont décodés d'avance ; les boucles le sont quand elles sont jouées.
+      if (!musicLazy || !isMusicLoop(name) || currentMusic === name) decodeMusic(name);
+    } catch {}
+  }
+
+  function decodeMusic(name) {
+    const ab = musicRaw[name];
+    if (!audioCtx || !ab || musicBuffers[name] || musicDecoding[name]) return;
+    const lazy = musicLazy && isMusicLoop(name);
+    if (lazy) {
+      // Libère la boucle précédente avant d'en décoder une autre (~10 Mo chacune).
+      for (const k of Object.keys(musicBuffers)) if (isMusicLoop(k)) delete musicBuffers[k];
+    } else {
+      musicRaw[name] = null; // décodée une fois pour toutes
+    }
+    const fmt = musicFmt[name];
+    musicDecoding[name] = true;
+    audioCtx.decodeAudioData(lazy ? ab.slice(0) : ab).then((buf) => {
+      musicDecoding[name] = false;
+      if (lazy && currentMusic !== name) return; // morceau déjà changé
+      if (fmt === 'mp3' && musicLoopsMp3 && musicLoopsMp3[name]) buf.__fenetre = musicLoopsMp3[name];
+      musicBuffers[name] = buf;
+      // Boucle déjà lancée au synthé : bascule sur le rendu orchestré.
+      if (currentMusic === name && musicTimer && isMusicLoop(name)) playMusic(name);
+    }).catch(() => {
+      musicDecoding[name] = false;
+      musicRaw[name] = null; // en cas d'échec, le synthé tracker reste
+      if (fmt === 'ogg') fetchMusic(name, 'mp3'); // navigateur sans Vorbis (TV, Safari…)
+    });
+  }
+
   function decodeAllMusic() {
     if (!audioCtx) return;
-    for (const [name, ab] of Object.entries(musicRaw)) {
-      if (musicBuffers[name] || ab === null) continue;
-      musicRaw[name] = null; // une seule tentative : en cas d'échec, le synthé tracker reste
-      audioCtx.decodeAudioData(ab).then((buf) => {
-        musicBuffers[name] = buf;
-        // Boucle déjà lancée au synthé : bascule sur le rendu orchestré.
-        const song = musiquesData && musiquesData[name];
-        if (currentMusic === name && musicTimer && song && song.boucle) playMusic(name);
-      }).catch(() => {});
+    for (const name of Object.keys(musicRaw)) {
+      if (musicLazy && isMusicLoop(name) && currentMusic !== name) continue;
+      decodeMusic(name);
     }
   }
 
@@ -1438,17 +1495,8 @@
         })
       ).then(() => decodeAllSfx());
 
-      // Musiques orchestrées YuE2 (pas sur le pack TV léger : ~40 Mo une fois décodées)
-      if (!useTvPack) {
-        Promise.all(
-          Object.values(MUSIC_NAMES).map(async (name) => {
-            try {
-              const r = await fetch(`assets/musiques_yue2/${name}.ogg`);
-              if (r.ok) musicRaw[name] = await r.arrayBuffer();
-            } catch {}
-          })
-        ).then(() => decodeAllMusic());
-      }
+      // Musiques orchestrées YuE2 : Ogg stéréo en HD, MP3 mono léger sur le pack TV.
+      for (const name of Object.values(MUSIC_NAMES)) fetchMusic(name, useTvPack ? 'mp3' : 'ogg');
 
       pktPtr = Module._web_get_frame_packet();
       logoDef = Module._web_get_logo_def();
