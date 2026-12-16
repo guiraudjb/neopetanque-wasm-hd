@@ -95,7 +95,9 @@
     45: 'voix_fanny',
   };
   const SND_MUSIQUE_STOP = 19;
-  const MUSIC_VER = 31;
+  const MUSIC_VER = 32;
+  const WT_DECOR_SET = new Set([113, 114, 115, 297, 298]);
+  const WT_ABORDS_SET = new Set([196, 197, 198, 299, 300]);
 
   const KEY_P1 = {
     ArrowUp: CNT.UP, KeyW: CNT.UP,
@@ -380,6 +382,339 @@
   let glHudFrameIdx = -1;
   let running = false;
 
+  // World Tour (115 pays / 230 joueurs) : chargement paresseux zéro-bloat VRAM
+  let wtManifest = null;
+  let glWtDecorIdx = -1;
+  let glWtAbordsIdx = -1;
+  let glWtPortraitIdx = -1;
+  let wtDecorImg = null;
+  let wtAbordsImg = null;
+  let wtPortraitCanvas = null;
+  const wtImgCache = new Map();       // LRU max 8 entrées (4 pays decor+abords)
+  const wtAnthemCache = new Map();    // LRU max 4 hymnes décodés
+  let wtAnthemSource = null;
+  let wtAnthemReq = 0;
+  let wtReqId = 0;
+  const wtState = {
+    pays: -1,
+    advMode: 0,
+    advArch: 0,
+    decorReady: false,
+    abordsReady: false,
+    portraitReady: false,
+  };
+
+  function glCreateDynamicTex() {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+    return tex;
+  }
+
+  function glUpdateDynamicTex(texIdx, img) {
+    if (!useWebGL || texIdx < 0 || !glTextures[texIdx]) return;
+    gl.bindTexture(gl.TEXTURE_2D, glTextures[texIdx]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    glTexW[texIdx] = img.naturalWidth || img.width || 1;
+    glTexH[texIdx] = img.naturalHeight || img.height || 1;
+  }
+
+  function wtCachePut(key, val) {
+    if (wtImgCache.has(key)) wtImgCache.delete(key);
+    wtImgCache.set(key, val);
+    while (wtImgCache.size > (useTvPack ? 4 : 8)) {
+      const oldest = wtImgCache.keys().next().value;
+      wtImgCache.delete(oldest);
+    }
+  }
+
+  function drawWtFlag(g, w, h, layout, cols) {
+    const c0 = cols[0] || '#1f4e8c';
+    const c1 = cols[1] || '#ffffff';
+    const c2 = cols[2] || '#c8372d';
+    g.fillStyle = c0;
+    g.fillRect(0, 0, w, h);
+    if (layout === 'v3') {
+      g.fillStyle = c0; g.fillRect(0, 0, w / 3, h);
+      g.fillStyle = c1; g.fillRect(w / 3, 0, w / 3, h);
+      g.fillStyle = c2; g.fillRect((2 * w) / 3, 0, w / 3 + 1, h);
+    } else if (layout === 'h3') {
+      g.fillStyle = c0; g.fillRect(0, 0, w, h / 3);
+      g.fillStyle = c1; g.fillRect(0, h / 3, w, h / 3);
+      g.fillStyle = c2; g.fillRect(0, (2 * h) / 3, w, h / 3 + 1);
+    } else if (layout === 'h2') {
+      g.fillStyle = c0; g.fillRect(0, 0, w, h / 2);
+      g.fillStyle = c1; g.fillRect(0, h / 2, w, h / 2 + 1);
+    } else if (layout === 'cross') {
+      g.fillStyle = c0; g.fillRect(0, 0, w, h);
+      g.fillStyle = c1;
+      g.fillRect(w * 0.38, 0, w * 0.24, h);
+      g.fillRect(0, h * 0.38, w, h * 0.24);
+      if (c2 !== c0 && c2 !== c1) {
+        g.fillStyle = c2;
+        g.fillRect(w * 0.44, 0, w * 0.12, h);
+        g.fillRect(0, h * 0.44, w, h * 0.12);
+      }
+    } else if (layout === 'saltire') {
+      g.fillStyle = c0; g.fillRect(0, 0, w, h);
+      g.strokeStyle = c1; g.lineWidth = w * 0.18;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke();
+    } else if (layout === 'canton') {
+      const stripes = 7;
+      for (let i = 0; i < stripes; i++) {
+        g.fillStyle = (i & 1) ? c1 : c0;
+        g.fillRect(0, (i * h) / stripes, w, h / stripes + 1);
+      }
+      g.fillStyle = c2;
+      g.fillRect(0, 0, w * 0.48, h * 0.52);
+      g.fillStyle = c1;
+      g.beginPath(); g.arc(w * 0.24, h * 0.26, w * 0.08, 0, Math.PI * 2); g.fill();
+    } else if (layout === 'circle') {
+      g.fillStyle = c0; g.fillRect(0, 0, w, h);
+      g.fillStyle = c1;
+      g.beginPath(); g.arc(w * 0.5, h * 0.44, Math.min(w, h) * 0.26, 0, Math.PI * 2); g.fill();
+      if (c2 !== c0 && c2 !== c1) {
+        g.fillStyle = c2;
+        g.beginPath(); g.arc(w * 0.5, h * 0.44, Math.min(w, h) * 0.14, 0, Math.PI * 2); g.fill();
+      }
+    }
+    const shade = g.createLinearGradient(0, 0, 0, h);
+    shade.addColorStop(0, 'rgba(0,0,0,0.18)');
+    shade.addColorStop(0.55, 'rgba(0,0,0,0.10)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.68)');
+    g.fillStyle = shade;
+    g.fillRect(0, 0, w, h);
+  }
+
+  function drawPlayerSilhouette(g, cx, cy, scale, isFemale, primary, accent) {
+    g.save();
+    g.translate(cx, cy);
+    g.scale(scale, scale);
+    // Ombre douce
+    g.shadowColor = 'rgba(0,0,0,0.55)';
+    g.shadowBlur = 10;
+    // Maillot national (épaules + torse)
+    g.fillStyle = primary;
+    g.strokeStyle = '#14141c';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(-58, 72);
+    g.quadraticCurveTo(-56, 12, -26, 4);
+    g.lineTo(26, 4);
+    g.quadraticCurveTo(56, 12, 58, 72);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    // Col & bande nationale sur le maillot
+    g.shadowBlur = 0;
+    g.fillStyle = accent;
+    g.fillRect(-52, 34, 104, 12);
+    g.beginPath();
+    g.moveTo(-18, 4); g.lineTo(0, 22); g.lineTo(18, 4); g.closePath();
+    g.fill();
+    // Cou + tête
+    g.fillStyle = '#f2d3b3';
+    g.fillRect(-10, -10, 20, 18);
+    g.beginPath();
+    g.arc(0, -34, 28, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    // Coiffure distinctive F / H
+    g.fillStyle = '#241a18';
+    g.beginPath();
+    if (isFemale) {
+      g.arc(0, -40, 30, Math.PI * 0.92, Math.PI * 2.08);
+      g.quadraticCurveTo(36, -12, 26, 6);
+      g.lineTo(18, -10);
+      g.arc(0, -38, 22, 0.1, Math.PI - 0.1, true);
+      g.lineTo(-26, 6);
+      g.quadraticCurveTo(-36, -12, -30, -40);
+    } else {
+      g.arc(0, -42, 29, Math.PI * 0.98, Math.PI * 2.02);
+      g.lineTo(24, -44);
+      g.quadraticCurveTo(0, -56, -24, -44);
+    }
+    g.closePath();
+    g.fill();
+    // Bandeau aux couleurs nationales pour la joueuse
+    if (isFemale) {
+      g.fillStyle = accent;
+      g.fillRect(-26, -54, 52, 7);
+    }
+    // Petite boule chromée dans la main
+    const bg = g.createRadialGradient(34, 46, 2, 38, 50, 14);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.45, '#cfd6e2');
+    bg.addColorStop(1, '#4c5464');
+    g.fillStyle = bg;
+    g.beginPath(); g.arc(38, 50, 13, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#14141c'; g.lineWidth = 2.5; g.stroke();
+    g.restore();
+  }
+
+  function renderWtPortraitCard(c, advMode) {
+    if (!wtPortraitCanvas) {
+      wtPortraitCanvas = document.createElement('canvas');
+      wtPortraitCanvas.width = 256;
+      wtPortraitCanvas.height = 256;
+    }
+    const g = wtPortraitCanvas.getContext('2d');
+    const S = 256;
+    g.clearRect(0, 0, S, S);
+    drawWtFlag(g, S, S, c.fl, c.fc);
+
+    const pCol = c.fc[0] || '#1f4e8c';
+    const aCol = c.fc[1] === '#ffffff' && c.fc[2] ? c.fc[2] : (c.fc[1] || '#ffd84a');
+    if (advMode === 2) {
+      drawPlayerSilhouette(g, 84, 154, 0.84, true, pCol, aCol);
+      drawPlayerSilhouette(g, 174, 154, 0.84, false, aCol, pCol);
+    } else {
+      drawPlayerSilhouette(g, 128, 152, 1.05, advMode === 0, pCol, aCol);
+    }
+
+    // Pastille genre (haut gauche) + ISO3 (haut droite)
+    const rbox = (x, y, w, h, r) => {
+      g.beginPath();
+      g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r);
+      g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r);
+      g.arcTo(x, y, x + w, y, r); g.closePath();
+    };
+    const badgeTxt = advMode === 0 ? 'F' : advMode === 1 ? 'H' : 'F+H';
+    const badgeCol = advMode === 0 ? '#d9387a' : advMode === 1 ? '#1e78d6' : '#d69a1a';
+    g.fillStyle = badgeCol;
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 3;
+    rbox(10, 10, advMode === 2 ? 58 : 38, 30, 8); g.fill(); g.stroke();
+    g.fillStyle = '#ffffff';
+    g.font = '900 18px system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(badgeTxt, advMode === 2 ? 39 : 29, 26);
+
+    g.fillStyle = 'rgba(10, 16, 30, 0.82)';
+    rbox(S - 72, 10, 62, 30, 8); g.fill(); g.stroke();
+    g.fillStyle = '#ffd84a';
+    g.font = '900 17px ui-monospace, monospace';
+    g.fillText(c.iso, S - 41, 26);
+
+    // Bandeau nom en bas
+    const nom = advMode === 0 ? c.f[0] : advMode === 1 ? c.m[0] : `${c.f[0]} & ${c.m[0]}`;
+    g.fillStyle = 'rgba(10, 14, 26, 0.88)';
+    g.fillRect(0, S - 46, S, 46);
+    g.fillStyle = '#ffd84a';
+    g.fillRect(0, S - 48, S, 3);
+    g.fillStyle = '#ffffff';
+    g.font = advMode === 2 ? '800 18px system-ui, sans-serif' : '900 24px system-ui, sans-serif';
+    g.fillText(nom.toUpperCase(), S / 2, S - 22, S - 16);
+
+    glUpdateDynamicTex(glWtPortraitIdx, wtPortraitCanvas);
+    wtState.portraitReady = true;
+  }
+
+  function stopWtAnthem() {
+    wtAnthemReq++;
+    if (wtAnthemSource) {
+      try { wtAnthemSource.src.stop(); } catch {}
+      try { wtAnthemSource.src.disconnect(); wtAnthemSource.gain.disconnect(); } catch {}
+      wtAnthemSource = null;
+    }
+  }
+
+  window.__neoSetWorldTour = (pays, advMode, advArch) => {
+    wtReqId++;
+    const req = wtReqId;
+    if (pays < 0 || !wtManifest || !wtManifest.countries || !wtManifest.countries[pays]) {
+      wtState.pays = -1;
+      wtState.decorReady = false;
+      wtState.abordsReady = false;
+      wtState.portraitReady = false;
+      return;
+    }
+    const c = wtManifest.countries[pays];
+    const sameCountry = wtState.pays === pays;
+    wtState.pays = pays;
+    wtState.advMode = advMode;
+    wtState.advArch = advArch;
+    renderWtPortraitCard(c, advMode);
+
+    if (sameCountry && wtState.decorReady && wtState.abordsReady) return;
+    wtState.decorReady = false;
+    wtState.abordsReady = false;
+
+    const num = String(pays + 1).padStart(3, '0');
+    const decKey = `d_${num}_${c.s}`;
+    const abKey = `a_${num}_${c.s}`;
+    const decUrl = `assets/wt/decors/${num}_${c.s}.webp?v=${MUSIC_VER}`;
+    const abUrl = `assets/wt/abords/${num}_${c.s}.webp?v=${MUSIC_VER}`;
+
+    const applyDecor = (img) => {
+      if (wtReqId !== req || wtState.pays !== pays) return;
+      wtDecorImg = img;
+      glUpdateDynamicTex(glWtDecorIdx, img);
+      wtState.decorReady = true;
+    };
+    const applyAbords = (img) => {
+      if (wtReqId !== req || wtState.pays !== pays) return;
+      wtAbordsImg = img;
+      glUpdateDynamicTex(glWtAbordsIdx, img);
+      wtState.abordsReady = true;
+    };
+
+    if (wtImgCache.has(decKey)) applyDecor(wtImgCache.get(decKey));
+    else loadImage(decUrl, 0).then((img) => { wtCachePut(decKey, img); applyDecor(img); }).catch(() => {});
+
+    if (wtImgCache.has(abKey)) applyAbords(wtImgCache.get(abKey));
+    else loadImage(abUrl, 0).then((img) => { wtCachePut(abKey, img); applyAbords(img); }).catch(() => {});
+  };
+
+  window.__neoPlayWtAnthem = (pays) => {
+    stopMusic();
+    stopWtAnthem();
+    if (pays < 0 || !wtManifest || !wtManifest.countries || !wtManifest.countries[pays]) return;
+    if (!audioCtx || audioCtx.state !== 'running' || audioMuted || !masterGain) return;
+    const req = ++wtAnthemReq;
+    const c = wtManifest.countries[pays];
+    const num = String(pays + 1).padStart(3, '0');
+    const key = `${num}_${c.s}`;
+    const playBuf = (buf) => {
+      if (wtAnthemReq !== req || audioMuted || !audioCtx || !masterGain) return;
+      try {
+        const src = audioCtx.createBufferSource();
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.78;
+        src.buffer = buf;
+        src.connect(gain);
+        gain.connect(masterGain);
+        const entry = { src, gain };
+        wtAnthemSource = entry;
+        src.onended = () => {
+          try { src.disconnect(); gain.disconnect(); } catch {}
+          if (wtAnthemSource === entry) wtAnthemSource = null;
+        };
+        src.start();
+      } catch {}
+    };
+    if (wtAnthemCache.has(key)) {
+      playBuf(wtAnthemCache.get(key));
+      return;
+    }
+    fetch(`assets/wt/hymnes/${key}.mp3?v=${MUSIC_VER}`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((ab) => (ab && audioCtx ? audioCtx.decodeAudioData(ab) : null))
+      .then((buf) => {
+        if (!buf) return;
+        wtAnthemCache.set(key, buf);
+        while (wtAnthemCache.size > (useTvPack ? 2 : 5)) {
+          wtAnthemCache.delete(wtAnthemCache.keys().next().value);
+        }
+        playBuf(buf);
+      })
+      .catch(() => {});
+  };
+
   function buildHudFrameCanvas() {
     if (hudFrameCanvas) return hudFrameCanvas;
     const S = 128;
@@ -579,6 +914,7 @@
       musicTimer = null;
     }
     for (let ch = 0; ch < 4; ch++) stopVoice(ch);
+    stopWtAnthem();
     if (!keepName) currentMusic = null;
   }
 
@@ -888,6 +1224,22 @@
                      slot * 0.25, 0, (slot + 1) * 0.25, 1);
         }
 
+        // Surcharges dynamiques World Tour (décor 16:9, abords sans couture, portrait/drapeau adversaire)
+        if (wtState.pays >= 0) {
+          if (WT_DECOR_SET.has(def) && wtState.decorReady && glWtDecorIdx >= 0) {
+            glPushQuad(glWtDecorIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
+            continue;
+          }
+          if (WT_ABORDS_SET.has(def) && wtState.abordsReady && glWtAbordsIdx >= 0) {
+            glPushQuad(glWtAbordsIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
+            continue;
+          }
+          if (portraitSet.has(def) && (angle === 3 || angle === 4) && wtState.portraitReady && glWtPortraitIdx >= 0) {
+            glPushQuad(glWtPortraitIdx, dx, dy, dx + dw, dy + dh, 0, 0, 1, 1);
+            continue;
+          }
+        }
+
         const rotInfo = hdRot[def];
         if (rotInfo) {
           const ti = rotInfo[0];
@@ -992,6 +1344,21 @@
           const slot = angle - 1;
           const padF = Math.max(2, (dw * 0.06) | 0);
           ctx.drawImage(fc, slot * 128, 0, 128, 128, dx - padF, dy - padF, dw + padF * 2, dh + padF * 2);
+        }
+
+        if (wtState.pays >= 0) {
+          if (WT_DECOR_SET.has(def) && wtState.decorReady && wtDecorImg) {
+            ctx.drawImage(wtDecorImg, 0, dy, CANVAS_W, dh);
+            continue;
+          }
+          if (WT_ABORDS_SET.has(def) && wtState.abordsReady && wtAbordsImg) {
+            ctx.drawImage(wtAbordsImg, 0, dy, CANVAS_W, dh);
+            continue;
+          }
+          if (portraitSet.has(def) && (angle === 3 || angle === 4) && wtState.portraitReady && wtPortraitCanvas) {
+            ctx.drawImage(wtPortraitCanvas, dx, dy, dw, dh);
+            continue;
+          }
         }
 
         const rotInfo = hdRot[def];
@@ -1522,14 +1889,16 @@
 
       const assetDir = useTvPack ? 'assets/hd-tv' : 'assets/hd';
       setStatus(useTvPack ? 'Chargement pack TV léger…' : 'Chargement WASM & manifeste HD…', 'idle');
-      const [mod, manifestRes, musRes] = await Promise.all([
+      const [mod, manifestRes, musRes, wtRes] = await Promise.all([
         window.createNeoPetanqueModule(),
         fetch(`${assetDir}/manifest.json?t=${Date.now()}`, { cache: 'no-store' }),
         fetch('assets/musiques.json'),
+        fetch(`assets/wt/manifest.json?v=${MUSIC_VER}`).catch(() => null),
       ]);
       if (!manifestRes.ok) throw new Error(`${assetDir}/manifest.json introuvable`);
       const manifest = await manifestRes.json();
       if (musRes.ok) musiquesData = await musRes.json();
+      if (wtRes && wtRes.ok) wtManifest = await wtRes.json();
 
       Module = mod;
       hdSprites = manifest.sprites;
@@ -1576,6 +1945,12 @@
         glTextures.push(glUploadAtlas(fc));
         glTexW.push(fc.width);
         glTexH.push(fc.height);
+        glWtDecorIdx = glTextures.length;
+        glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        glWtAbordsIdx = glTextures.length;
+        glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        glWtPortraitIdx = glTextures.length;
+        glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
         hdAtlases = [];
       } else {
         buildHudFrameCanvas();

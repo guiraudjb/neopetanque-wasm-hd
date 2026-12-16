@@ -11,6 +11,7 @@
 #include "ambiance.h"
 #include "cine.h"
 #include "prefs.h"
+#include "world_tour_data.h"
 
 enum {
     E_INTRO_MENE, E_VISEE, E_JAUGE, E_VOL, E_ARRET, E_RALENTI, E_FIN_MENE, E_FIN_PARTIE, E_PAUSE
@@ -211,9 +212,16 @@ static int visuel_joueur(int e)
     return humain(e) || est_demo();
 }
 
-/* Nom affiché d'une équipe : le personnage en tête-à-tête imposé (histoire, challenger), sinon la couleur. */
+/* Nom affiché d'une équipe : le personnage en tête-à-tête imposé (histoire, challenger, World Tour), sinon la couleur. */
 static const char *nom_equipe(int e)
 {
+    if (J.opt.wt_pays >= 1 && J.opt.wt_pays <= WT_NB_PAYS) {
+        const WtPays *p = &WT_PAYS[J.opt.wt_pays - 1];
+        if (e == 0) return J.opt.wt_adv_mode == 2 ? "FRANCE" : "FANNY";
+        if (J.opt.wt_adv_mode == 0) return p->femme.nom;
+        if (J.opt.wt_adv_mode == 1) return p->homme.nom;
+        return p->iso;
+    }
     if (J.opt.mode == MODE_HISTOIRE || (J.opt.mode == MODE_2J && J.opt.challenger))
         return NOMS[J.equipes[e][0]];
     return NOMS_EQUIPE[e];
@@ -404,6 +412,22 @@ void jeu_demarrer(const OptionsJeu *o)
         if (o->mode == MODE_HISTOIRE) {             /* Fanny contre l'adversaire du moment */
             J.equipes[0][0] = FANNY;
             J.equipes[1][0] = o->adversaire;
+        }
+        if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {
+            const WtPays *p = &WT_PAYS[o->wt_pays - 1];
+            J.equipes[0][0] = FANNY;
+            J.equipes[0][1] = MARIUS;
+            if (o->wt_adv_mode == 0) {
+                J.equipes[1][0] = p->femme.archetype;
+            } else if (o->wt_adv_mode == 1) {
+                J.equipes[1][0] = p->homme.archetype;
+            } else {
+                J.equipes[1][0] = p->femme.archetype;
+                J.equipes[1][1] = p->homme.archetype;
+            }
+            web_wt_set((int)(o->wt_pays - 1), (int)o->wt_adv_mode, (int)J.equipes[1][0]);
+        } else {
+            web_wt_set(-1, 0, 0);
         }
         if (o->mode == MODE_2J && o->challenger) {  /* challenger : il prend l'adversaire de Fanny */
             J.equipes[0][0] = FANNY;
@@ -629,8 +653,18 @@ static void lancer(fx puissance, fx ecart)
 
     /* Le talent du personnage réduit ou grossit l'erreur de puissance et d'écart. */
     {
-        const Carac *k = &CARAC[perso_courant(J.equipe)];
-        fx m = (c.lancer == LANCER_FER || c.lancer == LANCER_RAFLE) ? k->tir : k->point;
+        fx m;
+        if (J.opt.wt_pays >= 1 && J.opt.wt_pays <= WT_NB_PAYS && J.equipe == 1) {
+            const WtPays *p = &WT_PAYS[J.opt.wt_pays - 1];
+            const WtJoueur *wj;
+            if (J.opt.wt_adv_mode == 0) wj = &p->femme;
+            else if (J.opt.wt_adv_mode == 1) wj = &p->homme;
+            else wj = joueur_courant(&J.mene, (Formation)J.opt.formation, 1) == 0 ? &p->femme : &p->homme;
+            m = (fx)(((int32_t)((c.lancer == LANCER_FER || c.lancer == LANCER_RAFLE) ? wj->tr : wj->pt) * FX_UN) / 100);
+        } else {
+            const Carac *k = &CARAC[perso_courant(J.equipe)];
+            m = (c.lancer == LANCER_FER || c.lancer == LANCER_RAFLE) ? k->tir : k->point;
+        }
         puissance = FX_UN + fx_mul(puissance - FX_UN, m);
         ecart = fx_mul(ecart, m);
     }

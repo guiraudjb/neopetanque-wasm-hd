@@ -1,0 +1,4721 @@
+{
+  "version": 1,
+  "count": 115,
+  "countries": [
+    {
+      "id": 0,
+      "num": 1,
+      "nom": "Allemagne",
+      "nom_ascii": "ALLEMAGNE",
+      "slug": "allemagne",
+      "iso3": "DEU",
+      "continent": 0,
+      "sol": 1,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#111111",
+          "#dd0000",
+          "#ffce00"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a charming sunny Bavarian town square with half-timbered houses, chestnut trees, beer-garden awnings, alpine hills in the distance, and a fine gravel petanque courtyard, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/001_allemagne.webp",
+      "abords_file": "abords/001_allemagne.webp",
+      "hymne_file": "hymnes/001_allemagne.mp3",
+      "joueuse": {
+        "nom": "Léna",
+        "nom_ascii": "LENA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/001_allemagne_f.webp"
+      },
+      "joueur": {
+        "nom": "Lukas",
+        "nom_ascii": "LUKAS",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/001_allemagne_m.webp"
+      }
+    },
+    {
+      "id": 1,
+      "num": 2,
+      "nom": "Andorre",
+      "nom_ascii": "ANDORRE",
+      "slug": "andorre",
+      "iso3": "AND",
+      "continent": 0,
+      "sol": 1,
+      "force": 2,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#10069f",
+          "#fedd00",
+          "#d50032"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Pyrenean mountain village square in Andorra with stone slate-roofed chalets, pine-clad peaks, flower boxes, and a crisp mountain gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/002_andorre.webp",
+      "abords_file": "abords/002_andorre.webp",
+      "hymne_file": "hymnes/002_andorre.mp3",
+      "joueuse": {
+        "nom": "Laia",
+        "nom_ascii": "LAIA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/002_andorre_f.webp"
+      },
+      "joueur": {
+        "nom": "Marc",
+        "nom_ascii": "MARC",
+        "style": 2,
+        "archetype": 1,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/002_andorre_m.webp"
+      }
+    },
+    {
+      "id": 2,
+      "num": 3,
+      "nom": "Angleterre",
+      "nom_ascii": "ANGLETERRE",
+      "slug": "angleterre",
+      "iso3": "ENG",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "cross",
+        "colors": [
+          "#ffffff",
+          "#cf142b",
+          "#012169"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a classic sunlit English village green beside brick cottages, a stone church tower, oak trees, red telephone box, and a neat gravel boulodrome, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/003_angleterre.webp",
+      "abords_file": "abords/003_angleterre.webp",
+      "hymne_file": "hymnes/003_angleterre.mp3",
+      "joueuse": {
+        "nom": "Chloé",
+        "nom_ascii": "CHLOE",
+        "style": 2,
+        "archetype": 0,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/003_angleterre_f.webp"
+      },
+      "joueur": {
+        "nom": "Oliver",
+        "nom_ascii": "OLIVER",
+        "style": 0,
+        "archetype": 3,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/003_angleterre_m.webp"
+      }
+    },
+    {
+      "id": 3,
+      "num": 4,
+      "nom": "Arménie",
+      "nom_ascii": "ARMENIE",
+      "slug": "armenie",
+      "iso3": "ARM",
+      "continent": 2,
+      "sol": 0,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#d90012",
+          "#0033a0",
+          "#f2a800"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a warm sunlit Yerevan pink-tuff stone square with traditional arches, apricot trees, snow-capped Mount Ararat rising on the horizon, and a compacted earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/004_armenie.webp",
+      "abords_file": "abords/004_armenie.webp",
+      "hymne_file": "hymnes/004_armenie.mp3",
+      "joueuse": {
+        "nom": "Ani",
+        "nom_ascii": "ANI",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/004_armenie_f.webp"
+      },
+      "joueur": {
+        "nom": "Aram",
+        "nom_ascii": "ARAM",
+        "style": 1,
+        "archetype": 2,
+        "pt": 121,
+        "tr": 94,
+        "portrait_file": "portraits/004_armenie_m.webp"
+      }
+    },
+    {
+      "id": 4,
+      "num": 5,
+      "nom": "Autriche",
+      "nom_ascii": "AUTRICHE",
+      "slug": "autriche",
+      "iso3": "AUT",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ed2939",
+          "#ffffff",
+          "#ed2939"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Tyrolean alpine park promenade with baroque pastel facades, snowy Alpine ridges, linden trees, and a neat pale gravel petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/005_autriche.webp",
+      "abords_file": "abords/005_autriche.webp",
+      "hymne_file": "hymnes/005_autriche.mp3",
+      "joueuse": {
+        "nom": "Hannah",
+        "nom_ascii": "HANNAH",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/005_autriche_f.webp"
+      },
+      "joueur": {
+        "nom": "Felix",
+        "nom_ascii": "FELIX",
+        "style": 2,
+        "archetype": 3,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/005_autriche_m.webp"
+      }
+    },
+    {
+      "id": 5,
+      "num": 6,
+      "nom": "Belgique",
+      "nom_ascii": "BELGIQUE",
+      "slug": "belgique",
+      "iso3": "BEL",
+      "continent": 0,
+      "sol": 1,
+      "force": 5,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#111111",
+          "#fae042",
+          "#ed2939"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lively sunny Belgian Grand-Place square with stepped gabled guildhouses, ornate belfry tower, blooming flowerbeds, and a fine gravel petanque ground, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/006_belgique.webp",
+      "abords_file": "abords/006_belgique.webp",
+      "hymne_file": "hymnes/006_belgique.mp3",
+      "joueuse": {
+        "nom": "Manon",
+        "nom_ascii": "MANON",
+        "style": 1,
+        "archetype": 0,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/006_belgique_f.webp"
+      },
+      "joueur": {
+        "nom": "Thomas",
+        "nom_ascii": "THOMAS",
+        "style": 0,
+        "archetype": 1,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/006_belgique_m.webp"
+      }
+    },
+    {
+      "id": 6,
+      "num": 7,
+      "nom": "Bulgarie",
+      "nom_ascii": "BULGARIE",
+      "slug": "bulgarie",
+      "iso3": "BGR",
+      "continent": 0,
+      "sol": 0,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ffffff",
+          "#00966e",
+          "#d62612"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Bulgarian valley square near blooming rose gardens, traditional Revival-style timber houses, Balkan mountains behind, and a warm earth petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/007_bulgarie.webp",
+      "abords_file": "abords/007_bulgarie.webp",
+      "hymne_file": "hymnes/007_bulgarie.mp3",
+      "joueuse": {
+        "nom": "Elena",
+        "nom_ascii": "ELENA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/007_bulgarie_f.webp"
+      },
+      "joueur": {
+        "nom": "Georgi",
+        "nom_ascii": "GEORGI",
+        "style": 1,
+        "archetype": 3,
+        "pt": 121,
+        "tr": 94,
+        "portrait_file": "portraits/007_bulgarie_m.webp"
+      }
+    },
+    {
+      "id": 7,
+      "num": 8,
+      "nom": "Danemark",
+      "nom_ascii": "DANEMARK",
+      "slug": "danemark",
+      "iso3": "DNK",
+      "continent": 0,
+      "sol": 1,
+      "force": 4,
+      "flag": {
+        "layout": "cross",
+        "colors": [
+          "#c8102e",
+          "#ffffff",
+          "#c8102e"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a bright Nordic waterfront promenade in Copenhagen inspired by Nyhavn with colorful gabled townhouses, wooden sailboats, and a crisp gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/008_danemark.webp",
+      "abords_file": "abords/008_danemark.webp",
+      "hymne_file": "hymnes/008_danemark.mp3",
+      "joueuse": {
+        "nom": "Freja",
+        "nom_ascii": "FREJA",
+        "style": 2,
+        "archetype": 0,
+        "pt": 88,
+        "tr": 88,
+        "portrait_file": "portraits/008_danemark_f.webp"
+      },
+      "joueur": {
+        "nom": "Mikkel",
+        "nom_ascii": "MIKKEL",
+        "style": 0,
+        "archetype": 3,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/008_danemark_m.webp"
+      }
+    },
+    {
+      "id": 8,
+      "num": 9,
+      "nom": "Écosse",
+      "nom_ascii": "ECOSSE",
+      "slug": "ecosse",
+      "iso3": "SCO",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "saltire",
+        "colors": [
+          "#005eb8",
+          "#ffffff",
+          "#005eb8"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Scottish Highlands lakeside esplanade with a stone castle on a green hill, heather bushes, loch waters, and a compacted gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/009_ecosse.webp",
+      "abords_file": "abords/009_ecosse.webp",
+      "hymne_file": "hymnes/009_ecosse.mp3",
+      "joueuse": {
+        "nom": "Isla",
+        "nom_ascii": "ISLA",
+        "style": 1,
+        "archetype": 0,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/009_ecosse_f.webp"
+      },
+      "joueur": {
+        "nom": "Callum",
+        "nom_ascii": "CALLUM",
+        "style": 0,
+        "archetype": 3,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/009_ecosse_m.webp"
+      }
+    },
+    {
+      "id": 9,
+      "num": 10,
+      "nom": "Espagne",
+      "nom_ascii": "ESPAGNE",
+      "slug": "espagne",
+      "iso3": "ESP",
+      "continent": 0,
+      "sol": 0,
+      "force": 5,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#aa151b",
+          "#f1bf00",
+          "#aa151b"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant Andalusian sunlit plaza with whitewashed walls, terracotta tiles, orange trees, Moorish arches, and a golden compacted-earth petanque square, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/010_espagne.webp",
+      "abords_file": "abords/010_espagne.webp",
+      "hymne_file": "hymnes/010_espagne.mp3",
+      "joueuse": {
+        "nom": "Lucía",
+        "nom_ascii": "LUCIA",
+        "style": 1,
+        "archetype": 0,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/010_espagne_f.webp"
+      },
+      "joueur": {
+        "nom": "Mateo",
+        "nom_ascii": "MATEO",
+        "style": 2,
+        "archetype": 2,
+        "pt": 80,
+        "tr": 80,
+        "portrait_file": "portraits/010_espagne_m.webp"
+      }
+    },
+    {
+      "id": 10,
+      "num": 11,
+      "nom": "Estonie",
+      "nom_ascii": "ESTONIE",
+      "slug": "estonie",
+      "iso3": "EST",
+      "continent": 0,
+      "sol": 1,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#0072ce",
+          "#111111",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a crisp sunlit Tallinn medieval square with red-tiled castle turrets, birch trees, Baltic sky, and a light gravel park court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/011_estonie.webp",
+      "abords_file": "abords/011_estonie.webp",
+      "hymne_file": "hymnes/011_estonie.mp3",
+      "joueuse": {
+        "nom": "Kertu",
+        "nom_ascii": "KERTU",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/011_estonie_f.webp"
+      },
+      "joueur": {
+        "nom": "Rasmus",
+        "nom_ascii": "RASMUS",
+        "style": 2,
+        "archetype": 3,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/011_estonie_m.webp"
+      }
+    },
+    {
+      "id": 11,
+      "num": 12,
+      "nom": "Finlande",
+      "nom_ascii": "FINLANDE",
+      "slug": "finlande",
+      "iso3": "FIN",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "cross",
+        "colors": [
+          "#ffffff",
+          "#003580",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a serene sunlit Finnish lakeside park with red wooden sauna cabins, silver birches, pine forests, sparkling blue lake, and a pale gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/012_finlande.webp",
+      "abords_file": "abords/012_finlande.webp",
+      "hymne_file": "hymnes/012_finlande.mp3",
+      "joueuse": {
+        "nom": "Aino",
+        "nom_ascii": "AINO",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/012_finlande_f.webp"
+      },
+      "joueur": {
+        "nom": "Onni",
+        "nom_ascii": "ONNI",
+        "style": 1,
+        "archetype": 3,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/012_finlande_m.webp"
+      }
+    },
+    {
+      "id": 12,
+      "num": 13,
+      "nom": "France",
+      "nom_ascii": "FRANCE",
+      "slug": "france",
+      "iso3": "FRA",
+      "continent": 0,
+      "sol": 0,
+      "force": 5,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#002395",
+          "#ffffff",
+          "#ed2939"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a quintessential sunlit Provençal village square in La Ciotat with centuries-old plane trees, ochre stone houses with lavender shutters, stone fountain, café terrace, and golden terre battue court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/013_france.webp",
+      "abords_file": "abords/013_france.webp",
+      "hymne_file": "hymnes/013_france.mp3",
+      "joueuse": {
+        "nom": "Fanny",
+        "nom_ascii": "FANNY",
+        "style": 1,
+        "archetype": 0,
+        "pt": 110,
+        "tr": 90,
+        "portrait_file": "portraits/013_france_f.webp"
+      },
+      "joueur": {
+        "nom": "Marius",
+        "nom_ascii": "MARIUS",
+        "style": 0,
+        "archetype": 1,
+        "pt": 70,
+        "tr": 130,
+        "portrait_file": "portraits/013_france_m.webp"
+      }
+    },
+    {
+      "id": 13,
+      "num": 14,
+      "nom": "Guernesey",
+      "nom_ascii": "GUERNESEY",
+      "slug": "guernesey",
+      "iso3": "GGY",
+      "continent": 0,
+      "sol": 2,
+      "force": 2,
+      "flag": {
+        "layout": "cross",
+        "colors": [
+          "#ffffff",
+          "#e8112d",
+          "#f9dd16"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a breezy sunny Channel Island coastal promenade in St Peter Port with stone harbour fortress, colorful cliffside cottages, turquoise sea, and sandy gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/014_guernesey.webp",
+      "abords_file": "abords/014_guernesey.webp",
+      "hymne_file": "hymnes/014_guernesey.mp3",
+      "joueuse": {
+        "nom": "Sophie",
+        "nom_ascii": "SOPHIE",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/014_guernesey_f.webp"
+      },
+      "joueur": {
+        "nom": "Liam",
+        "nom_ascii": "LIAM",
+        "style": 2,
+        "archetype": 1,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/014_guernesey_m.webp"
+      }
+    },
+    {
+      "id": 14,
+      "num": 15,
+      "nom": "Hongrie",
+      "nom_ascii": "HONGRIE",
+      "slug": "hongrie",
+      "iso3": "HUN",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ce2939",
+          "#ffffff",
+          "#477050"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Budapest Danube riverside park overlooking ornate neo-Gothic spires and arched bridge, chestnut trees, and a fine gravel promenade court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/015_hongrie.webp",
+      "abords_file": "abords/015_hongrie.webp",
+      "hymne_file": "hymnes/015_hongrie.mp3",
+      "joueuse": {
+        "nom": "Zsófia",
+        "nom_ascii": "ZSOFIA",
+        "style": 2,
+        "archetype": 0,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/015_hongrie_f.webp"
+      },
+      "joueur": {
+        "nom": "Bence",
+        "nom_ascii": "BENCE",
+        "style": 1,
+        "archetype": 3,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/015_hongrie_m.webp"
+      }
+    },
+    {
+      "id": 15,
+      "num": 16,
+      "nom": "Irlande",
+      "nom_ascii": "IRLANDE",
+      "slug": "irlande",
+      "iso3": "IRL",
+      "continent": 0,
+      "sol": 1,
+      "force": 2,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#169b62",
+          "#ffffff",
+          "#ff883e"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lush sunlit Irish coastal village square with colorful painted storefronts, rolling emerald hills, stone wall, and a neat gravel boulodrome, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/016_irlande.webp",
+      "abords_file": "abords/016_irlande.webp",
+      "hymne_file": "hymnes/016_irlande.mp3",
+      "joueuse": {
+        "nom": "Niamh",
+        "nom_ascii": "NIAMH",
+        "style": 1,
+        "archetype": 0,
+        "pt": 121,
+        "tr": 94,
+        "portrait_file": "portraits/016_irlande_f.webp"
+      },
+      "joueur": {
+        "nom": "Cian",
+        "nom_ascii": "CIAN",
+        "style": 0,
+        "archetype": 3,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/016_irlande_m.webp"
+      }
+    },
+    {
+      "id": 16,
+      "num": 17,
+      "nom": "Italie",
+      "nom_ascii": "ITALIE",
+      "slug": "italie",
+      "iso3": "ITA",
+      "continent": 0,
+      "sol": 0,
+      "force": 5,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#009246",
+          "#ffffff",
+          "#ce2b37"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a golden sunlit Tuscan piazza with cypress trees, warm terracotta bell tower, arched stone loggia, olive trees, and a smooth ochre earth petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/017_italie.webp",
+      "abords_file": "abords/017_italie.webp",
+      "hymne_file": "hymnes/017_italie.mp3",
+      "joueuse": {
+        "nom": "Giulia",
+        "nom_ascii": "GIULIA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/017_italie_f.webp"
+      },
+      "joueur": {
+        "nom": "Marco",
+        "nom_ascii": "MARCO",
+        "style": 1,
+        "archetype": 2,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/017_italie_m.webp"
+      }
+    },
+    {
+      "id": 17,
+      "num": 18,
+      "nom": "Jersey",
+      "nom_ascii": "JERSEY",
+      "slug": "jersey",
+      "iso3": "JEY",
+      "continent": 0,
+      "sol": 2,
+      "force": 2,
+      "flag": {
+        "layout": "saltire",
+        "colors": [
+          "#ffffff",
+          "#df112d",
+          "#f9dd16"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Jersey seaside esplanade with medieval granite bay castle, coastal lighthouse, sailboats on blue sea, and a compacted sandy court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/018_jersey.webp",
+      "abords_file": "abords/018_jersey.webp",
+      "hymne_file": "hymnes/018_jersey.mp3",
+      "joueuse": {
+        "nom": "Emily",
+        "nom_ascii": "EMILY",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/018_jersey_f.webp"
+      },
+      "joueur": {
+        "nom": "Jack",
+        "nom_ascii": "JACK",
+        "style": 2,
+        "archetype": 1,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/018_jersey_m.webp"
+      }
+    },
+    {
+      "id": 18,
+      "num": 19,
+      "nom": "Lettonie",
+      "nom_ascii": "LETTONIE",
+      "slug": "lettonie",
+      "iso3": "LVA",
+      "continent": 0,
+      "sol": 1,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#9e3039",
+          "#ffffff",
+          "#9e3039"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a bright sunlit Riga park square with Art Nouveau facades, church spires, linden trees, and a crisp pale gravel petanque lane, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/019_lettonie.webp",
+      "abords_file": "abords/019_lettonie.webp",
+      "hymne_file": "hymnes/019_lettonie.mp3",
+      "joueuse": {
+        "nom": "Elīna",
+        "nom_ascii": "ELINA",
+        "style": 2,
+        "archetype": 0,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/019_lettonie_f.webp"
+      },
+      "joueur": {
+        "nom": "Jānis",
+        "nom_ascii": "JANIS",
+        "style": 0,
+        "archetype": 3,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/019_lettonie_m.webp"
+      }
+    },
+    {
+      "id": 19,
+      "num": 20,
+      "nom": "Lituanie",
+      "nom_ascii": "LITUANIE",
+      "slug": "lituanie",
+      "iso3": "LTU",
+      "continent": 0,
+      "sol": 1,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#fdb913",
+          "#006a44",
+          "#c1272d"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Vilnius baroque garden square with red brick Gothic church, green parkland, castle hill behind, and a smooth gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/020_lituanie.webp",
+      "abords_file": "abords/020_lituanie.webp",
+      "hymne_file": "hymnes/020_lituanie.mp3",
+      "joueuse": {
+        "nom": "Gabija",
+        "nom_ascii": "GABIJA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/020_lituanie_f.webp"
+      },
+      "joueur": {
+        "nom": "Lukas",
+        "nom_ascii": "LUKAS",
+        "style": 1,
+        "archetype": 3,
+        "pt": 121,
+        "tr": 94,
+        "portrait_file": "portraits/020_lituanie_m.webp"
+      }
+    },
+    {
+      "id": 20,
+      "num": 21,
+      "nom": "Luxembourg",
+      "nom_ascii": "LUXEMBOURG",
+      "slug": "luxembourg",
+      "iso3": "LUX",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ea141d",
+          "#ffffff",
+          "#00a1de"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Luxembourg panoramic terrace overlooking stone viaduct arches, forested valley, slate-roofed towers, and a manicured gravel park court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/021_luxembourg.webp",
+      "abords_file": "abords/021_luxembourg.webp",
+      "hymne_file": "hymnes/021_luxembourg.mp3",
+      "joueuse": {
+        "nom": "Claire",
+        "nom_ascii": "CLAIRE",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/021_luxembourg_f.webp"
+      },
+      "joueur": {
+        "nom": "Noah",
+        "nom_ascii": "NOAH",
+        "style": 2,
+        "archetype": 3,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/021_luxembourg_m.webp"
+      }
+    },
+    {
+      "id": 21,
+      "num": 22,
+      "nom": "Monaco",
+      "nom_ascii": "MONACO",
+      "slug": "monaco",
+      "iso3": "MCO",
+      "continent": 0,
+      "sol": 0,
+      "force": 5,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#ce1126",
+          "#ffffff",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a glamorous sunlit Monaco harbourside terrace overlooking Port Hercule, white yachts, Riviera cliffs, palms, Belle Époque palace, and an immaculate ochre court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/022_monaco.webp",
+      "abords_file": "abords/022_monaco.webp",
+      "hymne_file": "hymnes/022_monaco.mp3",
+      "joueuse": {
+        "nom": "Camille",
+        "nom_ascii": "CAMILLE",
+        "style": 1,
+        "archetype": 0,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/022_monaco_f.webp"
+      },
+      "joueur": {
+        "nom": "Léo",
+        "nom_ascii": "LEO",
+        "style": 0,
+        "archetype": 1,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/022_monaco_m.webp"
+      }
+    },
+    {
+      "id": 22,
+      "num": 23,
+      "nom": "Norvège",
+      "nom_ascii": "NORVEGE",
+      "slug": "norvege",
+      "iso3": "NOR",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "cross",
+        "colors": [
+          "#ba0c2f",
+          "#00205b",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a crisp sunlit Norwegian fjord waterfront with colorful wooden Bryggen houses, dramatic steep green mountains and waterfalls, and a pale gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/023_norvege.webp",
+      "abords_file": "abords/023_norvege.webp",
+      "hymne_file": "hymnes/023_norvege.mp3",
+      "joueuse": {
+        "nom": "Ingrid",
+        "nom_ascii": "INGRID",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/023_norvege_f.webp"
+      },
+      "joueur": {
+        "nom": "Henrik",
+        "nom_ascii": "HENRIK",
+        "style": 1,
+        "archetype": 3,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/023_norvege_m.webp"
+      }
+    },
+    {
+      "id": 23,
+      "num": 24,
+      "nom": "Pays-Bas",
+      "nom_ascii": "PAYS-BAS",
+      "slug": "pays_bas",
+      "iso3": "NLD",
+      "continent": 0,
+      "sol": 1,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ae1c28",
+          "#ffffff",
+          "#21468b"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a cheerful sunny Dutch canal-side square with brick gable houses, traditional wooden windmill, blooming tulip beds, and a neat gravel boulodrome, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/024_pays_bas.webp",
+      "abords_file": "abords/024_pays_bas.webp",
+      "hymne_file": "hymnes/024_pays_bas.mp3",
+      "joueuse": {
+        "nom": "Sanne",
+        "nom_ascii": "SANNE",
+        "style": 2,
+        "archetype": 0,
+        "pt": 88,
+        "tr": 88,
+        "portrait_file": "portraits/024_pays_bas_f.webp"
+      },
+      "joueur": {
+        "nom": "Daan",
+        "nom_ascii": "DAAN",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/024_pays_bas_m.webp"
+      }
+    },
+    {
+      "id": 24,
+      "num": 25,
+      "nom": "Pays de Galles",
+      "nom_ascii": "PAYS DE GALLES",
+      "slug": "pays_de_galles",
+      "iso3": "WAL",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#ffffff",
+          "#00ab39",
+          "#d30731"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Welsh valley green beneath a grand stone medieval castle with green hills, stone cottages, and a tidy gravel petanque square, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/025_pays_de_galles.webp",
+      "abords_file": "abords/025_pays_de_galles.webp",
+      "hymne_file": "hymnes/025_pays_de_galles.mp3",
+      "joueuse": {
+        "nom": "Megan",
+        "nom_ascii": "MEGAN",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/025_pays_de_galles_f.webp"
+      },
+      "joueur": {
+        "nom": "Dylan",
+        "nom_ascii": "DYLAN",
+        "style": 1,
+        "archetype": 3,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/025_pays_de_galles_m.webp"
+      }
+    },
+    {
+      "id": 25,
+      "num": 26,
+      "nom": "Pologne",
+      "nom_ascii": "POLOGNE",
+      "slug": "pologne",
+      "iso3": "POL",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#ffffff",
+          "#dc143c",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a vibrant sunny Krakow-style market square with pastel Renaissance townhouses, brick clock tower, chestnut trees, and a smooth gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/026_pologne.webp",
+      "abords_file": "abords/026_pologne.webp",
+      "hymne_file": "hymnes/026_pologne.mp3",
+      "joueuse": {
+        "nom": "Zuzanna",
+        "nom_ascii": "ZUZANNA",
+        "style": 1,
+        "archetype": 0,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/026_pologne_f.webp"
+      },
+      "joueur": {
+        "nom": "Kacper",
+        "nom_ascii": "KACPER",
+        "style": 0,
+        "archetype": 3,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/026_pologne_m.webp"
+      }
+    },
+    {
+      "id": 26,
+      "num": 27,
+      "nom": "Portugal",
+      "nom_ascii": "PORTUGAL",
+      "slug": "portugal",
+      "iso3": "PRT",
+      "continent": 0,
+      "sol": 0,
+      "force": 4,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#006600",
+          "#ff0000",
+          "#ffff00"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Lisbon hilltop miradouro square with blue-and-white azulejo tiled facades, terracotta roofs, yellow tram silhouette, jacaranda trees, and warm earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/027_portugal.webp",
+      "abords_file": "abords/027_portugal.webp",
+      "hymne_file": "hymnes/027_portugal.mp3",
+      "joueuse": {
+        "nom": "Inês",
+        "nom_ascii": "INES",
+        "style": 0,
+        "archetype": 0,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/027_portugal_f.webp"
+      },
+      "joueur": {
+        "nom": "Tiago",
+        "nom_ascii": "TIAGO",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/027_portugal_m.webp"
+      }
+    },
+    {
+      "id": 27,
+      "num": 28,
+      "nom": "Roumanie",
+      "nom_ascii": "ROUMANIE",
+      "slug": "roumanie",
+      "iso3": "ROU",
+      "continent": 0,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#002b7f",
+          "#fcd116",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Transylvanian plaza at the foot of the Carpathian mountains with colorful Saxon houses, medieval clock tower, linden trees, and golden earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/028_roumanie.webp",
+      "abords_file": "abords/028_roumanie.webp",
+      "hymne_file": "hymnes/028_roumanie.mp3",
+      "joueuse": {
+        "nom": "Maria",
+        "nom_ascii": "MARIA",
+        "style": 2,
+        "archetype": 0,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/028_roumanie_f.webp"
+      },
+      "joueur": {
+        "nom": "Andrei",
+        "nom_ascii": "ANDREI",
+        "style": 1,
+        "archetype": 3,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/028_roumanie_m.webp"
+      }
+    },
+    {
+      "id": 28,
+      "num": 29,
+      "nom": "Russie",
+      "nom_ascii": "RUSSIE",
+      "slug": "russie",
+      "iso3": "RUS",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ffffff",
+          "#0039a6",
+          "#d52b1e"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a bright sunlit Moscow park esplanade with colorful onion-domed cathedral silhouettes in the distance, birch groves, ornate wrought iron benches, and a wide gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/029_russie.webp",
+      "abords_file": "abords/029_russie.webp",
+      "hymne_file": "hymnes/029_russie.mp3",
+      "joueuse": {
+        "nom": "Anastasia",
+        "nom_ascii": "ANASTASIA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/029_russie_f.webp"
+      },
+      "joueur": {
+        "nom": "Dmitri",
+        "nom_ascii": "DMITRI",
+        "style": 1,
+        "archetype": 3,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/029_russie_m.webp"
+      }
+    },
+    {
+      "id": 29,
+      "num": 30,
+      "nom": "Saint-Marin",
+      "nom_ascii": "SAINT-MARIN",
+      "slug": "saint_marin",
+      "iso3": "SMR",
+      "continent": 0,
+      "sol": 0,
+      "force": 2,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#ffffff",
+          "#5eb6e4",
+          "#d4af37"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny cliffside piazza in San Marino beneath medieval stone fortress towers perched on Mount Titano, cypress trees, panoramic hills, and ochre earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/030_saint_marin.webp",
+      "abords_file": "abords/030_saint_marin.webp",
+      "hymne_file": "hymnes/030_saint_marin.mp3",
+      "joueuse": {
+        "nom": "Chiara",
+        "nom_ascii": "CHIARA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/030_saint_marin_f.webp"
+      },
+      "joueur": {
+        "nom": "Luca",
+        "nom_ascii": "LUCA",
+        "style": 2,
+        "archetype": 1,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/030_saint_marin_m.webp"
+      }
+    },
+    {
+      "id": 30,
+      "num": 31,
+      "nom": "Serbie",
+      "nom_ascii": "SERBIE",
+      "slug": "serbie",
+      "iso3": "SRB",
+      "continent": 0,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#c6363c",
+          "#0c4076",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a warm sunny Belgrade fortress park promenade overlooking the confluence of rivers, historic stone ramparts, lush chestnut trees, and compacted earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/031_serbie.webp",
+      "abords_file": "abords/031_serbie.webp",
+      "hymne_file": "hymnes/031_serbie.mp3",
+      "joueuse": {
+        "nom": "Milica",
+        "nom_ascii": "MILICA",
+        "style": 1,
+        "archetype": 0,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/031_serbie_f.webp"
+      },
+      "joueur": {
+        "nom": "Nikola",
+        "nom_ascii": "NIKOLA",
+        "style": 0,
+        "archetype": 3,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/031_serbie_m.webp"
+      }
+    },
+    {
+      "id": 31,
+      "num": 32,
+      "nom": "Slovaquie",
+      "nom_ascii": "SLOVAQUIE",
+      "slug": "slovaquie",
+      "iso3": "SVK",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ffffff",
+          "#0b4ea2",
+          "#ee1c25"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Slovak town park with a hilltop white castle, High Tatras peaks in the far distance, maple trees, and a crisp pale gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/032_slovaquie.webp",
+      "abords_file": "abords/032_slovaquie.webp",
+      "hymne_file": "hymnes/032_slovaquie.mp3",
+      "joueuse": {
+        "nom": "Ema",
+        "nom_ascii": "EMA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/032_slovaquie_f.webp"
+      },
+      "joueur": {
+        "nom": "Jakub",
+        "nom_ascii": "JAKUB",
+        "style": 2,
+        "archetype": 3,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/032_slovaquie_m.webp"
+      }
+    },
+    {
+      "id": 32,
+      "num": 33,
+      "nom": "Slovénie",
+      "nom_ascii": "SLOVENIE",
+      "slug": "slovenie",
+      "iso3": "SVN",
+      "continent": 0,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ffffff",
+          "#005da4",
+          "#ed1c24"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a postcard-sunny lakeside esplanade at Lake Bled with a tiny island church, clifftop castle, emerald Julian Alps, and a clean gravel petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/033_slovenie.webp",
+      "abords_file": "abords/033_slovenie.webp",
+      "hymne_file": "hymnes/033_slovenie.mp3",
+      "joueuse": {
+        "nom": "Eva",
+        "nom_ascii": "EVA",
+        "style": 2,
+        "archetype": 0,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/033_slovenie_f.webp"
+      },
+      "joueur": {
+        "nom": "Luka",
+        "nom_ascii": "LUKA",
+        "style": 0,
+        "archetype": 3,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/033_slovenie_m.webp"
+      }
+    },
+    {
+      "id": 33,
+      "num": 34,
+      "nom": "Suède",
+      "nom_ascii": "SUEDE",
+      "slug": "suede",
+      "iso3": "SWE",
+      "continent": 0,
+      "sol": 1,
+      "force": 4,
+      "flag": {
+        "layout": "cross",
+        "colors": [
+          "#006aa7",
+          "#fecc00",
+          "#006aa7"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Swedish archipelago summer park with traditional Falun-red wooden cottages, birch trees, shimmering Baltic bay, and light gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/034_suede.webp",
+      "abords_file": "abords/034_suede.webp",
+      "hymne_file": "hymnes/034_suede.mp3",
+      "joueuse": {
+        "nom": "Astrid",
+        "nom_ascii": "ASTRID",
+        "style": 1,
+        "archetype": 0,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/034_suede_f.webp"
+      },
+      "joueur": {
+        "nom": "Erik",
+        "nom_ascii": "ERIK",
+        "style": 0,
+        "archetype": 3,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/034_suede_m.webp"
+      }
+    },
+    {
+      "id": 34,
+      "num": 35,
+      "nom": "Suisse",
+      "nom_ascii": "SUISSE",
+      "slug": "suisse",
+      "iso3": "CHE",
+      "continent": 0,
+      "sol": 1,
+      "force": 5,
+      "flag": {
+        "layout": "cross",
+        "colors": [
+          "#ff0000",
+          "#ffffff",
+          "#ff0000"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant Swiss lakeside promenade by Lake Geneva with snow-capped Alps, flower-decked wooden chalets, weeping willows, and immaculate pale gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/035_suisse.webp",
+      "abords_file": "abords/035_suisse.webp",
+      "hymne_file": "hymnes/035_suisse.mp3",
+      "joueuse": {
+        "nom": "Léa",
+        "nom_ascii": "LEA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/035_suisse_f.webp"
+      },
+      "joueur": {
+        "nom": "Yann",
+        "nom_ascii": "YANN",
+        "style": 1,
+        "archetype": 1,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/035_suisse_m.webp"
+      }
+    },
+    {
+      "id": 35,
+      "num": 36,
+      "nom": "Tchéquie",
+      "nom_ascii": "TCHEQUIE",
+      "slug": "tchequie",
+      "iso3": "CZE",
+      "continent": 0,
+      "sol": 1,
+      "force": 4,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#ffffff",
+          "#d7141a",
+          "#11457e"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Prague riverside park overlooking terracotta rooftops, Gothic bridge towers, lush linden trees, and a smooth gravel petanque square, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/036_tchequie.webp",
+      "abords_file": "abords/036_tchequie.webp",
+      "hymne_file": "hymnes/036_tchequie.mp3",
+      "joueuse": {
+        "nom": "Tereza",
+        "nom_ascii": "TEREZA",
+        "style": 2,
+        "archetype": 0,
+        "pt": 88,
+        "tr": 88,
+        "portrait_file": "portraits/036_tchequie_f.webp"
+      },
+      "joueur": {
+        "nom": "Tomáš",
+        "nom_ascii": "TOMAS",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/036_tchequie_m.webp"
+      }
+    },
+    {
+      "id": 36,
+      "num": 37,
+      "nom": "Turquie",
+      "nom_ascii": "TURQUIE",
+      "slug": "turquie",
+      "iso3": "TUR",
+      "continent": 2,
+      "sol": 0,
+      "force": 4,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#e30a17",
+          "#ffffff",
+          "#e30a17"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant sunlit Istanbul Bosphorus terrace with graceful domed mosques and slender minarets across the blue strait, cypress trees, tea awnings, and golden earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/037_turquie.webp",
+      "abords_file": "abords/037_turquie.webp",
+      "hymne_file": "hymnes/037_turquie.mp3",
+      "joueuse": {
+        "nom": "Elif",
+        "nom_ascii": "ELIF",
+        "style": 1,
+        "archetype": 0,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/037_turquie_f.webp"
+      },
+      "joueur": {
+        "nom": "Kerem",
+        "nom_ascii": "KEREM",
+        "style": 0,
+        "archetype": 2,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/037_turquie_m.webp"
+      }
+    },
+    {
+      "id": 37,
+      "num": 38,
+      "nom": "Ukraine",
+      "nom_ascii": "UKRAINE",
+      "slug": "ukraine",
+      "iso3": "UKR",
+      "continent": 0,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#005bbb",
+          "#ffd500",
+          "#005bbb"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny golden-domed Kyiv hillside park framed by chestnut trees, sunflower beds, bright blue sky, and a warm compacted earth petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/038_ukraine.webp",
+      "abords_file": "abords/038_ukraine.webp",
+      "hymne_file": "hymnes/038_ukraine.mp3",
+      "joueuse": {
+        "nom": "Olena",
+        "nom_ascii": "OLENA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/038_ukraine_f.webp"
+      },
+      "joueur": {
+        "nom": "Taras",
+        "nom_ascii": "TARAS",
+        "style": 1,
+        "archetype": 3,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/038_ukraine_m.webp"
+      }
+    },
+    {
+      "id": 38,
+      "num": 39,
+      "nom": "Algérie",
+      "nom_ascii": "ALGERIE",
+      "slug": "algerie",
+      "iso3": "DZA",
+      "continent": 1,
+      "sol": 0,
+      "force": 5,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#006233",
+          "#ffffff",
+          "#d21034"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant Mediterranean Algiers whitewashed Casbah terrace overlooking the turquoise bay, bougainvillea vines, palm trees, Moorish arches, and warm sunlit earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/039_algerie.webp",
+      "abords_file": "abords/039_algerie.webp",
+      "hymne_file": "hymnes/039_algerie.mp3",
+      "joueuse": {
+        "nom": "Yasmine",
+        "nom_ascii": "YASMINE",
+        "style": 0,
+        "archetype": 4,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/039_algerie_f.webp"
+      },
+      "joueur": {
+        "nom": "Karim",
+        "nom_ascii": "KARIM",
+        "style": 1,
+        "archetype": 2,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/039_algerie_m.webp"
+      }
+    },
+    {
+      "id": 39,
+      "num": 40,
+      "nom": "Bénin",
+      "nom_ascii": "BENIN",
+      "slug": "benin",
+      "iso3": "BEN",
+      "continent": 1,
+      "sol": 3,
+      "force": 5,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#008751",
+          "#fcd116",
+          "#e8112d"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lively sunny Cotonou esplanade with colorful painted market canopies, coconut palms, warm ochre architecture, coastal breeze, and reddish laterite petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/040_benin.webp",
+      "abords_file": "abords/040_benin.webp",
+      "hymne_file": "hymnes/040_benin.mp3",
+      "joueuse": {
+        "nom": "Laïmath",
+        "nom_ascii": "LAIMATH",
+        "style": 1,
+        "archetype": 4,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/040_benin_f.webp"
+      },
+      "joueur": {
+        "nom": "Marcel",
+        "nom_ascii": "MARCEL",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/040_benin_m.webp"
+      }
+    },
+    {
+      "id": 40,
+      "num": 41,
+      "nom": "Burkina Faso",
+      "nom_ascii": "BURKINA FASO",
+      "slug": "burkina_faso",
+      "iso3": "BFA",
+      "continent": 1,
+      "sol": 3,
+      "force": 4,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#ef2b2d",
+          "#009e49",
+          "#fcd116"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Ouagadougou Sahelian plaza with sculptural mud-brick arches, mango and baobab trees, warm terracotta walls, and rich reddish-ochre laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/041_burkina_faso.webp",
+      "abords_file": "abords/041_burkina_faso.webp",
+      "hymne_file": "hymnes/041_burkina_faso.mp3",
+      "joueuse": {
+        "nom": "Aminata",
+        "nom_ascii": "AMINATA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/041_burkina_faso_f.webp"
+      },
+      "joueur": {
+        "nom": "Issa",
+        "nom_ascii": "ISSA",
+        "style": 0,
+        "archetype": 2,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/041_burkina_faso_m.webp"
+      }
+    },
+    {
+      "id": 41,
+      "num": 42,
+      "nom": "Cameroun",
+      "nom_ascii": "CAMEROUN",
+      "slug": "cameroun",
+      "iso3": "CMR",
+      "continent": 1,
+      "sol": 3,
+      "force": 4,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#007a5e",
+          "#ce1126",
+          "#fcd116"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lush sunny Yaoundé hillside square with tropical palm trees, colorful market stalls, green rolling hills in the distance, and warm red-ochre laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/042_cameroun.webp",
+      "abords_file": "abords/042_cameroun.webp",
+      "hymne_file": "hymnes/042_cameroun.mp3",
+      "joueuse": {
+        "nom": "Clarisse",
+        "nom_ascii": "CLARISSE",
+        "style": 2,
+        "archetype": 4,
+        "pt": 88,
+        "tr": 88,
+        "portrait_file": "portraits/042_cameroun_f.webp"
+      },
+      "joueur": {
+        "nom": "Samuel",
+        "nom_ascii": "SAMUEL",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/042_cameroun_m.webp"
+      }
+    },
+    {
+      "id": 42,
+      "num": 43,
+      "nom": "Comores",
+      "nom_ascii": "COMORES",
+      "slug": "comores",
+      "iso3": "COM",
+      "continent": 1,
+      "sol": 2,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#3d8e33",
+          "#ffc61e",
+          "#3a75c4"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Comoros island beachfront square in Moroni with white coral-stone arches, coconut palms, volcanic peak behind, turquoise lagoon, and bright sandy court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/043_comores.webp",
+      "abords_file": "abords/043_comores.webp",
+      "hymne_file": "hymnes/043_comores.mp3",
+      "joueuse": {
+        "nom": "Nadia",
+        "nom_ascii": "NADIA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/043_comores_f.webp"
+      },
+      "joueur": {
+        "nom": "Said",
+        "nom_ascii": "SAID",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/043_comores_m.webp"
+      }
+    },
+    {
+      "id": 43,
+      "num": 44,
+      "nom": "Congo",
+      "nom_ascii": "CONGO",
+      "slug": "congo",
+      "iso3": "COG",
+      "continent": 1,
+      "sol": 3,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#009543",
+          "#fbde4a",
+          "#dc241f"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Brazzaville riverside promenade beside the mighty Congo river, towering palm trees, vibrant colonial ochre facades, and warm laterite earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/044_congo.webp",
+      "abords_file": "abords/044_congo.webp",
+      "hymne_file": "hymnes/044_congo.mp3",
+      "joueuse": {
+        "nom": "Grâce",
+        "nom_ascii": "GRACE",
+        "style": 0,
+        "archetype": 4,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/044_congo_f.webp"
+      },
+      "joueur": {
+        "nom": "Serge",
+        "nom_ascii": "SERGE",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/044_congo_m.webp"
+      }
+    },
+    {
+      "id": 44,
+      "num": 45,
+      "nom": "Côte d'Ivoire",
+      "nom_ascii": "COTE D'IVOIRE",
+      "slug": "cote_d_ivoire",
+      "iso3": "CIV",
+      "continent": 1,
+      "sol": 3,
+      "force": 5,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#f77f00",
+          "#ffffff",
+          "#009e60"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Abidjan lagoon-side esplanade with flamboyant flowering trees, modern skyline across the water, colorful umbrellas, and warm laterite courtyard, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/045_cote_d_ivoire.webp",
+      "abords_file": "abords/045_cote_d_ivoire.webp",
+      "hymne_file": "hymnes/045_cote_d_ivoire.mp3",
+      "joueuse": {
+        "nom": "Aya",
+        "nom_ascii": "AYA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/045_cote_d_ivoire_f.webp"
+      },
+      "joueur": {
+        "nom": "Kouadio",
+        "nom_ascii": "KOUADIO",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/045_cote_d_ivoire_m.webp"
+      }
+    },
+    {
+      "id": 45,
+      "num": 46,
+      "nom": "Djibouti",
+      "nom_ascii": "DJIBOUTI",
+      "slug": "djibouti",
+      "iso3": "DJI",
+      "continent": 1,
+      "sol": 2,
+      "force": 2,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#6ab2e7",
+          "#12ad2b",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a bright sunlit Djibouti Red Sea harbour plaza with white Moorish arcades, date palms, shimmering blue bay, and pale compacted coastal sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/046_djibouti.webp",
+      "abords_file": "abords/046_djibouti.webp",
+      "hymne_file": "hymnes/046_djibouti.mp3",
+      "joueuse": {
+        "nom": "Halima",
+        "nom_ascii": "HALIMA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/046_djibouti_f.webp"
+      },
+      "joueur": {
+        "nom": "Hassan",
+        "nom_ascii": "HASSAN",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/046_djibouti_m.webp"
+      }
+    },
+    {
+      "id": 46,
+      "num": 47,
+      "nom": "Égypte",
+      "nom_ascii": "EGYPTE",
+      "slug": "egypte",
+      "iso3": "EGY",
+      "continent": 1,
+      "sol": 2,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ce1126",
+          "#ffffff",
+          "#111111"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a golden sunlit Giza plateau promenade with distant iconic pyramids under a clear azure sky, date palms, sandstone walls, and compacted golden sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/047_egypte.webp",
+      "abords_file": "abords/047_egypte.webp",
+      "hymne_file": "hymnes/047_egypte.mp3",
+      "joueuse": {
+        "nom": "Nour",
+        "nom_ascii": "NOUR",
+        "style": 2,
+        "archetype": 4,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/047_egypte_f.webp"
+      },
+      "joueur": {
+        "nom": "Omar",
+        "nom_ascii": "OMAR",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/047_egypte_m.webp"
+      }
+    },
+    {
+      "id": 47,
+      "num": 48,
+      "nom": "Gabon",
+      "nom_ascii": "GABON",
+      "slug": "gabon",
+      "iso3": "GAB",
+      "continent": 1,
+      "sol": 3,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#009e60",
+          "#fcd116",
+          "#3a75c4"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lush tropical Libreville seafront boulevard framed by equatorial rainforest palms, warm ochre pavilions, Atlantic horizon, and reddish laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/048_gabon.webp",
+      "abords_file": "abords/048_gabon.webp",
+      "hymne_file": "hymnes/048_gabon.mp3",
+      "joueuse": {
+        "nom": "Mireille",
+        "nom_ascii": "MIREILLE",
+        "style": 0,
+        "archetype": 4,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/048_gabon_f.webp"
+      },
+      "joueur": {
+        "nom": "Brice",
+        "nom_ascii": "BRICE",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/048_gabon_m.webp"
+      }
+    },
+    {
+      "id": 48,
+      "num": 49,
+      "nom": "Guinée",
+      "nom_ascii": "GUINEE",
+      "slug": "guinee",
+      "iso3": "GIN",
+      "continent": 1,
+      "sol": 3,
+      "force": 3,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#ce1126",
+          "#fcd116",
+          "#009460"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Fouta Djallon highland village square in Guinea with lush green plateaus, mango trees, warm ochre walls, and reddish laterite petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/049_guinee.webp",
+      "abords_file": "abords/049_guinee.webp",
+      "hymne_file": "hymnes/049_guinee.mp3",
+      "joueuse": {
+        "nom": "Fatoumata",
+        "nom_ascii": "FATOUMATA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/049_guinee_f.webp"
+      },
+      "joueur": {
+        "nom": "Mamadou",
+        "nom_ascii": "MAMADOU",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/049_guinee_m.webp"
+      }
+    },
+    {
+      "id": 49,
+      "num": 50,
+      "nom": "Libye",
+      "nom_ascii": "LIBYE",
+      "slug": "libye",
+      "iso3": "LBY",
+      "continent": 1,
+      "sol": 2,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#e70013",
+          "#111111",
+          "#239e46"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Mediterranean coastal square near ancient Roman stone columns of Leptis Magna, palm trees, turquoise sea, and golden sand-earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/050_libye.webp",
+      "abords_file": "abords/050_libye.webp",
+      "hymne_file": "hymnes/050_libye.mp3",
+      "joueuse": {
+        "nom": "Salma",
+        "nom_ascii": "SALMA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/050_libye_f.webp"
+      },
+      "joueur": {
+        "nom": "Tariq",
+        "nom_ascii": "TARIQ",
+        "style": 2,
+        "archetype": 2,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/050_libye_m.webp"
+      }
+    },
+    {
+      "id": 50,
+      "num": 51,
+      "nom": "Madagascar",
+      "nom_ascii": "MADAGASCAR",
+      "slug": "madagascar",
+      "iso3": "MDG",
+      "continent": 1,
+      "sol": 3,
+      "force": 5,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#ffffff",
+          "#fc3d32",
+          "#007e3a"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a breathtaking sunlit Madagascar highland square framed by towering majestic baobab trees, traditional red-brick Antananarivo houses with wooden verandas, and rich red laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/051_madagascar.webp",
+      "abords_file": "abords/051_madagascar.webp",
+      "hymne_file": "hymnes/051_madagascar.mp3",
+      "joueuse": {
+        "nom": "Fanja",
+        "nom_ascii": "FANJA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/051_madagascar_f.webp"
+      },
+      "joueur": {
+        "nom": "Tiana",
+        "nom_ascii": "TIANA",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/051_madagascar_m.webp"
+      }
+    },
+    {
+      "id": 51,
+      "num": 52,
+      "nom": "Mali",
+      "nom_ascii": "MALI",
+      "slug": "mali",
+      "iso3": "MLI",
+      "continent": 1,
+      "sol": 3,
+      "force": 4,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#14b53a",
+          "#fcd116",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a warm golden sunlit Malian plaza inspired by Djenné with iconic Sahelian adobe mud-brick towers, acacia trees, woven awnings, and rich ochre laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/052_mali.webp",
+      "abords_file": "abords/052_mali.webp",
+      "hymne_file": "hymnes/052_mali.mp3",
+      "joueuse": {
+        "nom": "Kadiatou",
+        "nom_ascii": "KADIATOU",
+        "style": 0,
+        "archetype": 4,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/052_mali_f.webp"
+      },
+      "joueur": {
+        "nom": "Moussa",
+        "nom_ascii": "MOUSSA",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/052_mali_m.webp"
+      }
+    },
+    {
+      "id": 52,
+      "num": 53,
+      "nom": "Maurice",
+      "nom_ascii": "MAURICE",
+      "slug": "maurice",
+      "iso3": "MUS",
+      "continent": 1,
+      "sol": 2,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ea2839",
+          "#1a206d",
+          "#00a551"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant Mauritius tropical lagoon esplanade with dramatic Le Morne emerald mountain peak, coconut palms, Creole wooden pavilions, and bright compacted sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/053_maurice.webp",
+      "abords_file": "abords/053_maurice.webp",
+      "hymne_file": "hymnes/053_maurice.mp3",
+      "joueuse": {
+        "nom": "Priya",
+        "nom_ascii": "PRIYA",
+        "style": 2,
+        "archetype": 4,
+        "pt": 88,
+        "tr": 88,
+        "portrait_file": "portraits/053_maurice_f.webp"
+      },
+      "joueur": {
+        "nom": "Kévin",
+        "nom_ascii": "KEVIN",
+        "style": 0,
+        "archetype": 2,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/053_maurice_m.webp"
+      }
+    },
+    {
+      "id": 53,
+      "num": 54,
+      "nom": "Mauritanie",
+      "nom_ascii": "MAURITANIE",
+      "slug": "mauritanie",
+      "iso3": "MRT",
+      "continent": 1,
+      "sol": 2,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#d01c1f",
+          "#00a95c",
+          "#ffd700"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a golden sunlit Nouakchott oasis plaza with Saharan dunes on the horizon, whitewashed courtyard arches, date palms, and compacted desert sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/054_mauritanie.webp",
+      "abords_file": "abords/054_mauritanie.webp",
+      "hymne_file": "hymnes/054_mauritanie.mp3",
+      "joueuse": {
+        "nom": "Mariem",
+        "nom_ascii": "MARIEM",
+        "style": 0,
+        "archetype": 4,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/054_mauritanie_f.webp"
+      },
+      "joueur": {
+        "nom": "Ahmed",
+        "nom_ascii": "AHMED",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/054_mauritanie_m.webp"
+      }
+    },
+    {
+      "id": 54,
+      "num": 55,
+      "nom": "Maroc",
+      "nom_ascii": "MAROC",
+      "slug": "maroc",
+      "iso3": "MAR",
+      "continent": 1,
+      "sol": 0,
+      "force": 5,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#c1272d",
+          "#006233",
+          "#c1272d"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sumptuous sunlit Marrakech ochre square with a graceful minaret tower, horseshoe arches, lush palm trees, Atlas mountains behind, and warm terracotta earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/055_maroc.webp",
+      "abords_file": "abords/055_maroc.webp",
+      "hymne_file": "hymnes/055_maroc.mp3",
+      "joueuse": {
+        "nom": "Salma",
+        "nom_ascii": "SALMA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/055_maroc_f.webp"
+      },
+      "joueur": {
+        "nom": "Youssef",
+        "nom_ascii": "YOUSSEF",
+        "style": 1,
+        "archetype": 2,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/055_maroc_m.webp"
+      }
+    },
+    {
+      "id": 55,
+      "num": 56,
+      "nom": "Niger",
+      "nom_ascii": "NIGER",
+      "slug": "niger",
+      "iso3": "NER",
+      "continent": 1,
+      "sol": 3,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#e05206",
+          "#ffffff",
+          "#0db02b"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a warm sunlit Niamey Sahelian courtyard with sculptural earthen banco architecture, shade-giving neem trees, Niger river glint, and warm laterite earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/056_niger.webp",
+      "abords_file": "abords/056_niger.webp",
+      "hymne_file": "hymnes/056_niger.mp3",
+      "joueuse": {
+        "nom": "Aïcha",
+        "nom_ascii": "AICHA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/056_niger_f.webp"
+      },
+      "joueur": {
+        "nom": "Oumarou",
+        "nom_ascii": "OUMAROU",
+        "style": 2,
+        "archetype": 2,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/056_niger_m.webp"
+      }
+    },
+    {
+      "id": 56,
+      "num": 57,
+      "nom": "Ouganda",
+      "nom_ascii": "OUGANDA",
+      "slug": "ouganda",
+      "iso3": "UGA",
+      "continent": 1,
+      "sol": 3,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#111111",
+          "#fcdc04",
+          "#d90000"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lush green sunlit Lake Victoria shore park in Entebbe with tropical acacia trees, blooming hibiscus, sparkling lake waters, and rich red laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/057_ouganda.webp",
+      "abords_file": "abords/057_ouganda.webp",
+      "hymne_file": "hymnes/057_ouganda.mp3",
+      "joueuse": {
+        "nom": "Grace",
+        "nom_ascii": "GRACE",
+        "style": 2,
+        "archetype": 4,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/057_ouganda_f.webp"
+      },
+      "joueur": {
+        "nom": "David",
+        "nom_ascii": "DAVID",
+        "style": 0,
+        "archetype": 2,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/057_ouganda_m.webp"
+      }
+    },
+    {
+      "id": 57,
+      "num": 58,
+      "nom": "République Centrafricaine",
+      "nom_ascii": "CENTRAFRIQUE",
+      "slug": "republique_centrafricaine",
+      "iso3": "CAF",
+      "continent": 1,
+      "sol": 3,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#003082",
+          "#ffffff",
+          "#289728"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a warm sunlit Bangui riverside clearing framed by emerald tropical hills, cascading misty waterfall in the distance, palm trees, and red laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/058_republique_centrafricaine.webp",
+      "abords_file": "abords/058_republique_centrafricaine.webp",
+      "hymne_file": "hymnes/058_republique_centrafricaine.mp3",
+      "joueuse": {
+        "nom": "Estelle",
+        "nom_ascii": "ESTELLE",
+        "style": 0,
+        "archetype": 4,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/058_republique_centrafricaine_f.webp"
+      },
+      "joueur": {
+        "nom": "Jean",
+        "nom_ascii": "JEAN",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/058_republique_centrafricaine_m.webp"
+      }
+    },
+    {
+      "id": 58,
+      "num": 59,
+      "nom": "République Démocratique du Congo",
+      "nom_ascii": "RD CONGO",
+      "slug": "republique_democratique_du_congo",
+      "iso3": "COD",
+      "continent": 1,
+      "sol": 3,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#007fff",
+          "#f7d618",
+          "#ce1021"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a vibrant sunny Kinshasa boulevard park overlooking the wide Congo river, tropical palms, warm ochre pavilions, and reddish-ochre laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/059_republique_democratique_du_congo.webp",
+      "abords_file": "abords/059_republique_democratique_du_congo.webp",
+      "hymne_file": "hymnes/059_republique_democratique_du_congo.mp3",
+      "joueuse": {
+        "nom": "Chantal",
+        "nom_ascii": "CHANTAL",
+        "style": 1,
+        "archetype": 4,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/059_republique_democratique_du_congo_f.webp"
+      },
+      "joueur": {
+        "nom": "Patrick",
+        "nom_ascii": "PATRICK",
+        "style": 0,
+        "archetype": 2,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/059_republique_democratique_du_congo_m.webp"
+      }
+    },
+    {
+      "id": 59,
+      "num": 60,
+      "nom": "Sénégal",
+      "nom_ascii": "SENEGAL",
+      "slug": "senegal",
+      "iso3": "SEN",
+      "continent": 1,
+      "sol": 3,
+      "force": 5,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#00853f",
+          "#fdef42",
+          "#e31b23"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a vibrant sunny West African public square in Dakar (Place des Baobabs) with majestic sculptural baobab trees, warm ochre colonial buildings with turquoise shutters, colorful wax awnings, and reddish-ochre laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/060_senegal.webp",
+      "abords_file": "abords/060_senegal.webp",
+      "hymne_file": "hymnes/060_senegal.mp3",
+      "joueuse": {
+        "nom": "Amina",
+        "nom_ascii": "AMINA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 115,
+        "tr": 75,
+        "portrait_file": "portraits/060_senegal_f.webp"
+      },
+      "joueur": {
+        "nom": "Ibrahima",
+        "nom_ascii": "IBRAHIMA",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/060_senegal_m.webp"
+      }
+    },
+    {
+      "id": 60,
+      "num": 61,
+      "nom": "Seychelles",
+      "nom_ascii": "SEYCHELLES",
+      "slug": "seychelles",
+      "iso3": "SYC",
+      "continent": 1,
+      "sol": 2,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#003f87",
+          "#fcd856",
+          "#d62828"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a paradise sunlit Seychelles coastal terrace with iconic giant sculpted granite boulders, turquoise Indian Ocean cove, coconut palms, and bright coral sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/061_seychelles.webp",
+      "abords_file": "abords/061_seychelles.webp",
+      "hymne_file": "hymnes/061_seychelles.mp3",
+      "joueuse": {
+        "nom": "Mélanie",
+        "nom_ascii": "MELANIE",
+        "style": 0,
+        "archetype": 4,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/061_seychelles_f.webp"
+      },
+      "joueur": {
+        "nom": "Daniel",
+        "nom_ascii": "DANIEL",
+        "style": 2,
+        "archetype": 2,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/061_seychelles_m.webp"
+      }
+    },
+    {
+      "id": 61,
+      "num": 62,
+      "nom": "Tchad",
+      "nom_ascii": "TCHAD",
+      "slug": "tchad",
+      "iso3": "TCD",
+      "continent": 1,
+      "sol": 3,
+      "force": 3,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#002664",
+          "#fecb00",
+          "#c60c30"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a warm sunlit Sahelian square in N'Djamena with warm sandstone arcades, shade acacias, desert sun glow, and compacted ochre-red laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/062_tchad.webp",
+      "abords_file": "abords/062_tchad.webp",
+      "hymne_file": "hymnes/062_tchad.mp3",
+      "joueuse": {
+        "nom": "Hawa",
+        "nom_ascii": "HAWA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/062_tchad_f.webp"
+      },
+      "joueur": {
+        "nom": "Mahamat",
+        "nom_ascii": "MAHAMAT",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/062_tchad_m.webp"
+      }
+    },
+    {
+      "id": 62,
+      "num": 63,
+      "nom": "Togo",
+      "nom_ascii": "TOGO",
+      "slug": "togo",
+      "iso3": "TGO",
+      "continent": 1,
+      "sol": 3,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#006a4e",
+          "#ffce00",
+          "#d21034"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Togolese courtyard inspired by Lomé and Koutammakou with distinctive earthen turret houses, swaying coconut palms, colorful awnings, and warm laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/063_togo.webp",
+      "abords_file": "abords/063_togo.webp",
+      "hymne_file": "hymnes/063_togo.mp3",
+      "joueuse": {
+        "nom": "Akossiwa",
+        "nom_ascii": "AKOSSIWA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/063_togo_f.webp"
+      },
+      "joueur": {
+        "nom": "Koffi",
+        "nom_ascii": "KOFFI",
+        "style": 0,
+        "archetype": 2,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/063_togo_m.webp"
+      }
+    },
+    {
+      "id": 63,
+      "num": 64,
+      "nom": "Tunisie",
+      "nom_ascii": "TUNISIE",
+      "slug": "tunisie",
+      "iso3": "TUN",
+      "continent": 1,
+      "sol": 0,
+      "force": 5,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#e70013",
+          "#ffffff",
+          "#e70013"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a dazzling sunlit Sidi Bou Saïd Mediterranean plaza with crisp whitewashed walls, vivid cobalt-blue doors and shutters, bougainvillea, blue sea view, and golden earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/064_tunisie.webp",
+      "abords_file": "abords/064_tunisie.webp",
+      "hymne_file": "hymnes/064_tunisie.mp3",
+      "joueuse": {
+        "nom": "Inès",
+        "nom_ascii": "INES",
+        "style": 0,
+        "archetype": 4,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/064_tunisie_f.webp"
+      },
+      "joueur": {
+        "nom": "Mehdi",
+        "nom_ascii": "MEHDI",
+        "style": 1,
+        "archetype": 2,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/064_tunisie_m.webp"
+      }
+    },
+    {
+      "id": 64,
+      "num": 65,
+      "nom": "Zambie",
+      "nom_ascii": "ZAMBIE",
+      "slug": "zambie",
+      "iso3": "ZMB",
+      "continent": 1,
+      "sol": 3,
+      "force": 2,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#198a00",
+          "#ef7d00",
+          "#de2010"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Zambian parkland terrace near Victoria Falls with rising golden waterfall mist in the background, lush acacia trees, and warm reddish laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/065_zambie.webp",
+      "abords_file": "abords/065_zambie.webp",
+      "hymne_file": "hymnes/065_zambie.mp3",
+      "joueuse": {
+        "nom": "Chanda",
+        "nom_ascii": "CHANDA",
+        "style": 2,
+        "archetype": 4,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/065_zambie_f.webp"
+      },
+      "joueur": {
+        "nom": "Kelvin",
+        "nom_ascii": "KELVIN",
+        "style": 0,
+        "archetype": 2,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/065_zambie_m.webp"
+      }
+    },
+    {
+      "id": 65,
+      "num": 66,
+      "nom": "Afghanistan",
+      "nom_ascii": "AFGHANISTAN",
+      "slug": "afghanistan",
+      "iso3": "AFG",
+      "continent": 2,
+      "sol": 0,
+      "force": 2,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#111111",
+          "#d32011",
+          "#007a36"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a serene sunlit Afghan mountain garden courtyard with turquoise-tiled archways, poplar trees, Hindu Kush snow-dusted peaks behind, and warm compacted earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/066_afghanistan.webp",
+      "abords_file": "abords/066_afghanistan.webp",
+      "hymne_file": "hymnes/066_afghanistan.mp3",
+      "joueuse": {
+        "nom": "Laila",
+        "nom_ascii": "LAILA",
+        "style": 0,
+        "archetype": 5,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/066_afghanistan_f.webp"
+      },
+      "joueur": {
+        "nom": "Farid",
+        "nom_ascii": "FARID",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/066_afghanistan_m.webp"
+      }
+    },
+    {
+      "id": 66,
+      "num": 67,
+      "nom": "Bangladesh",
+      "nom_ascii": "BANGLADESH",
+      "slug": "bangladesh",
+      "iso3": "BGD",
+      "continent": 2,
+      "sol": 4,
+      "force": 2,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#006a4e",
+          "#f42a41",
+          "#006a4e"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lush sunlit Bengali riverside garden with red-brick Mughal pavilions, banyan trees, green river delta landscape, and pale compacted sandstone court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/067_bangladesh.webp",
+      "abords_file": "abords/067_bangladesh.webp",
+      "hymne_file": "hymnes/067_bangladesh.mp3",
+      "joueuse": {
+        "nom": "Nusrat",
+        "nom_ascii": "NUSRAT",
+        "style": 0,
+        "archetype": 5,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/067_bangladesh_f.webp"
+      },
+      "joueur": {
+        "nom": "Rafiq",
+        "nom_ascii": "RAFIQ",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/067_bangladesh_m.webp"
+      }
+    },
+    {
+      "id": 67,
+      "num": 68,
+      "nom": "Brunei",
+      "nom_ascii": "BRUNEI",
+      "slug": "brunei",
+      "iso3": "BRN",
+      "continent": 2,
+      "sol": 4,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#f7e017",
+          "#ffffff",
+          "#111111"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant sunlit Brunei waterfront esplanade with gleaming golden-domed mosque across the water, wooden stilt pavilions, tropical palms, and pale stone-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/068_brunei.webp",
+      "abords_file": "abords/068_brunei.webp",
+      "hymne_file": "hymnes/068_brunei.mp3",
+      "joueuse": {
+        "nom": "Nurul",
+        "nom_ascii": "NURUL",
+        "style": 2,
+        "archetype": 5,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/068_brunei_f.webp"
+      },
+      "joueur": {
+        "nom": "Aziz",
+        "nom_ascii": "AZIZ",
+        "style": 0,
+        "archetype": 2,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/068_brunei_m.webp"
+      }
+    },
+    {
+      "id": 68,
+      "num": 69,
+      "nom": "Cambodge",
+      "nom_ascii": "CAMBODGE",
+      "slug": "cambodge",
+      "iso3": "KHM",
+      "continent": 2,
+      "sol": 4,
+      "force": 5,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#032ea1",
+          "#e00025",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a majestic sunlit Siem Reap temple esplanade with carved sandstone Khmer temple towers inspired by Angkor Wat, sugar palms, lotus moat, and pale stone-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/069_cambodge.webp",
+      "abords_file": "abords/069_cambodge.webp",
+      "hymne_file": "hymnes/069_cambodge.mp3",
+      "joueuse": {
+        "nom": "Srey",
+        "nom_ascii": "SREY",
+        "style": 1,
+        "archetype": 5,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/069_cambodge_f.webp"
+      },
+      "joueur": {
+        "nom": "Sokha",
+        "nom_ascii": "SOKHA",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/069_cambodge_m.webp"
+      }
+    },
+    {
+      "id": 69,
+      "num": 70,
+      "nom": "Chine",
+      "nom_ascii": "CHINE",
+      "slug": "chine",
+      "iso3": "CHN",
+      "continent": 2,
+      "sol": 4,
+      "force": 4,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#de2910",
+          "#ffde00",
+          "#de2910"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a harmonious sunlit Chinese classical park courtyard with curved red-and-gold pagoda roofs, weeping willows, stone arch bridge, bamboo groves, and pale stone-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/070_chine.webp",
+      "abords_file": "abords/070_chine.webp",
+      "hymne_file": "hymnes/070_chine.mp3",
+      "joueuse": {
+        "nom": "Lin",
+        "nom_ascii": "LIN",
+        "style": 0,
+        "archetype": 5,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/070_chine_f.webp"
+      },
+      "joueur": {
+        "nom": "Wei",
+        "nom_ascii": "WEI",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/070_chine_m.webp"
+      }
+    },
+    {
+      "id": 70,
+      "num": 71,
+      "nom": "Corée du Sud",
+      "nom_ascii": "COREE DU SUD",
+      "slug": "coree_du_sud",
+      "iso3": "KOR",
+      "continent": 2,
+      "sol": 4,
+      "force": 4,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#ffffff",
+          "#cd2e3a",
+          "#0047a0"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a crisp sunlit Seoul palace courtyard with colorful dancheong wooden hanok eaves, cherry blossom trees, misty mountain backdrop, and pale granite-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/071_coree_du_sud.webp",
+      "abords_file": "abords/071_coree_du_sud.webp",
+      "hymne_file": "hymnes/071_coree_du_sud.mp3",
+      "joueuse": {
+        "nom": "Ji-Yeon",
+        "nom_ascii": "JI-YEON",
+        "style": 0,
+        "archetype": 5,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/071_coree_du_sud_f.webp"
+      },
+      "joueur": {
+        "nom": "Min-Jun",
+        "nom_ascii": "MIN-JUN",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/071_coree_du_sud_m.webp"
+      }
+    },
+    {
+      "id": 71,
+      "num": 72,
+      "nom": "Inde",
+      "nom_ascii": "INDE",
+      "slug": "inde",
+      "iso3": "IND",
+      "continent": 2,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ff9933",
+          "#ffffff",
+          "#138808"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a vibrant sunlit Pondicherry seaside promenade blending pastel mustard-yellow French colonial villas, colorful temple gopuram, palm trees, and compacted warm earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/072_inde.webp",
+      "abords_file": "abords/072_inde.webp",
+      "hymne_file": "hymnes/072_inde.mp3",
+      "joueuse": {
+        "nom": "Ananya",
+        "nom_ascii": "ANANYA",
+        "style": 2,
+        "archetype": 4,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/072_inde_f.webp"
+      },
+      "joueur": {
+        "nom": "Arjun",
+        "nom_ascii": "ARJUN",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/072_inde_m.webp"
+      }
+    },
+    {
+      "id": 72,
+      "num": 73,
+      "nom": "Indonésie",
+      "nom_ascii": "INDONESIE",
+      "slug": "indonesie",
+      "iso3": "IDN",
+      "continent": 2,
+      "sol": 4,
+      "force": 4,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#ce1126",
+          "#ffffff",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lush sunlit Balinese temple plaza with ornate carved stone split-gate, tropical frangipani trees, terraced emerald rice paddies behind, and pale volcanic gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/073_indonesie.webp",
+      "abords_file": "abords/073_indonesie.webp",
+      "hymne_file": "hymnes/073_indonesie.mp3",
+      "joueuse": {
+        "nom": "Putri",
+        "nom_ascii": "PUTRI",
+        "style": 0,
+        "archetype": 5,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/073_indonesie_f.webp"
+      },
+      "joueur": {
+        "nom": "Budi",
+        "nom_ascii": "BUDI",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/073_indonesie_m.webp"
+      }
+    },
+    {
+      "id": 73,
+      "num": 74,
+      "nom": "Iran",
+      "nom_ascii": "IRAN",
+      "slug": "iran",
+      "iso3": "IRN",
+      "continent": 2,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#239f40",
+          "#ffffff",
+          "#da0000"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant sunlit Persian garden square inspired by Isfahan with azure-tiled iwans, cypress trees, reflecting pool, arid mountains behind, and warm ochre earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/074_iran.webp",
+      "abords_file": "abords/074_iran.webp",
+      "hymne_file": "hymnes/074_iran.mp3",
+      "joueuse": {
+        "nom": "Sara",
+        "nom_ascii": "SARA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/074_iran_f.webp"
+      },
+      "joueur": {
+        "nom": "Reza",
+        "nom_ascii": "REZA",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/074_iran_m.webp"
+      }
+    },
+    {
+      "id": 74,
+      "num": 75,
+      "nom": "Japon",
+      "nom_ascii": "JAPON",
+      "slug": "japon",
+      "iso3": "JPN",
+      "continent": 2,
+      "sol": 4,
+      "force": 4,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#ffffff",
+          "#bc002d",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a serene sunlit Japanese park esplanade with a vermilion torii gate, blooming sakura cherry blossoms, a traditional pagoda, snow-capped Mount Fuji on the horizon, and raked pale granite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/075_japon.webp",
+      "abords_file": "abords/075_japon.webp",
+      "hymne_file": "hymnes/075_japon.mp3",
+      "joueuse": {
+        "nom": "Yuki",
+        "nom_ascii": "YUKI",
+        "style": 0,
+        "archetype": 5,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/075_japon_f.webp"
+      },
+      "joueur": {
+        "nom": "Kenji",
+        "nom_ascii": "KENJI",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/075_japon_m.webp"
+      }
+    },
+    {
+      "id": 75,
+      "num": 76,
+      "nom": "Kazakhstan",
+      "nom_ascii": "KAZAKHSTAN",
+      "slug": "kazakhstan",
+      "iso3": "KAZ",
+      "continent": 2,
+      "sol": 1,
+      "force": 2,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#00afca",
+          "#fec50c",
+          "#00afca"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a bright sunlit Almaty highland park with ornate felt yurts, snow-capped Tian Shan mountain wall behind, golden poplar trees, and crisp steppe gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/076_kazakhstan.webp",
+      "abords_file": "abords/076_kazakhstan.webp",
+      "hymne_file": "hymnes/076_kazakhstan.mp3",
+      "joueuse": {
+        "nom": "Aigerim",
+        "nom_ascii": "AIGERIM",
+        "style": 2,
+        "archetype": 5,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/076_kazakhstan_f.webp"
+      },
+      "joueur": {
+        "nom": "Nurlan",
+        "nom_ascii": "NURLAN",
+        "style": 1,
+        "archetype": 3,
+        "pt": 121,
+        "tr": 94,
+        "portrait_file": "portraits/076_kazakhstan_m.webp"
+      }
+    },
+    {
+      "id": 76,
+      "num": 77,
+      "nom": "Kirghizistan",
+      "nom_ascii": "KIRGHIZISTAN",
+      "slug": "kirghizistan",
+      "iso3": "KGZ",
+      "continent": 2,
+      "sol": 1,
+      "force": 2,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#e8112d",
+          "#ffef00",
+          "#e8112d"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny alpine shore at Lake Issyk-Kul with crisp blue lake waters, snowy peaks, traditional white yurts, pine trees, and fine pale gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/077_kirghizistan.webp",
+      "abords_file": "abords/077_kirghizistan.webp",
+      "hymne_file": "hymnes/077_kirghizistan.mp3",
+      "joueuse": {
+        "nom": "Aizada",
+        "nom_ascii": "AIZADA",
+        "style": 0,
+        "archetype": 5,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/077_kirghizistan_f.webp"
+      },
+      "joueur": {
+        "nom": "Timur",
+        "nom_ascii": "TIMUR",
+        "style": 2,
+        "archetype": 3,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/077_kirghizistan_m.webp"
+      }
+    },
+    {
+      "id": 77,
+      "num": 78,
+      "nom": "Laos",
+      "nom_ascii": "LAOS",
+      "slug": "laos",
+      "iso3": "LAO",
+      "continent": 2,
+      "sol": 4,
+      "force": 5,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ce1126",
+          "#002868",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a warm sunlit Luang Prabang temple courtyard with gleaming gold-roofed Buddhist stupas, frangipani trees, Mekong river mist, and pale sandstone petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/078_laos.webp",
+      "abords_file": "abords/078_laos.webp",
+      "hymne_file": "hymnes/078_laos.mp3",
+      "joueuse": {
+        "nom": "Champa",
+        "nom_ascii": "CHAMPA",
+        "style": 1,
+        "archetype": 5,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/078_laos_f.webp"
+      },
+      "joueur": {
+        "nom": "Boun",
+        "nom_ascii": "BOUN",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/078_laos_m.webp"
+      }
+    },
+    {
+      "id": 78,
+      "num": 79,
+      "nom": "Malaisie",
+      "nom_ascii": "MALAISIE",
+      "slug": "malaisie",
+      "iso3": "MYS",
+      "continent": 2,
+      "sol": 4,
+      "force": 5,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#cc0001",
+          "#ffffff",
+          "#010066"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a bright tropical Kuala Lumpur park esplanade with sleek twin sky-towers in the distance, hibiscus gardens, tropical palms, ornate pavilions, and pale gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/079_malaisie.webp",
+      "abords_file": "abords/079_malaisie.webp",
+      "hymne_file": "hymnes/079_malaisie.mp3",
+      "joueuse": {
+        "nom": "Aisyah",
+        "nom_ascii": "AISYAH",
+        "style": 1,
+        "archetype": 5,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/079_malaisie_f.webp"
+      },
+      "joueur": {
+        "nom": "Hafiz",
+        "nom_ascii": "HAFIZ",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/079_malaisie_m.webp"
+      }
+    },
+    {
+      "id": 79,
+      "num": 80,
+      "nom": "Mongolie",
+      "nom_ascii": "MONGOLIE",
+      "slug": "mongolie",
+      "iso3": "MNG",
+      "continent": 2,
+      "sol": 0,
+      "force": 2,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#c4272f",
+          "#015197",
+          "#f9cf02"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a wide sunlit Mongolian steppe esplanade with white circular gers, vast azure sky, rolling golden-green hills, distant monastery roof, and compacted earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/080_mongolie.webp",
+      "abords_file": "abords/080_mongolie.webp",
+      "hymne_file": "hymnes/080_mongolie.mp3",
+      "joueuse": {
+        "nom": "Bolor",
+        "nom_ascii": "BOLOR",
+        "style": 0,
+        "archetype": 5,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/080_mongolie_f.webp"
+      },
+      "joueur": {
+        "nom": "Batu",
+        "nom_ascii": "BATU",
+        "style": 1,
+        "archetype": 3,
+        "pt": 121,
+        "tr": 94,
+        "portrait_file": "portraits/080_mongolie_m.webp"
+      }
+    },
+    {
+      "id": 80,
+      "num": 81,
+      "nom": "Myanmar",
+      "nom_ascii": "MYANMAR",
+      "slug": "myanmar",
+      "iso3": "MMR",
+      "continent": 2,
+      "sol": 3,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#fecb00",
+          "#34b233",
+          "#ea2839"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a magical sunlit Bagan temple plain esplanade dotted with warm red-brick pagodas and golden stupas among acacia trees, and compacted reddish-ochre earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/081_myanmar.webp",
+      "abords_file": "abords/081_myanmar.webp",
+      "hymne_file": "hymnes/081_myanmar.mp3",
+      "joueuse": {
+        "nom": "Su",
+        "nom_ascii": "SU",
+        "style": 0,
+        "archetype": 5,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/081_myanmar_f.webp"
+      },
+      "joueur": {
+        "nom": "Kyaw",
+        "nom_ascii": "KYAW",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/081_myanmar_m.webp"
+      }
+    },
+    {
+      "id": 81,
+      "num": 82,
+      "nom": "Népal",
+      "nom_ascii": "NEPAL",
+      "slug": "nepal",
+      "iso3": "NPL",
+      "continent": 2,
+      "sol": 1,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#dc143c",
+          "#003893",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a crisp sunlit Kathmandu valley courtyard with carved wooden pagoda temples, colorful prayer flags, towering snowy Himalayan peaks behind, and fine gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/082_nepal.webp",
+      "abords_file": "abords/082_nepal.webp",
+      "hymne_file": "hymnes/082_nepal.mp3",
+      "joueuse": {
+        "nom": "Sita",
+        "nom_ascii": "SITA",
+        "style": 0,
+        "archetype": 5,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/082_nepal_f.webp"
+      },
+      "joueur": {
+        "nom": "Rohan",
+        "nom_ascii": "ROHAN",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/082_nepal_m.webp"
+      }
+    },
+    {
+      "id": 82,
+      "num": 83,
+      "nom": "Pakistan",
+      "nom_ascii": "PAKISTAN",
+      "slug": "pakistan",
+      "iso3": "PAK",
+      "continent": 2,
+      "sol": 0,
+      "force": 2,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#ffffff",
+          "#01411c",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Lahore Mughal garden terrace with red sandstone domes, white marble arches, cypress trees, and warm compacted earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/083_pakistan.webp",
+      "abords_file": "abords/083_pakistan.webp",
+      "hymne_file": "hymnes/083_pakistan.mp3",
+      "joueuse": {
+        "nom": "Zara",
+        "nom_ascii": "ZARA",
+        "style": 2,
+        "archetype": 4,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/083_pakistan_f.webp"
+      },
+      "joueur": {
+        "nom": "Bilal",
+        "nom_ascii": "BILAL",
+        "style": 1,
+        "archetype": 2,
+        "pt": 121,
+        "tr": 94,
+        "portrait_file": "portraits/083_pakistan_m.webp"
+      }
+    },
+    {
+      "id": 83,
+      "num": 84,
+      "nom": "Philippines",
+      "nom_ascii": "PHILIPPINES",
+      "slug": "philippines",
+      "iso3": "PHL",
+      "continent": 2,
+      "sol": 2,
+      "force": 4,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#0038a8",
+          "#ce1126",
+          "#fcd116"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Philippine tropical coastal plaza with Spanish-colonial stone arches, lush palms, turquoise sea and green islands, and bright sandy-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/084_philippines.webp",
+      "abords_file": "abords/084_philippines.webp",
+      "hymne_file": "hymnes/084_philippines.mp3",
+      "joueuse": {
+        "nom": "Camille",
+        "nom_ascii": "CAMILLE",
+        "style": 1,
+        "archetype": 5,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/084_philippines_f.webp"
+      },
+      "joueur": {
+        "nom": "Miguel",
+        "nom_ascii": "MIGUEL",
+        "style": 0,
+        "archetype": 2,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/084_philippines_m.webp"
+      }
+    },
+    {
+      "id": 84,
+      "num": 85,
+      "nom": "Singapour",
+      "nom_ascii": "SINGAPOUR",
+      "slug": "singapour",
+      "iso3": "SGP",
+      "continent": 2,
+      "sol": 4,
+      "force": 4,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#ef3340",
+          "#ffffff",
+          "#ef3340"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a dazzling sunlit Singapore bayfront garden park with futuristic vertical green supertrees, sleek skyline, tropical orchids, and immaculate pale granite-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/085_singapour.webp",
+      "abords_file": "abords/085_singapour.webp",
+      "hymne_file": "hymnes/085_singapour.mp3",
+      "joueuse": {
+        "nom": "Chloe",
+        "nom_ascii": "CHLOE",
+        "style": 0,
+        "archetype": 5,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/085_singapour_f.webp"
+      },
+      "joueur": {
+        "nom": "Ryan",
+        "nom_ascii": "RYAN",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/085_singapour_m.webp"
+      }
+    },
+    {
+      "id": 85,
+      "num": 86,
+      "nom": "Taïwan",
+      "nom_ascii": "TAIWAN",
+      "slug": "taiwan",
+      "iso3": "TWN",
+      "continent": 2,
+      "sol": 4,
+      "force": 4,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#fe0000",
+          "#000095",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lively sunlit Taipei park esplanade with an ornate red temple roof, red lanterns, misty green mountains and modern skyscraper spire behind, and pale gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/086_taiwan.webp",
+      "abords_file": "abords/086_taiwan.webp",
+      "hymne_file": "hymnes/086_taiwan.mp3",
+      "joueuse": {
+        "nom": "Yu-Ting",
+        "nom_ascii": "YU-TING",
+        "style": 0,
+        "archetype": 5,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/086_taiwan_f.webp"
+      },
+      "joueur": {
+        "nom": "Cheng",
+        "nom_ascii": "CHENG",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/086_taiwan_m.webp"
+      }
+    },
+    {
+      "id": 86,
+      "num": 87,
+      "nom": "Thaïlande",
+      "nom_ascii": "THAILANDE",
+      "slug": "thailande",
+      "iso3": "THA",
+      "continent": 2,
+      "sol": 4,
+      "force": 5,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#a51931",
+          "#f4f5f8",
+          "#2d2a4a"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant sunny Southeast Asian temple esplanade in Bangkok (Temple des Lotus) with an ornate traditional Thai pavilion with gleaming golden spires and crimson roofs, palms, lotus pond, lanterns, and pale stone-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/087_thailande.webp",
+      "abords_file": "abords/087_thailande.webp",
+      "hymne_file": "hymnes/087_thailande.mp3",
+      "joueuse": {
+        "nom": "Mei",
+        "nom_ascii": "MEI",
+        "style": 0,
+        "archetype": 5,
+        "pt": 75,
+        "tr": 80,
+        "portrait_file": "portraits/087_thailande_f.webp"
+      },
+      "joueur": {
+        "nom": "Somchai",
+        "nom_ascii": "SOMCHAI",
+        "style": 1,
+        "archetype": 2,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/087_thailande_m.webp"
+      }
+    },
+    {
+      "id": 87,
+      "num": 88,
+      "nom": "Turkménistan",
+      "nom_ascii": "TURKMENISTAN",
+      "slug": "turkmenistan",
+      "iso3": "TKM",
+      "continent": 2,
+      "sol": 0,
+      "force": 2,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#00843d",
+          "#d22630",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a bright sunlit Ashgabat marble-and-gold garden esplanade at the edge of the Karakum desert, fountains, cypress trees, and warm pale earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/088_turkmenistan.webp",
+      "abords_file": "abords/088_turkmenistan.webp",
+      "hymne_file": "hymnes/088_turkmenistan.mp3",
+      "joueuse": {
+        "nom": "Gül",
+        "nom_ascii": "GUL",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/088_turkmenistan_f.webp"
+      },
+      "joueur": {
+        "nom": "Serdar",
+        "nom_ascii": "SERDAR",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/088_turkmenistan_m.webp"
+      }
+    },
+    {
+      "id": 88,
+      "num": 89,
+      "nom": "Vietnam",
+      "nom_ascii": "VIETNAM",
+      "slug": "vietnam",
+      "iso3": "VNM",
+      "continent": 2,
+      "sol": 4,
+      "force": 5,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#da251d",
+          "#ffff00",
+          "#da251d"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Hoi An and Hanoi lakeside promenade with warm yellow colonial facades, silk lanterns, red wooden bridge, tropical foliage, and pale stone-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/089_vietnam.webp",
+      "abords_file": "abords/089_vietnam.webp",
+      "hymne_file": "hymnes/089_vietnam.mp3",
+      "joueuse": {
+        "nom": "Linh",
+        "nom_ascii": "LINH",
+        "style": 1,
+        "archetype": 5,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/089_vietnam_f.webp"
+      },
+      "joueur": {
+        "nom": "Minh",
+        "nom_ascii": "MINH",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/089_vietnam_m.webp"
+      }
+    },
+    {
+      "id": 89,
+      "num": 90,
+      "nom": "Argentine",
+      "nom_ascii": "ARGENTINE",
+      "slug": "argentine",
+      "iso3": "ARG",
+      "continent": 3,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#74acdf",
+          "#ffffff",
+          "#f6b40e"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny Buenos Aires La Boca & Palermo plaza with colorful painted facades, jacaranda trees in violet bloom, iron lampposts, and warm earth petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/090_argentine.webp",
+      "abords_file": "abords/090_argentine.webp",
+      "hymne_file": "hymnes/090_argentine.mp3",
+      "joueuse": {
+        "nom": "Sofía",
+        "nom_ascii": "SOFIA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/090_argentine_f.webp"
+      },
+      "joueur": {
+        "nom": "Mateo",
+        "nom_ascii": "MATEO",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/090_argentine_m.webp"
+      }
+    },
+    {
+      "id": 90,
+      "num": 91,
+      "nom": "Bolivie",
+      "nom_ascii": "BOLIVIE",
+      "slug": "bolivie",
+      "iso3": "BOL",
+      "continent": 3,
+      "sol": 3,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#d52b1e",
+          "#f9e300",
+          "#007934"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a high-altitude sunlit Andean square in La Paz with warm terracotta roofs, towering snow-capped Illimani volcano peak, colorful woven awnings, and ochre-red earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/091_bolivie.webp",
+      "abords_file": "abords/091_bolivie.webp",
+      "hymne_file": "hymnes/091_bolivie.mp3",
+      "joueuse": {
+        "nom": "Valeria",
+        "nom_ascii": "VALERIA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/091_bolivie_f.webp"
+      },
+      "joueur": {
+        "nom": "Diego",
+        "nom_ascii": "DIEGO",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/091_bolivie_m.webp"
+      }
+    },
+    {
+      "id": 91,
+      "num": 92,
+      "nom": "Canada",
+      "nom_ascii": "CANADA",
+      "slug": "canada",
+      "iso3": "CAN",
+      "continent": 3,
+      "sol": 1,
+      "force": 4,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#ff0000",
+          "#ffffff",
+          "#ff0000"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a crisp sunlit Old Quebec & Montreal park esplanade with copper-roofed stone chateau silhouette, vibrant maple trees, St Lawrence river, and fine gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/092_canada.webp",
+      "abords_file": "abords/092_canada.webp",
+      "hymne_file": "hymnes/092_canada.mp3",
+      "joueuse": {
+        "nom": "Amélie",
+        "nom_ascii": "AMELIE",
+        "style": 2,
+        "archetype": 0,
+        "pt": 88,
+        "tr": 88,
+        "portrait_file": "portraits/092_canada_f.webp"
+      },
+      "joueur": {
+        "nom": "Gabriel",
+        "nom_ascii": "GABRIEL",
+        "style": 1,
+        "archetype": 1,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/092_canada_m.webp"
+      }
+    },
+    {
+      "id": 92,
+      "num": 93,
+      "nom": "Chili",
+      "nom_ascii": "CHILI",
+      "slug": "chili",
+      "iso3": "CHL",
+      "continent": 3,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#ffffff",
+          "#d52b1e",
+          "#0039a6"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a colorful sunny Valparaíso hillside terrace with bright painted cliff houses, Pacific ocean horizon, palm trees, distant Andes, and golden compacted earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/093_chili.webp",
+      "abords_file": "abords/093_chili.webp",
+      "hymne_file": "hymnes/093_chili.mp3",
+      "joueuse": {
+        "nom": "Camila",
+        "nom_ascii": "CAMILA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/093_chili_f.webp"
+      },
+      "joueur": {
+        "nom": "Matías",
+        "nom_ascii": "MATIAS",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/093_chili_m.webp"
+      }
+    },
+    {
+      "id": 93,
+      "num": 94,
+      "nom": "Colombie",
+      "nom_ascii": "COLOMBIE",
+      "slug": "colombie",
+      "iso3": "COL",
+      "continent": 3,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#fcd116",
+          "#003893",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant sunlit Cartagena colonial plaza with warm yellow and coral-pink walls, wooden balconies draped in bougainvillea, palm trees, and golden earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/094_colombie.webp",
+      "abords_file": "abords/094_colombie.webp",
+      "hymne_file": "hymnes/094_colombie.mp3",
+      "joueuse": {
+        "nom": "Valentina",
+        "nom_ascii": "VALENTINA",
+        "style": 1,
+        "archetype": 0,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/094_colombie_f.webp"
+      },
+      "joueur": {
+        "nom": "Santiago",
+        "nom_ascii": "SANTIAGO",
+        "style": 0,
+        "archetype": 2,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/094_colombie_m.webp"
+      }
+    },
+    {
+      "id": 94,
+      "num": 95,
+      "nom": "Costa Rica",
+      "nom_ascii": "COSTA RICA",
+      "slug": "costa_rica",
+      "iso3": "CRI",
+      "continent": 3,
+      "sol": 3,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#002b7f",
+          "#ffffff",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lush tropical Costa Rican park clearing overlooking a majestic green volcanic cone, toucan-filled palms, vibrant heliconia flowers, and warm volcanic earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/095_costa_rica.webp",
+      "abords_file": "abords/095_costa_rica.webp",
+      "hymne_file": "hymnes/095_costa_rica.mp3",
+      "joueuse": {
+        "nom": "Mariana",
+        "nom_ascii": "MARIANA",
+        "style": 2,
+        "archetype": 0,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/095_costa_rica_f.webp"
+      },
+      "joueur": {
+        "nom": "Andrés",
+        "nom_ascii": "ANDRES",
+        "style": 0,
+        "archetype": 2,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/095_costa_rica_m.webp"
+      }
+    },
+    {
+      "id": 95,
+      "num": 96,
+      "nom": "Cuba",
+      "nom_ascii": "CUBA",
+      "slug": "cuba",
+      "iso3": "CUB",
+      "continent": 3,
+      "sol": 2,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#002a8f",
+          "#ffffff",
+          "#cf142b"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lively sunlit Havana Malecón seafront promenade with pastel colonial arcades, turquoise Caribbean waves, royal palms, and warm compacted sandy court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/096_cuba.webp",
+      "abords_file": "abords/096_cuba.webp",
+      "hymne_file": "hymnes/096_cuba.mp3",
+      "joueuse": {
+        "nom": "Camila",
+        "nom_ascii": "CAMILA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/096_cuba_f.webp"
+      },
+      "joueur": {
+        "nom": "Carlos",
+        "nom_ascii": "CARLOS",
+        "style": 0,
+        "archetype": 2,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/096_cuba_m.webp"
+      }
+    },
+    {
+      "id": 96,
+      "num": 97,
+      "nom": "Équateur",
+      "nom_ascii": "EQUATEUR",
+      "slug": "equateur",
+      "iso3": "ECU",
+      "continent": 3,
+      "sol": 0,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ffdd00",
+          "#034ea2",
+          "#ed1c24"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a bright sunlit Quito historic square with whitewashed colonial domes, emerald Andean foothills and snowy Cotopaxi volcano behind, and compacted earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/097_equateur.webp",
+      "abords_file": "abords/097_equateur.webp",
+      "hymne_file": "hymnes/097_equateur.mp3",
+      "joueuse": {
+        "nom": "Paula",
+        "nom_ascii": "PAULA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/097_equateur_f.webp"
+      },
+      "joueur": {
+        "nom": "Sebastián",
+        "nom_ascii": "SEBASTIAN",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/097_equateur_m.webp"
+      }
+    },
+    {
+      "id": 97,
+      "num": 98,
+      "nom": "États-Unis",
+      "nom_ascii": "ETATS-UNIS",
+      "slug": "etats_unis",
+      "iso3": "USA",
+      "continent": 3,
+      "sol": 1,
+      "force": 4,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#b22234",
+          "#ffffff",
+          "#3c3b6e"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunny American metropolitan park esplanade inspired by Central Park and San Francisco with lush green trees, classic red-brick and skyline silhouette, and neat gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/098_etats_unis.webp",
+      "abords_file": "abords/098_etats_unis.webp",
+      "hymne_file": "hymnes/098_etats_unis.mp3",
+      "joueuse": {
+        "nom": "Hannah",
+        "nom_ascii": "HANNAH",
+        "style": 1,
+        "archetype": 0,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/098_etats_unis_f.webp"
+      },
+      "joueur": {
+        "nom": "Ethan",
+        "nom_ascii": "ETHAN",
+        "style": 0,
+        "archetype": 3,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/098_etats_unis_m.webp"
+      }
+    },
+    {
+      "id": 98,
+      "num": 99,
+      "nom": "Guatemala",
+      "nom_ascii": "GUATEMALA",
+      "slug": "guatemala",
+      "iso3": "GTM",
+      "continent": 3,
+      "sol": 3,
+      "force": 2,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#4997d0",
+          "#ffffff",
+          "#4997d0"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Antigua Guatemala colonial square with a famous golden baroque arch, lush courtyard trees, dramatic twin volcanic peaks behind, and warm terracotta court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/099_guatemala.webp",
+      "abords_file": "abords/099_guatemala.webp",
+      "hymne_file": "hymnes/099_guatemala.mp3",
+      "joueuse": {
+        "nom": "Sofía",
+        "nom_ascii": "SOFIA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/099_guatemala_f.webp"
+      },
+      "joueur": {
+        "nom": "Luis",
+        "nom_ascii": "LUIS",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/099_guatemala_m.webp"
+      }
+    },
+    {
+      "id": 99,
+      "num": 100,
+      "nom": "Haïti",
+      "nom_ascii": "HAITI",
+      "slug": "haiti",
+      "iso3": "HTI",
+      "continent": 3,
+      "sol": 3,
+      "force": 3,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#00209f",
+          "#d21034",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a vibrant sunny Caribbean Haitian hilltop square with colorful painted gingerbread houses, royal palms, green mountains with historic stone citadel, and warm laterite court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/100_haiti.webp",
+      "abords_file": "abords/100_haiti.webp",
+      "hymne_file": "hymnes/100_haiti.mp3",
+      "joueuse": {
+        "nom": "Nadège",
+        "nom_ascii": "NADEGE",
+        "style": 1,
+        "archetype": 4,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/100_haiti_f.webp"
+      },
+      "joueur": {
+        "nom": "Jean-Luc",
+        "nom_ascii": "JEAN-LUC",
+        "style": 0,
+        "archetype": 2,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/100_haiti_m.webp"
+      }
+    },
+    {
+      "id": 100,
+      "num": 101,
+      "nom": "Mexique",
+      "nom_ascii": "MEXIQUE",
+      "slug": "mexique",
+      "iso3": "MEX",
+      "continent": 3,
+      "sol": 0,
+      "force": 4,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#006847",
+          "#ffffff",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a colorful sunny Mexican plaza inspired by Guanajuato and Oaxaca with warm terracotta and cobalt colonial facades, papel picado banners, agave plants, and golden earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/101_mexique.webp",
+      "abords_file": "abords/101_mexique.webp",
+      "hymne_file": "hymnes/101_mexique.mp3",
+      "joueuse": {
+        "nom": "Ximena",
+        "nom_ascii": "XIMENA",
+        "style": 1,
+        "archetype": 0,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/101_mexique_f.webp"
+      },
+      "joueur": {
+        "nom": "Alejandro",
+        "nom_ascii": "ALEJANDRO",
+        "style": 0,
+        "archetype": 2,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/101_mexique_m.webp"
+      }
+    },
+    {
+      "id": 101,
+      "num": 102,
+      "nom": "Paraguay",
+      "nom_ascii": "PARAGUAY",
+      "slug": "paraguay",
+      "iso3": "PRY",
+      "continent": 3,
+      "sol": 3,
+      "force": 2,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#d52b1e",
+          "#ffffff",
+          "#0038a8"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Paraguayan plaza with warm red sandstone colonial arches, pink-flowering lapacho trees, palm silhouettes, and rich red-ochre earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/102_paraguay.webp",
+      "abords_file": "abords/102_paraguay.webp",
+      "hymne_file": "hymnes/102_paraguay.mp3",
+      "joueuse": {
+        "nom": "Belén",
+        "nom_ascii": "BELEN",
+        "style": 0,
+        "archetype": 0,
+        "pt": 94,
+        "tr": 121,
+        "portrait_file": "portraits/102_paraguay_f.webp"
+      },
+      "joueur": {
+        "nom": "Rodrigo",
+        "nom_ascii": "RODRIGO",
+        "style": 2,
+        "archetype": 2,
+        "pt": 106,
+        "tr": 106,
+        "portrait_file": "portraits/102_paraguay_m.webp"
+      }
+    },
+    {
+      "id": 102,
+      "num": 103,
+      "nom": "Pérou",
+      "nom_ascii": "PEROU",
+      "slug": "perou",
+      "iso3": "PER",
+      "continent": 3,
+      "sol": 0,
+      "force": 3,
+      "flag": {
+        "layout": "v3",
+        "colors": [
+          "#d91023",
+          "#ffffff",
+          "#d91023"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a breathtaking sunlit Cusco Andean terrace with Inca stone walls, red-tiled colonial roofs, dramatic emerald mountain peaks, and golden compacted earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/103_perou.webp",
+      "abords_file": "abords/103_perou.webp",
+      "hymne_file": "hymnes/103_perou.mp3",
+      "joueuse": {
+        "nom": "Luciana",
+        "nom_ascii": "LUCIANA",
+        "style": 2,
+        "archetype": 0,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/103_perou_f.webp"
+      },
+      "joueur": {
+        "nom": "Nicolás",
+        "nom_ascii": "NICOLAS",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/103_perou_m.webp"
+      }
+    },
+    {
+      "id": 103,
+      "num": 104,
+      "nom": "République Dominicaine",
+      "nom_ascii": "REP DOMINICAINE",
+      "slug": "republique_dominicaine",
+      "iso3": "DOM",
+      "continent": 3,
+      "sol": 2,
+      "force": 3,
+      "flag": {
+        "layout": "cross",
+        "colors": [
+          "#002d62",
+          "#ffffff",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant sunlit Santo Domingo Zona Colonial plaza with warm coral-stone arches, swaying palms, turquoise Caribbean glimpse, and bright sandy-earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/104_republique_dominicaine.webp",
+      "abords_file": "abords/104_republique_dominicaine.webp",
+      "hymne_file": "hymnes/104_republique_dominicaine.mp3",
+      "joueuse": {
+        "nom": "Isabella",
+        "nom_ascii": "ISABELLA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/104_republique_dominicaine_f.webp"
+      },
+      "joueur": {
+        "nom": "Rafael",
+        "nom_ascii": "RAFAEL",
+        "style": 1,
+        "archetype": 2,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/104_republique_dominicaine_m.webp"
+      }
+    },
+    {
+      "id": 104,
+      "num": 105,
+      "nom": "Uruguay",
+      "nom_ascii": "URUGUAY",
+      "slug": "uruguay",
+      "iso3": "URY",
+      "continent": 3,
+      "sol": 1,
+      "force": 3,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#ffffff",
+          "#0038a8",
+          "#fcd116"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a charming sunny Colonia del Sacramento riverside square with whitewashed lighthouse, colonial stone walls, sycamore trees, sparkling Rio de la Plata, and fine gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/105_uruguay.webp",
+      "abords_file": "abords/105_uruguay.webp",
+      "hymne_file": "hymnes/105_uruguay.mp3",
+      "joueuse": {
+        "nom": "Florencia",
+        "nom_ascii": "FLORENCIA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/105_uruguay_f.webp"
+      },
+      "joueur": {
+        "nom": "Martín",
+        "nom_ascii": "MARTIN",
+        "style": 2,
+        "archetype": 1,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/105_uruguay_m.webp"
+      }
+    },
+    {
+      "id": 105,
+      "num": 106,
+      "nom": "Venezuela",
+      "nom_ascii": "VENEZUELA",
+      "slug": "venezuela",
+      "iso3": "VEN",
+      "continent": 3,
+      "sol": 3,
+      "force": 3,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ffcc00",
+          "#00247d",
+          "#cf142b"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a dramatic sunlit Venezuelan highland esplanade with towering flat-topped tepui mountains and distant waterfall mist, tropical palms, and warm ochre-red earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/106_venezuela.webp",
+      "abords_file": "abords/106_venezuela.webp",
+      "hymne_file": "hymnes/106_venezuela.mp3",
+      "joueuse": {
+        "nom": "Gabriela",
+        "nom_ascii": "GABRIELA",
+        "style": 1,
+        "archetype": 0,
+        "pt": 113,
+        "tr": 85,
+        "portrait_file": "portraits/106_venezuela_f.webp"
+      },
+      "joueur": {
+        "nom": "Daniel",
+        "nom_ascii": "DANIEL",
+        "style": 0,
+        "archetype": 2,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/106_venezuela_m.webp"
+      }
+    },
+    {
+      "id": 106,
+      "num": 107,
+      "nom": "Australie",
+      "nom_ascii": "AUSTRALIE",
+      "slug": "australie",
+      "iso3": "AUS",
+      "continent": 4,
+      "sol": 2,
+      "force": 4,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#00008b",
+          "#ffffff",
+          "#ff0000"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a brilliant sunlit Sydney harbourside park overlooking iconic white sail-shaped opera house roofs, blue bay waters, eucalyptus trees, and golden sandy-gravel court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/107_australie.webp",
+      "abords_file": "abords/107_australie.webp",
+      "hymne_file": "hymnes/107_australie.mp3",
+      "joueuse": {
+        "nom": "Chloe",
+        "nom_ascii": "CHLOE",
+        "style": 1,
+        "archetype": 0,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/107_australie_f.webp"
+      },
+      "joueur": {
+        "nom": "Liam",
+        "nom_ascii": "LIAM",
+        "style": 0,
+        "archetype": 3,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/107_australie_m.webp"
+      }
+    },
+    {
+      "id": 107,
+      "num": 108,
+      "nom": "Nouvelle-Calédonie",
+      "nom_ascii": "N-CALEDONIE",
+      "slug": "nouvelle_caledonie",
+      "iso3": "NCL",
+      "continent": 4,
+      "sol": 2,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#0035ad",
+          "#ed4135",
+          "#009543"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant sunlit Nouméa lagoon-side promenade with turquoise Pacific reef, columnar araucaria pines, hibiscus bushes, white lighthouse, and bright coral sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/108_nouvelle_caledonie.webp",
+      "abords_file": "abords/108_nouvelle_caledonie.webp",
+      "hymne_file": "hymnes/108_nouvelle_caledonie.mp3",
+      "joueuse": {
+        "nom": "Vaiana",
+        "nom_ascii": "VAIANA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/108_nouvelle_caledonie_f.webp"
+      },
+      "joueur": {
+        "nom": "Kévin",
+        "nom_ascii": "KEVIN",
+        "style": 0,
+        "archetype": 1,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/108_nouvelle_caledonie_m.webp"
+      }
+    },
+    {
+      "id": 108,
+      "num": 109,
+      "nom": "Nouvelle-Zélande",
+      "nom_ascii": "N-ZELANDE",
+      "slug": "nouvelle_zelande",
+      "iso3": "NZL",
+      "continent": 4,
+      "sol": 1,
+      "force": 4,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#00247d",
+          "#ffffff",
+          "#cc142b"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a crisp sunlit New Zealand lakeside park with lush emerald hills, snow-capped Southern Alps peaks, silver fern trees, and neat pale gravel petanque court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/109_nouvelle_zelande.webp",
+      "abords_file": "abords/109_nouvelle_zelande.webp",
+      "hymne_file": "hymnes/109_nouvelle_zelande.mp3",
+      "joueuse": {
+        "nom": "Amelia",
+        "nom_ascii": "AMELIA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/109_nouvelle_zelande_f.webp"
+      },
+      "joueur": {
+        "nom": "Tane",
+        "nom_ascii": "TANE",
+        "style": 1,
+        "archetype": 3,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/109_nouvelle_zelande_m.webp"
+      }
+    },
+    {
+      "id": 109,
+      "num": 110,
+      "nom": "Tahiti",
+      "nom_ascii": "TAHITI",
+      "slug": "tahiti",
+      "iso3": "PYF",
+      "continent": 4,
+      "sol": 2,
+      "force": 5,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ce1126",
+          "#ffffff",
+          "#ce1126"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a paradise sunlit Tahitian lagoon esplanade with dramatic jagged green volcanic peaks, turquoise water, thatched Polynesian fare pavilions, tiare flowers, and bright sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/110_tahiti.webp",
+      "abords_file": "abords/110_tahiti.webp",
+      "hymne_file": "hymnes/110_tahiti.mp3",
+      "joueuse": {
+        "nom": "Moana",
+        "nom_ascii": "MOANA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 96,
+        "tr": 68,
+        "portrait_file": "portraits/110_tahiti_f.webp"
+      },
+      "joueur": {
+        "nom": "Teva",
+        "nom_ascii": "TEVA",
+        "style": 0,
+        "archetype": 2,
+        "pt": 68,
+        "tr": 96,
+        "portrait_file": "portraits/110_tahiti_m.webp"
+      }
+    },
+    {
+      "id": 110,
+      "num": 111,
+      "nom": "Vanuatu",
+      "nom_ascii": "VANUATU",
+      "slug": "vanuatu",
+      "iso3": "VUT",
+      "continent": 4,
+      "sol": 2,
+      "force": 3,
+      "flag": {
+        "layout": "h2",
+        "colors": [
+          "#d21034",
+          "#009543",
+          "#fdce12"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a lush tropical Port-Vila bayfront square in Vanuatu with vibrant green volcanic hills, turquoise South Pacific bay, coconut palms, and bright coral-sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/111_vanuatu.webp",
+      "abords_file": "abords/111_vanuatu.webp",
+      "hymne_file": "hymnes/111_vanuatu.mp3",
+      "joueuse": {
+        "nom": "Leila",
+        "nom_ascii": "LEILA",
+        "style": 0,
+        "archetype": 4,
+        "pt": 85,
+        "tr": 113,
+        "portrait_file": "portraits/111_vanuatu_f.webp"
+      },
+      "joueur": {
+        "nom": "Kalu",
+        "nom_ascii": "KALU",
+        "style": 2,
+        "archetype": 2,
+        "pt": 97,
+        "tr": 97,
+        "portrait_file": "portraits/111_vanuatu_m.webp"
+      }
+    },
+    {
+      "id": 111,
+      "num": 112,
+      "nom": "Wallis-et-Futuna",
+      "nom_ascii": "WALLIS FUTUNA",
+      "slug": "wallis_et_futuna",
+      "iso3": "WLF",
+      "continent": 4,
+      "sol": 2,
+      "force": 4,
+      "flag": {
+        "layout": "canton",
+        "colors": [
+          "#ed2939",
+          "#ffffff",
+          "#002395"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a joyful sunlit Wallis-et-Futuna coastal village square beside a vivid turquoise Pacific lagoon, swaying coconut palms, traditional open fale pavilion, and bright sand court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/112_wallis_et_futuna.webp",
+      "abords_file": "abords/112_wallis_et_futuna.webp",
+      "hymne_file": "hymnes/112_wallis_et_futuna.mp3",
+      "joueuse": {
+        "nom": "Malia",
+        "nom_ascii": "MALIA",
+        "style": 1,
+        "archetype": 4,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/112_wallis_et_futuna_f.webp"
+      },
+      "joueur": {
+        "nom": "Sosefo",
+        "nom_ascii": "SOSEFO",
+        "style": 0,
+        "archetype": 2,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/112_wallis_et_futuna_m.webp"
+      }
+    },
+    {
+      "id": 112,
+      "num": 113,
+      "nom": "Brésil",
+      "nom_ascii": "BRESIL",
+      "slug": "bresil",
+      "iso3": "BRA",
+      "continent": 3,
+      "sol": 2,
+      "force": 4,
+      "flag": {
+        "layout": "circle",
+        "colors": [
+          "#009c3b",
+          "#ffdf00",
+          "#002776"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a radiant sunny Rio de Janeiro beachfront promenade with iconic Sugarloaf mountain peak, palm trees, mosaic stone border, blue Atlantic bay, and golden sandy court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/113_bresil.webp",
+      "abords_file": "abords/113_bresil.webp",
+      "hymne_file": "hymnes/113_bresil.mp3",
+      "joueuse": {
+        "nom": "Beatriz",
+        "nom_ascii": "BEATRIZ",
+        "style": 1,
+        "archetype": 4,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/113_bresil_f.webp"
+      },
+      "joueur": {
+        "nom": "Lucas",
+        "nom_ascii": "LUCAS",
+        "style": 0,
+        "archetype": 2,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/113_bresil_m.webp"
+      }
+    },
+    {
+      "id": 113,
+      "num": 114,
+      "nom": "Israël",
+      "nom_ascii": "ISRAEL",
+      "slug": "israel",
+      "iso3": "ISR",
+      "continent": 2,
+      "sol": 0,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ffffff",
+          "#0038b8",
+          "#ffffff"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a sunlit Mediterranean coastal square in Tel Aviv & Jaffa with warm golden honey-stone arches, palm trees, azure sea horizon, and compacted warm earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/114_israel.webp",
+      "abords_file": "abords/114_israel.webp",
+      "hymne_file": "hymnes/114_israel.mp3",
+      "joueuse": {
+        "nom": "Noa",
+        "nom_ascii": "NOA",
+        "style": 0,
+        "archetype": 0,
+        "pt": 76,
+        "tr": 104,
+        "portrait_file": "portraits/114_israel_f.webp"
+      },
+      "joueur": {
+        "nom": "Yael",
+        "nom_ascii": "YAEL",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/114_israel_m.webp"
+      }
+    },
+    {
+      "id": 114,
+      "num": 115,
+      "nom": "Liban",
+      "nom_ascii": "LIBAN",
+      "slug": "liban",
+      "iso3": "LBN",
+      "continent": 2,
+      "sol": 0,
+      "force": 4,
+      "flag": {
+        "layout": "h3",
+        "colors": [
+          "#ed1c24",
+          "#ffffff",
+          "#00a651"
+        ]
+      },
+      "decor_prompt": "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, and sunlit warm composition, transforming the scenery into a warm sunlit Lebanese mountain-and-sea terrace with golden limestone arches, iconic majestic cedar trees, Mediterranean coast below, and warm ochre earth court, stretching seamlessly across the bottom foreground edge. Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark.",
+      "decor_file": "decors/115_liban.webp",
+      "abords_file": "abords/115_liban.webp",
+      "hymne_file": "hymnes/115_liban.mp3",
+      "joueuse": {
+        "nom": "Nour",
+        "nom_ascii": "NOUR",
+        "style": 2,
+        "archetype": 0,
+        "pt": 88,
+        "tr": 88,
+        "portrait_file": "portraits/115_liban_f.webp"
+      },
+      "joueur": {
+        "nom": "Tarek",
+        "nom_ascii": "TAREK",
+        "style": 1,
+        "archetype": 2,
+        "pt": 104,
+        "tr": 76,
+        "portrait_file": "portraits/115_liban_m.webp"
+      }
+    }
+  ]
+}

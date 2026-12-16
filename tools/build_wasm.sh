@@ -23,6 +23,7 @@ SOURCES=(
   "${REPO_ROOT}/src/core/regles.c"
   "${REPO_ROOT}/src/gen/portees.c"
   "${REPO_ROOT}/src/gen/sprites.c"
+  "${REPO_ROOT}/src/gen/world_tour_data.c"
   "${REPO_ROOT}/src/neogeo/aide.c"
   "${REPO_ROOT}/src/neogeo/ambiance.c"
   "${REPO_ROOT}/src/neogeo/camera.c"
@@ -35,6 +36,7 @@ SOURCES=(
   "${REPO_ROOT}/src/neogeo/menu.c"
   "${REPO_ROOT}/src/neogeo/prefs.c"
   "${REPO_ROOT}/src/neogeo/scene.c"
+  "${REPO_ROOT}/src/neogeo/world_tour.c"
 )
 
 echo "Compilation de Neo Pétanque HD 1080p en WebAssembly natif..."

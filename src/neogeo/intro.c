@@ -125,18 +125,20 @@ int intro_perso(u8 perso, const char *l1, const char *l2)
 #define VS_HORS_G (-190)
 #define VS_HORS_D 330
 #endif
-int intro_versus(u8 joueur, u8 adv, const char *l1, const char *l2)
+static int intro_versus_core(u8 joueur, u8 adv, const char *nom_adv_custom, const char *l1, const char *l2, int wt_pays)
 {
     u16 t, hw, k;
     s16 xg, xd, dec;
     int abrege = 0;
+    const char *nom_d = nom_adv_custom ? nom_adv_custom : NOMS_ESPACES[adv];
     video_fondu_sortie();                   /* le menu s'éteint, le face-à-face apparaît en fondu */
     ihm_effacer();
     scene_vider();
     scene_cacher_decor();
     video_masquer(HW_INTRO, HW_INTRO_FIN);
     FOND = 0x0000;
-    son_jouer(SND_MUSIQUE_INTRO);
+    if (wt_pays >= 0) web_wt_hymne(wt_pays);
+    else son_jouer(SND_MUSIQUE_INTRO);
     for (t = 0; t < DUREE; t++) {
         hw = HW_INTRO;
         /* Bandes : gauche vers la droite, droite vers la gauche (modulo 16 = une tuile, sans couture). */
@@ -178,8 +180,10 @@ int intro_versus(u8 joueur, u8 adv, const char *l1, const char *l2)
         /* En haut, sur le noir : le match au centre, les noms au-dessus de chaque tête. l2, en
            doublette et triplette : les équipiers, « gauche|droite », sous les noms. */
         if (t == 60) {
+            u8 len_d = longueur(nom_d);
+            u8 xd_txt = len_d < 36 ? (u8)(38 - len_d) : 2;
             ihm_texte(2, 5, PAL_NOM[joueur], NOMS_ESPACES[joueur]);
-            ihm_texte((u8)(38 - longueur(NOMS_ESPACES[adv])), 5, PAL_NOM[adv], NOMS_ESPACES[adv]);
+            ihm_texte(xd_txt, 5, PAL_NOM[adv], nom_d);
         }
         if (t == 70 && l2) {
             char g[40];
@@ -188,7 +192,12 @@ int intro_versus(u8 joueur, u8 adv, const char *l1, const char *l2)
             while (*d && *d != '|' && n < sizeof g - 1) g[n++] = *d++;
             g[n] = 0;
             ihm_texte(2, 6, PAL_BLANC, g);
-            if (*d == '|') { d++; ihm_texte((u8)(38 - longueur(d)), 6, PAL_BLANC, d); }
+            if (*d == '|') {
+                u8 len_r;
+                d++;
+                len_r = longueur(d);
+                ihm_texte(len_r < 36 ? (u8)(38 - len_r) : 2, 6, PAL_BLANC, d);
+            }
         }
         if (t == 80 && l1) ihm_centre(3, PAL_BLANC, l1);
         if (t > 30 && interrompu()) { abrege = 1; break; }
@@ -198,6 +207,16 @@ int intro_versus(u8 joueur, u8 adv, const char *l1, const char *l2)
     video_masquer(HW_INTRO, HW_INTRO_FIN);
     ihm_effacer();
     return abrege;
+}
+
+int intro_versus(u8 joueur, u8 adv, const char *l1, const char *l2)
+{
+    return intro_versus_core(joueur, adv, 0, l1, l2, -1);
+}
+
+int intro_versus_wt(u8 joueur, u8 adv_arch, const char *nom_adv, const char *l1, const char *l2, int wt_pays)
+{
+    return intro_versus_core(joueur, adv_arch, nom_adv, l1, l2, wt_pays);
 }
 
 void intro_fanny(void)

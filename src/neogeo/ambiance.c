@@ -69,9 +69,10 @@ static const TypePassant ASIE[] = {
 static const TypePassant CHIEN_SUIVEUR = { SPR_CHIEN_1, 4, 4, 105, 0 };
 static const TypePassant *const TYPES[5] = { VILLAGE, PARC, PLAGE, AFRIQUE, ASIE };
 
-/* Bande de marche propre à chaque décor (allée libre devant obstacles, fontaine, bancs, étals, bassin). */
-static const s16 PASSANT_Y_MIN[5] = { 100, 105, 104,  98,  98 };
-static const u8  PASSANT_Y_AMP[5] = {   9,   6,   6,  10,  11 };
+/* Bande de marche propre à chaque décor : strictement <= 95 (< HORIZON=96) pour que les pieds
+   ne soient jamais coupés par HW_SOL / HW_ABORDS, tout en restant sur l'allée libre devant obstacles. */
+static const s16 PASSANT_Y_MIN[5] = { 88, 92, 91, 84, 83 };
+static const u8  PASSANT_Y_AMP[5] = {  7,  4,  5, 11, 12 };
 static const s16 OISEAU_Y_MIN[5]  = {   8,   8,   6,   8,   8 };
 static const u8  OISEAU_Y_AMP[5]  = {  38,  38,  28,  38,  38 };
 
@@ -119,8 +120,8 @@ static void nouveau_passant(void)
         p->x8 = (s16)(p->sens > 0 ? PASS_IN_G * 8 : PASS_IN_D * 8);
         {
             u8 dy = (u8)hasard(PASSANT_Y_AMP[terrain]);
-            p->y = (s16)(PASSANT_Y_MIN[terrain] + dy);       /* allée libre du décor */
-            p->zoom = (u8)(type_de(p)->zoom + dy * 5);
+            p->y = (s16)(PASSANT_Y_MIN[terrain] + dy);       /* allée libre du décor (<= HORIZON - 1) */
+            p->zoom = (u8)(type_de(p)->zoom + dy * 4);
             if (type_de(p)->suiveur && !passants[NB_PASSANTS].actif) {
                 Passant *c = &passants[NB_PASSANTS];
                 *c = *p;

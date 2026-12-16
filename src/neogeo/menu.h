@@ -9,6 +9,7 @@
 typedef enum {
     MENU_RETOUR_TITRE = 0,
     MENU_HISTOIRE,
+    MENU_WORLD_TOUR,
     MENU_PARTIE_LIBRE,
     MENU_EPREUVE_BONUS
 } MenuAction;

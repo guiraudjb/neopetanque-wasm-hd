@@ -563,8 +563,11 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
 
 /* ---------------------------------------------------------------- Menu Principal AES */
 
-static const char *const ITEMS_PRINCIPAL[6] = {
+#define NB_ITEMS_PRINCIPAL 7
+
+static const char *const ITEMS_PRINCIPAL[NB_ITEMS_PRINCIPAL] = {
     "MODE HISTOIRE",
+    "WORLD TOUR (115 PAYS)",
     "PARTIE LIBRE",
     "EPREUVES BONUS",
     "CLASSEMENT ET JOUEURS",
@@ -575,8 +578,9 @@ static const char *const ITEMS_PRINCIPAL[6] = {
 static void principal_dessiner(u8 ligne)
 {
     static const char *const *const ITEMS = ITEMS_PRINCIPAL;
-    static const char *const AIDES[6] = {
+    static const char *const AIDES[NB_ITEMS_PRINCIPAL] = {
         "5 ADVERSAIRES, EPREUVES BONUS, TOP 10",
+        "115 PAYS, 230 JOUEURS H/F, HYMNES HD",
         "1J VS CPU OU 2J : TERRAIN ET REGLES",
         "PRECISION, SOUCHE, OEUF : 5 BOULES",
         "MEILLEURS SCORES ET FICHES DES JOUEURS",
@@ -587,8 +591,8 @@ static void principal_dessiner(u8 ligne)
 
     ihm_effacer();
     ihm_centre(3, PAL_JAUNE, "=== MENU PRINCIPAL ===");
-    for (i = 0; i < 6; i++) {
-        u8 y = (u8)(9 + i * 2);
+    for (i = 0; i < NB_ITEMS_PRINCIPAL; i++) {
+        u8 y = (u8)(7 + i * 2);
         u8 pal = i == ligne ? PAL_JAUNE : PAL_BLANC;
         ihm_centre(y, pal, ITEMS[i]);
     }
@@ -604,7 +608,7 @@ static void curseur_boule(u8 ligne, u32 t)
     static const s8 BALANCE[8] = { 0, 1, 2, 1, 0, -1, -2, -1 };
     const char *txt = ITEMS_PRINCIPAL[ligne];
     u8 n = 0;
-    s16 x, y = (s16)((9 + ligne * 2 - 2) * 8 - 4);      /* rangée de texte r : écran (r - 2) x 8 */
+    s16 x, y = (s16)((7 + ligne * 2 - 2) * 8 - 4);      /* rangée de texte r : écran (r - 2) x 8 */
     while (txt[n]) n++;
     x = (s16)(((40 - n) / 2) * 8 - 20 + BALANCE[(t / 4) & 7]);
     if (y_aff < 0) y_aff = y;
@@ -632,8 +636,8 @@ MenuAction menu_principal_aes(OptionsJeu *opt, uint32_t *graine_out)
             vider_ecran_menu();
             return MENU_RETOUR_TITRE;
         }
-        if (c & CNT_UP)   { ligne = ligne == 0 ? 5 : (u8)(ligne - 1); son_jouer(SND_BIP); principal_dessiner(ligne); }
-        if (c & CNT_DOWN) { ligne = ligne == 5 ? 0 : (u8)(ligne + 1); son_jouer(SND_BIP); principal_dessiner(ligne); }
+        if (c & CNT_UP)   { ligne = ligne == 0 ? (NB_ITEMS_PRINCIPAL - 1) : (u8)(ligne - 1); son_jouer(SND_BIP); principal_dessiner(ligne); }
+        if (c & CNT_DOWN) { ligne = ligne == (NB_ITEMS_PRINCIPAL - 1) ? 0 : (u8)(ligne + 1); son_jouer(SND_BIP); principal_dessiner(ligne); }
         if ((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) {
             son_jouer(SND_VALIDE);
             video_masquer(HW_HUD, HW_HUD + 2);          /* la boule-curseur ne suit pas dans les sous-menus */
@@ -641,29 +645,35 @@ MenuAction menu_principal_aes(OptionsJeu *opt, uint32_t *graine_out)
             switch (ligne) {
             case 0:
                 opt->mode = MODE_HISTOIRE;
+                opt->wt_pays = 0;
                 vider_ecran_menu();
                 return MENU_HISTOIRE;
             case 1:
+                vider_ecran_menu();
+                return MENU_WORLD_TOUR;
+            case 2:
+                opt->wt_pays = 0;
                 if (menu_partie_libre(opt, 0, 0, 0, graine_out)) return MENU_PARTIE_LIBRE;
                 scene_decor(opt->terrain);
                 principal_dessiner(ligne);
                 break;
-            case 2:
+            case 3:
+                opt->wt_pays = 0;
                 if (menu_epreuves(opt, 0, 0, graine_out)) return MENU_EPREUVE_BONUS;
                 scene_decor(opt->terrain);
                 principal_dessiner(ligne);
                 break;
-            case 3:
+            case 4:
                 menu_classement_joueurs();
                 scene_decor(opt->terrain);
                 principal_dessiner(ligne);
                 break;
-            case 4:
+            case 5:
                 aide_jouer(1, 1);
                 scene_decor(opt->terrain);
                 principal_dessiner(ligne);
                 break;
-            case 5:
+            case 6:
                 menu_options();
                 scene_decor(opt->terrain);
                 principal_dessiner(ligne);

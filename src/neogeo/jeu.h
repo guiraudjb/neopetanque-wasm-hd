@@ -52,6 +52,8 @@ typedef struct {
     u8 sans_chrono;     /* 1 : pas de chronomètre de coup (AES uniquement) */
     u8 demo_auto;       /* 1 : démo automatique (y compris en MODE_BONUS) */
     u8 coups_max;       /* 0 : illimité ; sinon arrête la démo après ce nombre de coups */
+    u8 wt_pays;         /* 0 : hors World Tour ; 1..115 : pays World Tour (indice wt_pays - 1) */
+    u8 wt_adv_mode;     /* 0 : joueuse (F), 1 : joueur (H), 2 : duo mixte (F+H, doublette) */
 } OptionsJeu;
 
 void jeu_demarrer(const OptionsJeu *o);

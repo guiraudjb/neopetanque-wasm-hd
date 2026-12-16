@@ -109,6 +109,14 @@ EM_JS(void, js_son_jouer, (int cmd), {
     if (window.__neoPlaySound) window.__neoPlaySound(cmd);
 });
 
+EM_JS(void, js_wt_set, (int pays, int adv_mode, int adv_arch), {
+    if (window.__neoSetWorldTour) window.__neoSetWorldTour(pays, adv_mode, adv_arch);
+});
+
+EM_JS(void, js_wt_hymne, (int pays), {
+    if (window.__neoPlayWtAnthem) window.__neoPlayWtAnthem(pays);
+});
+
 EM_JS(void, js_present_frame, (void), {
     if (window.__neoPresentFrame) window.__neoPresentFrame();
 });
@@ -149,6 +157,8 @@ EM_JS(int, js_backup_load, (const char *cle_ptr, uint8_t *dst, int len), {
 });
 #else
 static void js_son_jouer(int cmd) { (void)cmd; }
+static void js_wt_set(int pays, int adv_mode, int adv_arch) { (void)pays; (void)adv_mode; (void)adv_arch; }
+static void js_wt_hymne(int pays) { (void)pays; }
 static void js_present_frame(void) {}
 static int  js_wait_vblank(void) { return 0; }
 static void js_backup_save(const char *cle, const uint8_t *data, int len) { (void)cle; (void)data; (void)len; }
@@ -163,6 +173,16 @@ void web_backup_load(const char *cle, void *dst, unsigned int taille)
 void web_backup_save(const char *cle, const void *src, unsigned int taille)
 {
     js_backup_save(cle, (const uint8_t *)src, (int)taille);
+}
+
+void web_wt_set(int pays, int adv_mode, int adv_arch)
+{
+    js_wt_set(pays, adv_mode, adv_arch);
+}
+
+void web_wt_hymne(int pays)
+{
+    js_wt_hymne(pays);
 }
 
 /* ---------------------------------------------------------------- vidéo (display-list HD) */

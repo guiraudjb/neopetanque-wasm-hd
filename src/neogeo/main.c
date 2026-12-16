@@ -22,6 +22,7 @@
 #include "classement.h"
 #include "prefs.h"
 #include "menu.h"
+#include "world_tour.h"
 #include <ngdevkit/bios-calls.h>
 
 #define HW_PORTRAITS HW_MONDE           /* 6 portraits de 6 colonnes */
@@ -291,6 +292,7 @@ static void initialiser(void)
 {
     MMAP_PALBANK1[4095] = 0x0000;
     prefs_init();
+    world_tour_init();
     video_charger_palettes();
     son_init();
     attendre_image();          /* une commande son par image au plus */
@@ -406,6 +408,8 @@ static void options_arcade(OptionsJeu *o)
     o->sans_chrono = 0;
     o->demo_auto = 0;
     o->coups_max = 0;
+    o->wt_pays = 0;
+    o->wt_adv_mode = 0;
 }
 
 /* Le joueur 2 a appuyé sur START : match à deux, il prend le personnage de l'adversaire.
@@ -697,6 +701,7 @@ static void partie_libre(void)
 static void executer_action(MenuAction act)
 {
     if (act == MENU_HISTOIRE) histoire();
+    else if (act == MENU_WORLD_TOUR) world_tour_jouer(&options);
     else if (act == MENU_PARTIE_LIBRE) partie_libre();
     else if (act == MENU_EPREUVE_BONUS) epreuve_libre();
     liberer();
