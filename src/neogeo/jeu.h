@@ -11,11 +11,21 @@ typedef enum { MODE_1J = 0, MODE_2J, MODE_HISTOIRE, NB_MODES, MODE_DEMO = NB_MOD
 enum { EPREUVE_PRECISION = 0, EPREUVE_SOUCHE, EPREUVE_OEUF, NB_EPREUVES };
 #define BOULES_EPREUVE 5
 /* Points bonus du joueur (mode histoire) : beaux coups en match, réussites en épreuve. */
-#define BONUS_TIR      150      /* tir réussi qui prend le point */
-#define BONUS_CARREAU  300
-#define BONUS_BIBERON  300      /* la boule pointée touche le cochonnet et prend le point */
-#define BONUS_PARFAIT  200      /* à 3 cm au plus du cochonnet, et prend le point */
-#define BONUS_DEVANT   150      /* devant de boule qui prend le point */
+#define BONUS_TIR          150      /* tir réussi qui prend le point */
+#define BONUS_CARREAU      300
+#define BONUS_PALET        250      /* boule qui reste près de l'impact */
+#define BONUS_CASQUETTE    350      /* tir au fer à côté du but sans le bouger */
+#define BONUS_DOUBLE       400      /* deux boules adverses dégagées en un coup */
+#define BONUS_BUT_NOYE     250      /* but sorti pour sauver la mène */
+#define BONUS_SAUTEE       350      /* tir au fer par-dessus une boule écran */
+#define BONUS_BIBERON      300      /* la boule pointée touche le cochonnet et prend le point */
+#define BONUS_PARFAIT      200      /* à 3 cm au plus du cochonnet, et prend le point */
+#define BONUS_DEVANT       150      /* devant de boule (contre boule adverse) qui prend le point */
+#define BONUS_BOULE_DEVANT 150      /* boule devant le cochonnet qui prend le point */
+#define BONUS_BEC          200      /* s'appuie sur une boule pour prendre le point */
+#define BONUS_POUSSEE      250      /* poussée du but qui apporte 2+ points */
+#define BONUS_MENE_PLEINE  400      /* toutes les boules de l'équipe marquent */
+#define BONUS_FANNY        500      /* victoire à zéro (Fanny) */
 enum { FANNY = 0, MARIUS, KADER, LUCIEN, AMINA, MEI, NB_PERSOS };
 /* Résultat d'une partie (jeu_resultat) : équipe gagnante 0 ou 1, ou : */
 #define RES_INTERROMPUE (-1)    /* A ou START pendant la démo */

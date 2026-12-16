@@ -3937,6 +3937,96 @@
         96,
         80
       ]
+    },
+    {
+      "id": "cine_txt_boule_devant",
+      "style": "proc",
+      "proc": "cine_txt_boule_devant",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_bec",
+      "style": "proc",
+      "proc": "cine_txt_bec",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_poussee",
+      "style": "proc",
+      "proc": "cine_txt_poussee",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_palet",
+      "style": "proc",
+      "proc": "cine_txt_palet",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_casquette",
+      "style": "proc",
+      "proc": "cine_txt_casquette",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_double",
+      "style": "proc",
+      "proc": "cine_txt_double",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_but_noye",
+      "style": "proc",
+      "proc": "cine_txt_but_noye",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_sautee",
+      "style": "proc",
+      "proc": "cine_txt_sautee",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_mene_pleine",
+      "style": "proc",
+      "proc": "cine_txt_mene_pleine",
+      "taille": [
+        256,
+        48
+      ]
+    },
+    {
+      "id": "cine_txt_fanny",
+      "style": "proc",
+      "proc": "cine_txt_fanny",
+      "taille": [
+        256,
+        48
+      ]
     }
   ]
 }

@@ -851,6 +851,16 @@ def render_proc_hd(nom, taille):
             "cine_txt_devant": "DEVANT DE BOULE !",
             "cine_txt_bonus": "ÉPREUVE BONUS !",
             "cine_txt_vs": "VS",
+            "cine_txt_boule_devant": "BOULE DEVANT !",
+            "cine_txt_bec": "JOLI BEC !",
+            "cine_txt_poussee": "POUSSÉE DU BUT !",
+            "cine_txt_palet": "PALET !",
+            "cine_txt_casquette": "CASQUETTE !",
+            "cine_txt_double": "DOUBLÉ !",
+            "cine_txt_but_noye": "BUT NOYÉ !",
+            "cine_txt_sautee": "SAUTÉE !",
+            "cine_txt_mene_pleine": "MÈNE PLEINE !",
+            "cine_txt_fanny": "FANNY ! 13 - 0 !",
         }
         return render_cine_txt_hd(tl, th, mots[nom], corps_base=64 if nom == "cine_txt_vs" else 38)
 

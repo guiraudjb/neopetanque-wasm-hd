@@ -36,5 +36,16 @@
 #define SND_VOIX_PARTIE 33
 #define SND_VOIX_VICTOIRE 34
 #define SND_VOIX_PERDU 35
+/* Coups remarquables étendus (v31). */
+#define SND_VOIX_BOULE_DEVANT 36
+#define SND_VOIX_BEC 37
+#define SND_VOIX_POUSSEE 38
+#define SND_VOIX_PALET 39
+#define SND_VOIX_CASQUETTE 40
+#define SND_VOIX_DOUBLE 41
+#define SND_VOIX_BUT_NOYE 42
+#define SND_VOIX_SAUTEE 43
+#define SND_VOIX_MENE_PLEINE 44
+#define SND_VOIX_FANNY 45
 
 #endif

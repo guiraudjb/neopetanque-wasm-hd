@@ -83,9 +83,19 @@
     33: 'voix_partie',
     34: 'voix_victoire',
     35: 'voix_perdu',
+    36: 'voix_boule_devant',
+    37: 'voix_bec',
+    38: 'voix_poussee',
+    39: 'voix_palet',
+    40: 'voix_casquette',
+    41: 'voix_double',
+    42: 'voix_but_noye',
+    43: 'voix_sautee',
+    44: 'voix_mene_pleine',
+    45: 'voix_fanny',
   };
   const SND_MUSIQUE_STOP = 19;
-  const MUSIC_VER = 28;
+  const MUSIC_VER = 31;
 
   const KEY_P1 = {
     ArrowUp: CNT.UP, KeyW: CNT.UP,

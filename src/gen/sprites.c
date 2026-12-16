@@ -400,6 +400,16 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 0, 3, 3, 0 }, /* marchande_bangkok_1 */
     { 0, 2, 2, 0 }, /* singe_bangkok_1 */
     { 0, 6, 5, 0 }, /* cine_txt_vs */
+    { 0, 16, 3, 0 }, /* cine_txt_boule_devant */
+    { 0, 16, 3, 0 }, /* cine_txt_bec */
+    { 0, 16, 3, 0 }, /* cine_txt_poussee */
+    { 0, 16, 3, 0 }, /* cine_txt_palet */
+    { 0, 16, 3, 0 }, /* cine_txt_casquette */
+    { 0, 16, 3, 0 }, /* cine_txt_double */
+    { 0, 16, 3, 0 }, /* cine_txt_but_noye */
+    { 0, 16, 3, 0 }, /* cine_txt_sautee */
+    { 0, 16, 3, 0 }, /* cine_txt_mene_pleine */
+    { 0, 16, 3, 0 }, /* cine_txt_fanny */
 };
 
 const uint16_t PALETTES_SPRITES[NB_PALETTES_SPRITES][16] = {

@@ -953,23 +953,78 @@ static int carreau(void)
            (!objet_en_jeu(c) || fx_norme(c->x - J.cible_x, c->y - J.cible_y) > FX(0.5));
 }
 
-/* Cinématique après un tir réussi (cine.c) : carreau, boule qui patine en arrière, ou choc.
+/* Cinématique après un tir réussi (cine.c) : but noyé, doublé, sautée, casquette, carreau,
+   palet, boule qui patine en arrière, ou choc.
    « En arrière » : la boule du tireur finit en deçà de l'endroit où était la boule visée. */
 static u8 type_cine(const Objet *o)
 {
     s8 apres, gain;
     fx dy;
-    int recul;
-    if (!J.tir || o->etat == ETAT_NULLE || J.cible <= 0 || but_nul(&J.mene)) return CINE_AUCUNE;
-    if (!J.mene.monde.obj[J.cible].touche) return CINE_AUCUNE;
+    int recul, cible_degagee;
+    const Objet *c;
+    u8 i, nb;
+
+    apres = bilan(J.equipe);
+    gain = (s8)(apres - J.bilan_avant);
+
+    /* 1. But noyé : on sort le cochonnet pour sauver une mène mal engagée ou à son avantage. */
+    if (but_nul(&J.mene) && objet_en_jeu(&J.replay.obj[0]) &&
+        (J.tir || J.bilan_avant <= -2) && gain > 0)
+        return CINE_BUT_NOYE;
+
+    if (!J.tir || o->etat == ETAT_NULLE || but_nul(&J.mene)) return CINE_AUCUNE;
+
+    /* 2. Doublé : au moins deux boules adverses nettement dégagées sur le même tir. */
+    nb = 0;
+    for (i = 1; i < J.replay.n; i++) {
+        const Objet *av = &J.replay.obj[i], *ap = &J.mene.monde.obj[i];
+        if (i == J.obj || !objet_en_jeu(av) || av->equipe == J.equipe || !ap->touche) continue;
+        if (!objet_en_jeu(ap) || fx_norme(ap->x - av->x, ap->y - av->y) >= FX(0.25)) nb++;
+    }
+    if (nb >= 2 && gain >= 0) return CINE_DOUBLE;
+
+    if (J.cible <= 0 || !J.mene.monde.obj[J.cible].touche) return CINE_AUCUNE;
 #ifdef CINE_TOUJOURS
     return CINE_CHOC;               /* essai : chaque tir qui touche a sa cinématique */
 #endif
-    apres = bilan(J.equipe);
-    gain = (s8)(apres - J.bilan_avant);
+    c = &J.mene.monde.obj[J.cible];
+    cible_degagee = !objet_en_jeu(c) || fx_norme(c->x - J.cible_x, c->y - J.cible_y) >= FX(0.25);
     dy = o->y - J.cible_y;
     recul = J.mene.sens > 0 ? dy < -FX(0.05) : dy > FX(0.05);
+
+    /* 3. Tir à la sautée : au fer par-dessus une boule écran devant la cible, sans la toucher. */
+    if (J.lancer == LANCER_FER && cible_degagee && (gain > 0 || carreau())) {
+        for (i = 1; i < J.replay.n; i++) {
+            const Objet *av = &J.replay.obj[i];
+            fx lon, lat;
+            if (i == J.obj || i == (u8)J.cible || !objet_en_jeu(av)) continue;
+            if (J.mene.monde.obj[i].touche) continue;
+            lon = J.mene.sens > 0 ? J.cible_y - av->y : av->y - J.cible_y;
+            lat = fx_abs(J.cible_x - av->x);
+            if (lon >= FX(0.08) && lon <= FX(0.65) && lat <= FX(0.12))
+                return CINE_SAUTEE;
+        }
+    }
+
+    /* 4. Casquette : tir au fer sur une boule collée au but, sans déplacer le cochonnet. */
+    if (J.lancer == LANCER_FER && cible_degagee && objet_en_jeu(&J.replay.obj[0]) && (gain > 0 || carreau())) {
+        fx d_but_av = fx_norme(J.cible_x - J.replay.obj[0].x, J.cible_y - J.replay.obj[0].y);
+        fx d_but_mvt = fx_norme(J.mene.monde.obj[0].x - J.replay.obj[0].x,
+                                J.mene.monde.obj[0].y - J.replay.obj[0].y);
+        if (d_but_av <= FX(0.25) && d_but_mvt < FX(0.03))
+            return CINE_CASQUETTE;
+    }
+
+    /* 5. Carreau / recul. */
     if (carreau()) return recul ? CINE_PATINE : CINE_CARREAU;
+
+    /* 6. Palet : la boule du tireur reste près de l'impact (15 à 38 cm), cible bien dégagée. */
+    if (objet_en_jeu(o) && fx_norme(o->x - J.cible_x, o->y - J.cible_y) < FX(0.38) &&
+        (!objet_en_jeu(c) || fx_norme(c->x - J.cible_x, c->y - J.cible_y) > FX(0.5)) &&
+        apres > 0)
+        return CINE_PALET;
+
+    /* 7. Tir réussi classique. */
     if (gain > 0 && apres > 0) return recul ? CINE_PATINE : CINE_CHOC;
     return CINE_AUCUNE;
 }
@@ -1027,10 +1082,13 @@ static void verdict(const Objet *o)
 
 /* ---------------------------------------------------------------- beaux coups et bonus */
 
-/* Beau point (boule pointée qui prend le point) : CINE_BIBERON si elle touche le cochonnet,
-   CINE_PARFAIT à 3 cm au plus, CINE_DEVANT (vrai « devant de boule ») si elle s'arrête juste
-   devant une boule adverse (collée à ~20 cm devant elle dans l'axe, ≤ 8,5 cm de côté) en
-   reprenant le point. */
+/* Beau point (boule pointée qui prend le point) :
+   - CINE_BIBERON      : touche le cochonnet (<= 4 mm)
+   - CINE_PARFAIT      : <= 3 cm du cochonnet
+   - CINE_POUSSEE      : pousse/emmène le cochonnet (>= 18 cm) pour gagner 2+ points
+   - CINE_BEC          : s'appuie délicatement sur une boule au passage (<= 35 cm du but)
+   - CINE_DEVANT       : vrai devant de boule (collée juste devant une boule adverse)
+   - CINE_BOULE_DEVANT : boule devant le cochonnet (10-45 cm devant dans l'axe) qui reprend le point */
 static u8 beau_point(const Objet *o)
 {
     const Objet *b = &J.mene.monde.obj[0];
@@ -1044,7 +1102,20 @@ static u8 beau_point(const Objet *o)
     dd = fx_norme(o->x - b->x, o->y - b->y) - o->rayon - b->rayon;
     if (dd <= FX(0.004)) return CINE_BIBERON;
     if (dd <= FX(0.03)) return CINE_PARFAIT;
+    if (objet_en_jeu(&J.replay.obj[0]) &&
+        fx_norme(b->x - J.replay.obj[0].x, b->y - J.replay.obj[0].y) >= FX(0.18) &&
+        gain >= 2 && apres >= 2)
+        return CINE_POUSSEE;
+    if (dd <= FX(0.35)) {
+        for (i = 1; i < J.replay.n; i++) {
+            const Objet *av = &J.replay.obj[i], *ap = &J.mene.monde.obj[i];
+            if (i == J.obj || !objet_en_jeu(av) || !ap->touche || !objet_en_jeu(ap)) continue;
+            if (fx_norme(ap->x - av->x, ap->y - av->y) < FX(0.25))
+                return CINE_BEC;
+        }
+    }
     if (J.bilan_avant < 0) {
+        fx lon_but;
         for (i = 1; i < J.mene.monde.n; i++) {
             const Objet *a = &J.mene.monde.obj[i];
             fx lon, lat;
@@ -1055,6 +1126,10 @@ static u8 beau_point(const Objet *o)
             if (lon >= FX(0.045) && lon <= FX(0.28) && lat <= FX(0.085) && distance_au_but(&J.mene, i) <= FX(0.80))
                 return CINE_DEVANT;
         }
+        /* Boule devant le cochonnet : protège le but en reprenant le point. */
+        lon_but = J.mene.sens > 0 ? b->y - o->y : o->y - b->y;
+        if (lon_but >= FX(0.10) && lon_but <= FX(0.45) && fx_abs(o->x - b->x) <= FX(0.10))
+            return CINE_BOULE_DEVANT;
     }
     return CINE_AUCUNE;
 }
@@ -1074,10 +1149,27 @@ static void donner_bonus(u8 cine, u8 point)
 {
     u16 gain = 0;
     if (J.equipe != 0 || !humain(0) || J.opt.mode != MODE_HISTOIRE) return;
-    if (cine != CINE_AUCUNE) gain = carreau() ? BONUS_CARREAU : BONUS_TIR;
-    else if (point == CINE_BIBERON) gain = BONUS_BIBERON;
-    else if (point == CINE_PARFAIT) gain = BONUS_PARFAIT;
-    else if (point == CINE_DEVANT) gain = BONUS_DEVANT;
+    switch (cine) {
+    case CINE_CARREAU:
+    case CINE_PATINE:       gain = carreau() ? BONUS_CARREAU : BONUS_TIR; break;
+    case CINE_CHOC:         gain = BONUS_TIR; break;
+    case CINE_PALET:        gain = BONUS_PALET; break;
+    case CINE_CASQUETTE:    gain = BONUS_CASQUETTE; break;
+    case CINE_DOUBLE:       gain = BONUS_DOUBLE; break;
+    case CINE_BUT_NOYE:     gain = BONUS_BUT_NOYE; break;
+    case CINE_SAUTEE:       gain = BONUS_SAUTEE; break;
+    default:
+        switch (point) {
+        case CINE_BIBERON:      gain = BONUS_BIBERON; break;
+        case CINE_PARFAIT:      gain = BONUS_PARFAIT; break;
+        case CINE_DEVANT:       gain = BONUS_DEVANT; break;
+        case CINE_BOULE_DEVANT: gain = BONUS_BOULE_DEVANT; break;
+        case CINE_BEC:          gain = BONUS_BEC; break;
+        case CINE_POUSSEE:      gain = BONUS_POUSSEE; break;
+        default: break;
+        }
+        break;
+    }
     if (!gain) return;
     J.bonus += gain;
     afficher_gain(gain);
@@ -1421,8 +1513,23 @@ static void etat_vol(void)
         }
         verdict(o);
         if (!prefs_get()->ralenti && !est_demo()) J.ralenti = 0;
-        if (bp != CINE_AUCUNE) {
-            ihm_bandeau(PAL_JAUNE, bp == CINE_BIBERON ? "BIBERON !" : bp == CINE_PARFAIT ? "POINT PARFAIT !" : "DEVANT DE BOULE !");
+        if (c == CINE_PALET || c == CINE_CASQUETTE || c == CINE_DOUBLE ||
+            c == CINE_BUT_NOYE || c == CINE_SAUTEE) {
+            static const char *const NOMS_TIR[] = {
+                "PALET !", "CASQUETTE !", "DOUBLE !", "BUT NOYE !", "SAUTEE !"
+            };
+            ihm_bandeau(PAL_JAUNE, NOMS_TIR[c - CINE_PALET]);
+            son_jouer(SND_APPLAUDISSEMENTS);
+            J.reac = POSE_JOIE;
+            if ((c == CINE_DOUBLE || c == CINE_CASQUETTE || c == CINE_SAUTEE) &&
+                (prefs_get()->ralenti || est_demo()))
+                J.ralenti = 1;
+        } else if (bp != CINE_AUCUNE) {
+            static const char *const NOMS_PT[] = {
+                "BIBERON !", "POINT PARFAIT !", "DEVANT DE BOULE !",
+                "BOULE DEVANT !", "JOLI BEC !", "POUSSEE DU BUT !"
+            };
+            ihm_bandeau(PAL_JAUNE, NOMS_PT[bp - CINE_BIBERON]);
             son_jouer(SND_APPLAUDISSEMENTS);
             J.reac = POSE_JOIE;
         }
@@ -1513,9 +1620,20 @@ static void etat_arret(void)
     J.equipe = (int8_t)equipe_suivante(&J.mene);
     if (J.equipe == AUCUNE_EQUIPE) {
         ResultatMene r = compter_mene(&J.mene);
-        int gagnant;
+        int gagnant, fanny, mene_pleine;
         char buf[32], *q = buf;
         const char *n;
+        gagnant = partie_appliquer(&J.partie, &J.mene, r);
+        if (gagnant < 0 && J.opt.aux_points && J.opt.menes_max && J.partie.num_mene >= J.opt.menes_max &&
+            J.partie.score[0] != J.partie.score[1])         /* arcade : 5 mènes, l'équipe qui mène gagne */
+            gagnant = J.partie.score[0] > J.partie.score[1] ? 0 : 1;
+        fanny = (gagnant >= 0 && J.partie.score[1 - gagnant] == 0 &&
+                 J.partie.score[gagnant] >= J.partie.cible);
+        mene_pleine = (r.equipe >= 0 && r.points >= boules_par_equipe((Formation)J.opt.formation));
+        if (prefs_get()->cinematiques || est_demo()) {
+            if (fanny) cine_exploit(CINE_FANNY, !est_demo());
+            else if (mene_pleine) cine_exploit(CINE_MENE_PLEINE, !est_demo());
+        }
         J.etat = E_FIN_MENE;
         J.minuteur = VIF(180, 90);
         if (!but_nul(&J.mene)) camera_viser(&J.cam, J.mene.monde.obj[0].y);
@@ -1523,20 +1641,32 @@ static void etat_arret(void)
         if (r.equipe < 0) {
             ihm_bandeau(PAL_BLANC, "MENE NULLE");
         } else {
-            for (n = NOMS_EQUIPE[r.equipe]; *n; ) *q++ = *n++;
-            *q++ = ' '; *q++ = '+';
-            q = ihm_entier(q, r.points, 1);
-            ihm_bandeau(r.equipe == 0 ? PAL_BLEU : PAL_ROUGE, buf);
+            if (fanny) {
+                q = copier_txt(buf, "FANNY ! ");
+                q = ihm_entier(q, J.partie.score[gagnant], 1);
+                copier_txt(q, " - 0 !");
+                ihm_bandeau(PAL_JAUNE, buf);
+            } else if (mene_pleine) {
+                ihm_bandeau(PAL_JAUNE, "MENE PLEINE !");
+            } else {
+                for (n = NOMS_EQUIPE[r.equipe]; *n; ) *q++ = *n++;
+                *q++ = ' '; *q++ = '+';
+                q = ihm_entier(q, r.points, 1);
+                ihm_bandeau(r.equipe == 0 ? PAL_BLEU : PAL_ROUGE, buf);
+            }
             son_jouer(SND_APPLAUDISSEMENTS);
             J.reac = POSE_JOIE;                     /* le capitaine de l'équipe qui marque */
             J.reac_perso = EQUIPIERS[r.equipe][0];
             J.reac_t = 0;
         }
-        gagnant = partie_appliquer(&J.partie, &J.mene, r);
-        if (gagnant < 0 && J.opt.aux_points && J.opt.menes_max && J.partie.num_mene >= J.opt.menes_max &&
-            J.partie.score[0] != J.partie.score[1])         /* arcade : 5 mènes, l'équipe qui mène gagne */
-            gagnant = J.partie.score[0] > J.partie.score[1] ? 0 : 1;
         maj_score();
+        if (fanny && gagnant == 0 && humain(0) && J.opt.mode == MODE_HISTOIRE) {
+            J.bonus += BONUS_FANNY;
+            afficher_gain(BONUS_FANNY);
+        } else if (mene_pleine && r.equipe == 0 && humain(0) && J.opt.mode == MODE_HISTOIRE) {
+            J.bonus += BONUS_MENE_PLEINE;
+            afficher_gain(BONUS_MENE_PLEINE);
+        }
         if (gagnant >= 0) {
             J.resultat = (s8)gagnant;
             J.etat = E_FIN_PARTIE;

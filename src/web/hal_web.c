@@ -360,7 +360,7 @@ void son_jouer(unsigned char commande)
         (commande >= SND_MUSIQUE_PARC && commande <= SND_MUSIQUE_BANGKOK)) {
         if (!p->musique) return;
     } else if ((commande >= SND_CHOC && commande <= SND_VALIDE) ||
-               (commande >= SND_VOIX_TITRE && commande <= SND_VOIX_PERDU)) {
+               (commande >= SND_VOIX_TITRE && commande <= SND_VOIX_FANNY)) {
         if (!p->bruitages) return;
     }
     js_son_jouer((int)commande);
