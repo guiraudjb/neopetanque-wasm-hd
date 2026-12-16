@@ -52,6 +52,8 @@ REF_BASE_F = os.path.join(REPO, "build/wan_reactions_hd/fanny/base.png")
 REF_BASE_M = os.path.join(REPO, "build/wan_reactions_hd/kader/base.png")
 REF_PORT_F = os.path.join(HD_BRUT, "portrait_fanny.png")
 REF_PORT_M = os.path.join(HD_BRUT, "portrait_kader.png")
+REF_DOS_F = os.path.join(REPO, "build/world_tour_hd/amina/ref_dos.png")
+REF_DOS_M = os.path.join(HD_BRUT, "kader_pointe_1.png")
 SKEL_DIR = os.path.join(REPO, "build/openpose3d/fanny_v2")
 
 ORDO = "http://192.168.1.206:7890"
@@ -272,27 +274,41 @@ def chroma_bbox(im):
 
 
 def detourer_magenta(im):
-    """Détourage propre du fond magenta #FF00FF (bords + poches fermées entre bras/jambes) + despill."""
+    """Détourage adaptatif du fond magenta/rose-magenta (couleur réelle des 4 coins + poches internes) + despill."""
     arr = np.array(im.convert("RGBA"), dtype=np.float32)
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+
+    # Couleur de fond mesurée aux 4 coins (gère aussi bien #FF00FF que les dérives rosées Wan 2.2)
+    corners = np.array([
+        arr[2, 2, :3], arr[2, -3, :3], arr[-3, 2, :3], arr[-3, -3, :3],
+        arr[6, 6, :3], arr[6, -7, :3], arr[-7, 6, :3], arr[-7, -7, :3],
+    ], dtype=np.float32)
+    bg_col = np.median(corners, axis=0)
     exces = np.minimum(r, b) - g
-    mag_fort = (r > 150) & (b > 150) & (exces > 75)
-    etiq, _ = ndimage.label(mag_fort)
+
+    # Le fond connecté aux bords : proche de bg_col OU magenta fort
+    dist_bg = np.abs(r - bg_col[0]) + np.abs(g - bg_col[1]) + np.abs(b - bg_col[2])
+    bg_is_magenta = (bg_col[0] > 140) and (bg_col[2] > 95) and (min(bg_col[0], bg_col[2]) - bg_col[1] > 50)
+    cand_bord = (dist_bg < 90.0) if bg_is_magenta else ((r > 150) & (b > 150) & (exces > 75))
+    etiq, _ = ndimage.label(cand_bord)
     bords = set(np.unique(np.concatenate([etiq[0], etiq[-1], etiq[:, 0], etiq[:, -1]]))) - {0}
-    fond_bord = np.isin(etiq, list(bords)) if bords else np.zeros_like(mag_fort)
-    # Poches magenta néon fermées (entre jambes, sous bras replié) : r>165, b>165, g très bas
-    poches_interieures = (r > 165) & (b > 165) & (exces > 85)
+    fond_bord = np.isin(etiq, list(bords)) if bords else np.zeros_like(cand_bord)
+
+    # Poches fermées (entre jambes, sous bras repliés) : magenta/rose-néon franc
+    poches_interieures = (
+        ((r > 165) & (b > 165) & (exces > 85))
+        | (bg_is_magenta & (dist_bg < 55.0) & (exces > 65.0))
+    )
     fond = fond_bord | poches_interieures
 
     # Frange 2 px autour du fond pour adoucir l'alpha et supprimer le spill magenta
     dil = ndimage.binary_dilation(fond, iterations=2)
     frange = dil & (~fond)
     alpha = np.where(fond, 0.0, 255.0)
-    frange_score = np.clip((exces - 28.0) / 55.0, 0.0, 1.0)
+    frange_score = np.clip((exces - 24.0) / 55.0, 0.0, 1.0)
     alpha = np.where(frange, 255.0 * (1.0 - frange_score), alpha)
 
-    # Despill sur la frange (ramener R et B vers G sur les pixels teintés magenta)
-    spill = frange & (exces > 12.0)
+    spill = frange & (exces > 10.0)
     cap = np.minimum(255.0, g + 16.0)
     arr[:, :, 0] = np.where(spill, np.minimum(r, cap), r)
     arr[:, :, 2] = np.where(spill, np.minimum(b, cap), b)
@@ -316,6 +332,39 @@ def fit_cell(rgba, tw, th, ancre="bas", pad_top=0.04, pad_side=0.05):
     return out
 
 
+def fit_group_cells(rgbas, tw, th, ancre="bas", pad_top=0.04, pad_side=0.04):
+    """Recadre une série de frames d'une même animation (même caméra) avec une boîte
+    englobante unifiée -> taille de tête et ancrage des pieds 100 % stables entre frames."""
+    if not rgbas:
+        return []
+    w0, h0 = rgbas[0].size
+    same_size = all(im.size == (w0, h0) for im in rgbas)
+    if not same_size:
+        return [fit_cell(im, tw, th, ancre=ancre, pad_top=pad_top, pad_side=pad_side) for im in rgbas]
+    x0, y0, x1, y1 = w0, h0, 0, 0
+    for im in rgbas:
+        bb = im.getchannel("A").getbbox()
+        if bb:
+            x0 = min(x0, bb[0]); y0 = min(y0, bb[1])
+            x1 = max(x1, bb[2]); y1 = max(y1, bb[3])
+    if x1 <= x0 or y1 <= y0:
+        x0, y0, x1, y1 = 0, 0, w0, h0
+    uw, uh = x1 - x0, y1 - y0
+    mw = max(1, round(tw * (1.0 - 2 * pad_side)))
+    mh = max(1, round(th * (1.0 - pad_top)))
+    k = min(mw / max(1, uw), mh / max(1, uh))
+    nw, nh = max(1, round(uw * k)), max(1, round(uh * k))
+    ox = (tw - nw) // 2
+    oy = th - nh if ancre == "bas" else (th - nh) // 2
+    out_list = []
+    for im in rgbas:
+        crop = im.crop((x0, y0, x1, y1)).resize((nw, nh), Image.LANCZOS)
+        cell = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+        cell.paste(crop, (ox, oy), crop)
+        out_list.append(cell)
+    return out_list
+
+
 def sample_frames(files, n_out):
     files = sorted(files)
     if not files:
@@ -327,37 +376,34 @@ def sample_frames(files, n_out):
 
 
 def pack_spritesheet(portrait_im, intro_ims, joie_ims, dec_ims, attente_im, pointe_ims, tir_ims, out_webp):
-    """Assemble les 32 images dans une spritesheet WebP 1960x1176 fixe."""
+    """Assemble les 32 images dans une spritesheet WebP 1960x1176 fixe (boîtes unifiées par anim)."""
     sheet = Image.new("RGBA", (1960, 1176), (0, 0, 0, 0))
 
-    # Row 0 : portrait (240x240) + 7 intro (220x240)
-    p_rgba = detourer_magenta(portrait_im) if portrait_im.mode != "RGBA" else portrait_im
-    sheet.paste(fit_cell(p_rgba, 240, 240, ancre="bas", pad_top=0.03, pad_side=0.03), (0, 0))
-    for k, im in enumerate(intro_ims[:7]):
-        rg = detourer_magenta(im) if im.mode != "RGBA" else im
-        sheet.paste(fit_cell(rg, 220, 240, ancre="bas", pad_top=0.04, pad_side=0.03), (240 + k * 220, 0))
+    def to_rgba(im):
+        return detourer_magenta(im) if im.mode != "RGBA" else im
 
-    # Row 1 : 6 joie (220x240)
-    for k, im in enumerate(joie_ims[:6]):
-        rg = detourer_magenta(im) if im.mode != "RGBA" else im
-        sheet.paste(fit_cell(rg, 220, 240, ancre="bas", pad_top=0.04, pad_side=0.03), (k * 220, 240))
+    # Row 0 : portrait (240x240) + 7 intro (220x240, boîte unifiée)
+    sheet.paste(fit_cell(to_rgba(portrait_im), 240, 240, ancre="bas", pad_top=0.03, pad_side=0.03), (0, 0))
+    for k, cell in enumerate(fit_group_cells([to_rgba(im) for im in intro_ims[:7]], 220, 240, ancre="bas", pad_top=0.04, pad_side=0.03)):
+        sheet.paste(cell, (240 + k * 220, 0))
 
-    # Row 2 : 6 deception (220x240)
-    for k, im in enumerate(dec_ims[:6]):
-        rg = detourer_magenta(im) if im.mode != "RGBA" else im
-        sheet.paste(fit_cell(rg, 220, 240, ancre="bas", pad_top=0.04, pad_side=0.03), (k * 220, 480))
+    # Row 1 : 6 joie (220x240, boîte unifiée)
+    for k, cell in enumerate(fit_group_cells([to_rgba(im) for im in joie_ims[:6]], 220, 240, ancre="bas", pad_top=0.04, pad_side=0.03)):
+        sheet.paste(cell, (k * 220, 240))
 
-    # Row 3 : attente (196x228) + 9 pointe (196x228)
-    rg_att = detourer_magenta(attente_im) if attente_im.mode != "RGBA" else attente_im
-    sheet.paste(fit_cell(rg_att, 196, 228, ancre="bas", pad_top=0.06, pad_side=0.06), (0, 720))
-    for k, im in enumerate(pointe_ims[:9]):
-        rg = detourer_magenta(im) if im.mode != "RGBA" else im
-        sheet.paste(fit_cell(rg, 196, 228, ancre="bas", pad_top=0.06, pad_side=0.06), (196 + k * 196, 720))
+    # Row 2 : 6 deception (220x240, boîte unifiée)
+    for k, cell in enumerate(fit_group_cells([to_rgba(im) for im in dec_ims[:6]], 220, 240, ancre="bas", pad_top=0.04, pad_side=0.03)):
+        sheet.paste(cell, (k * 220, 480))
 
-    # Row 4 : 9 tir (196x228)
-    for k, im in enumerate(tir_ims[:9]):
-        rg = detourer_magenta(im) if im.mode != "RGBA" else im
-        sheet.paste(fit_cell(rg, 196, 228, ancre="bas", pad_top=0.06, pad_side=0.06), (k * 196, 948))
+    # Rows 3 & 4 : attente + 9 pointe + 9 tir (boîte unifiée pour les 18 frames de lancer)
+    att_cell = fit_cell(to_rgba(attente_im), 196, 228, ancre="bas", pad_top=0.06, pad_side=0.06)
+    sheet.paste(att_cell, (0, 720))
+    geste_rgbas = [to_rgba(im) for im in pointe_ims[:9]] + [to_rgba(im) for im in tir_ims[:9]]
+    geste_cells = fit_group_cells(geste_rgbas, 196, 228, ancre="bas", pad_top=0.06, pad_side=0.06)
+    for k, cell in enumerate(geste_cells[:9]):
+        sheet.paste(cell, (196 + k * 196, 720))
+    for k, cell in enumerate(geste_cells[9:18]):
+        sheet.paste(cell, (k * 196, 948))
 
     os.makedirs(os.path.dirname(out_webp), exist_ok=True)
     tmp = out_webp + ".tmp.webp"
@@ -714,20 +760,19 @@ def generate_one_character(noeud, shared_refs, c, gender: str, keep_tmp=False):
         shutil.copyfile(res[0], p_dec)
     dec_rem = televerser(p_dec, noeud)
 
-    # 7. Ref 3/4 dos OpenPose
+    # 7. Ref 3/4 dos orientée STRICTEMENT À GAUCHE (copie exacte de la pose/orientation de Picture 2 = ref_dos F/M)
     p_dos = os.path.join(wdir, "7_ref_dos.png")
     if not os.path.isfile(p_dos):
+        ref_dos_rem = shared_refs["ref_dos_f"] if gender == "f" else shared_refs["ref_dos_m"]
         pr = (
-            "Picture 1 shows the character to preserve faithfully. Picture 2 is an OpenPose skeleton drawn "
-            "with colored lines on black: it is NOT a person, only the exact body pose, framing, and camera angle to copy. "
-            f"Redraw {adn} from behind in a three-quarter back view facing toward the LEFT of the image, "
-            "matching the exact positions of head, shoulders, arms, hips, legs and feet of Picture 2: standing "
-            "upright and relaxed, both feet close together and BOTH shoes pointing naturally toward the LEFT. "
-            "BOTH arms hang straight DOWN along sides, BOTH hands completely EMPTY (NO ball, NO object). "
+            f"Replace the person in Picture 2 with the exact character from Picture 1 ({adn}). "
+            "Copy the EXACT three-quarter back-view pose, body orientation, camera angle, scale, head turn toward the LEFT, "
+            "and BOTH feet pointing STRICTLY toward the LEFT from Picture 2 (NEVER mirror, NEVER face right). "
+            "Standing upright and relaxed, both arms hanging straight down along sides, both hands completely EMPTY (NO ball). "
             f"We clearly see {detail_dos}. Full body visible head to shoes, "
-            "plain flat solid magenta #FF00FF background, NEVER draw the skeleton lines. " + STYLE_PERSO
+            "plain flat solid magenta #FF00FF background. " + STYLE_PERSO
         )
-        res = exec_comfy(noeud, graphe_qwen(base_rem, pr, seed + 5, f"wt115/{tag}_dos", img2_rem=shared_refs["skel_att"]),
+        res = exec_comfy(noeud, graphe_qwen(base_rem, pr, seed + 5, f"wt115/{tag}_dos", img2_rem=ref_dos_rem),
                          f"WT dos {tag}", os.path.join(wdir, "_tmp_dos"))
         shutil.copyfile(res[0], p_dos)
     dos_rem = televerser(p_dos, noeud)
@@ -877,6 +922,8 @@ def main():
                 "base_m": televerser(REF_BASE_M, nd),
                 "port_f": televerser(REF_PORT_F, nd),
                 "port_m": televerser(REF_PORT_M, nd),
+                "ref_dos_f": televerser(REF_DOS_F, nd),
+                "ref_dos_m": televerser(REF_DOS_M, nd),
                 "skel_att": televerser(att_file, nd),
                 "skel_pointe": [televerser(f, nd) for f in pt_files],
                 "skel_tir": [televerser(f, nd) for f in tr_files],
