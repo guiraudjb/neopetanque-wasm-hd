@@ -149,21 +149,22 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
 
    Gros plan de profil : la boule arrive en roulant de la gauche, ralentit et s'arrête près du
    cochonnet. BIBERON : elle vient le toucher (petit choc, cœur) ; POINT PARFAIT : elle s'arrête
-   à un souffle ; DEVANT DE BOULE : elle s'arrête juste devant, la boule adverse est derrière. */
+   à un souffle ; DEVANT DE BOULE : elle se bloque juste devant la boule adverse (tir piégé). */
 #define BUT_X      214                  /* centre du cochonnet */
 #define BUT_Y      (SOL_Y - 46)         /* coin haut du sprite (48 px, cochonnet posé au sol) */
+#define DEVANT_BX  224                  /* centre de la boule adverse dans le devant de boule */
 #define T_ROULE    70
 
 void cine_point(u8 type, u8 interruptible)
 {
     u16 t, duree = 170;
-    s16 arret = type == CINE_BIBERON ? BUT_X - 66 : type == CINE_PARFAIT ? BUT_X - 74 : BUT_X - 112;
-    s16 ax = -60, bx = BUT_X, but_dx = 0;
+    s16 arret = type == CINE_BIBERON ? BUT_X - 66 : type == CINE_PARFAIT ? BUT_X - 74 : DEVANT_BX - 98;
+    s16 ax = -60, but_dx = 0;
     u16 pa = 0;
     s32 defile = 0;
     u16 def_txt = type == CINE_BIBERON ? SPR_CINE_TXT_BIBERON : type == CINE_PARFAIT ? SPR_CINE_TXT_PARFAIT : SPR_CINE_TXT_DEVANT;
     const char *expl = type == CINE_BIBERON ? "LA BOULE EMBRASSE LE COCHONNET" :
-                       type == CINE_PARFAIT ? "A UN SOUFFLE DU COCHONNET" : "PLACEE JUSTE DEVANT : ELLE PROTEGE LE POINT";
+                       type == CINE_PARFAIT ? "A UN SOUFFLE DU COCHONNET" : "DEVANT LA BOULE ADVERSE : TIR PIEGE";
     ihm_bandeau_effacer();
     ihm_carte_cacher();
     ihm_icone_cacher();
@@ -192,15 +193,22 @@ void cine_point(u8 type, u8 interruptible)
             hw = video_sprite(hw, SPR_CINE_VITESSE, x, 0, ZOOM_PLEIN);
             hw = video_sprite(hw, SPR_CINE_SOL, 0, SOL_Y, ZOOM_PLEIN);
         }
-        if (type == CINE_DEVANT) boule(SPR_CINE_BOULE_B_0, (s16)(bx + 100), BOULE_Y, 1);
-        hw = video_sprite(hw, SPR_CINE_BUT, (s16)(BUT_X - 24 + but_dx), BUT_Y, ZOOM_PLEIN);
+        if (type == CINE_DEVANT) {
+            /* Cochonnet en retrait sur le côté gauche, boule adverse juste derrière l'arrêt. */
+            hw = video_sprite(hw, SPR_CINE_BUT, 50, (s16)(BUT_Y - 8), ZOOM_PLEIN);
+            boule(SPR_CINE_BOULE_B_0, DEVANT_BX, BOULE_Y, 1);
+        } else {
+            hw = video_sprite(hw, SPR_CINE_BUT, (s16)(BUT_X - 24 + but_dx), BUT_Y, ZOOM_PLEIN);
+        }
         if (ax > -90) boule(SPR_CINE_BOULE_A_0, ax, BOULE_Y, pa);
         if (t >= T_ROULE && t < T_ROULE + 40) {
             u16 k = (u16)(t - T_ROULE);
-            s16 cx = type == CINE_BIBERON ? BUT_X - 20 : (s16)((ax + 46 + BUT_X - 20) / 2);
+            s16 cx = type == CINE_BIBERON ? BUT_X - 20 :
+                     type == CINE_DEVANT  ? (s16)((arret + DEVANT_BX) / 2) :
+                                            (s16)((ax + 46 + BUT_X - 20) / 2);
             if (type == CINE_BIBERON)          /* cœur qui monte du point de contact */
                 hw = video_sprite(hw, SPR_CINE_COEUR, (s16)(cx - 16), (s16)(BOULE_Y - 40 - k), ZOOM_PLEIN);
-            else if (k < 24)                   /* étincelle entre la boule et le cochonnet */
+            else if (k < 24)                   /* étincelle entre les deux boules ou près du but */
                 hw = video_sprite(hw, (k & 4) ? SPR_ETINCELLE_1 : SPR_ETINCELLE_2, (s16)(cx - 8), (s16)(BOULE_Y - 8), ZOOM_PLEIN);
         }
         if (t >= T_ROULE + 16) texte_def(def_txt, (u16)(t - T_ROULE - 16));

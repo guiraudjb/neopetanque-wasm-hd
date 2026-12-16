@@ -1028,13 +1028,15 @@ static void verdict(const Objet *o)
 /* ---------------------------------------------------------------- beaux coups et bonus */
 
 /* Beau point (boule pointée qui prend le point) : CINE_BIBERON si elle touche le cochonnet,
-   CINE_PARFAIT à 3 cm au plus, CINE_DEVANT si elle s'arrête juste devant (5 à 40 cm en deçà,
-   10 cm de côté au plus) en reprenant le point à l'adversaire. */
+   CINE_PARFAIT à 3 cm au plus, CINE_DEVANT (vrai « devant de boule ») si elle s'arrête juste
+   devant une boule adverse (collée à ~20 cm devant elle dans l'axe, ≤ 8,5 cm de côté) en
+   reprenant le point. */
 static u8 beau_point(const Objet *o)
 {
     const Objet *b = &J.mene.monde.obj[0];
     s8 apres, gain;
-    fx dd, lon, lat;
+    fx dd;
+    u8 i;
     if (J.tir || J.lance_but || o->etat == ETAT_NULLE || !objet_en_jeu(b) || but_nul(&J.mene)) return CINE_AUCUNE;
     apres = bilan(J.equipe);
     gain = (s8)(apres - J.bilan_avant);
@@ -1042,9 +1044,18 @@ static u8 beau_point(const Objet *o)
     dd = fx_norme(o->x - b->x, o->y - b->y) - o->rayon - b->rayon;
     if (dd <= FX(0.004)) return CINE_BIBERON;
     if (dd <= FX(0.03)) return CINE_PARFAIT;
-    lon = J.mene.sens > 0 ? b->y - o->y : o->y - b->y;
-    lat = fx_abs(o->x - b->x);
-    if (J.bilan_avant < 0 && lon >= FX(0.06) && lon <= FX(0.40) && lat <= FX(0.10)) return CINE_DEVANT;
+    if (J.bilan_avant < 0) {
+        for (i = 1; i < J.mene.monde.n; i++) {
+            const Objet *a = &J.mene.monde.obj[i];
+            fx lon, lat;
+            if (!objet_en_jeu(a) || a->equipe == J.equipe) continue;
+            /* a est juste derrière o dans le sens du lancer, alignée dans l'axe et proche du but. */
+            lon = J.mene.sens > 0 ? a->y - o->y : o->y - a->y;
+            lat = fx_abs(o->x - a->x);
+            if (lon >= FX(0.045) && lon <= FX(0.28) && lat <= FX(0.085) && distance_au_but(&J.mene, i) <= FX(0.80))
+                return CINE_DEVANT;
+        }
+    }
     return CINE_AUCUNE;
 }
 
