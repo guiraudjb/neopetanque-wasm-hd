@@ -44,7 +44,7 @@ typedef struct { u8 actif; s16 x8; s16 y; s8 sens; u8 vitesse; } Oiseau;
 static const TypePassant VILLAGE[] = {
     { SPR_VIEUX_BAGUETTE_1, 3, 5, 150, 0 },
     { SPR_DAME_PANIER_1,    4, 5, 150, 0 },
-    { SPR_CHAT_1,           7, 4, 110, 0 },
+    { SPR_CHAT_1,           7, 4,  85, 0 },
 };
 static const TypePassant PARC[] = {
     { SPR_JOGGEUSE_1,  11, 6, 150, 0 },
@@ -54,20 +54,47 @@ static const TypePassant PARC[] = {
 static const TypePassant PLAGE[] = {
     { SPR_VACANCIER_1,     4, 5, 150, 0 },
     { SPR_DAME_OMBRELLE_1, 3, 5, 150, 0 },
-    { SPR_MOUETTE_1,       3, 3, 120, 0 },
+    { SPR_MOUETTE_1,       3, 3,  72, 0 },
 };
 static const TypePassant AFRIQUE[] = {
     { SPR_DAME_DAKAR_1,   4, 5, 155, 0 },
     { SPR_HOMME_DAKAR_1,  4, 5, 150, 0 },
-    { SPR_CHEVRE_DAKAR_1, 6, 4, 120, 0 },
+    { SPR_CHEVRE_DAKAR_1, 6, 4, 110, 0 },
 };
 static const TypePassant ASIE[] = {
     { SPR_MOINE_BANGKOK_1,     3, 5, 150, 0 },
     { SPR_MARCHANDE_BANGKOK_1, 4, 5, 155, 0 },
-    { SPR_SINGE_BANGKOK_1,     7, 4, 115, 0 },
+    { SPR_SINGE_BANGKOK_1,     7, 4, 105, 0 },
 };
-static const TypePassant CHIEN_SUIVEUR = { SPR_CHIEN_1, 4, 4, 120, 0 };
+static const TypePassant CHIEN_SUIVEUR = { SPR_CHIEN_1, 4, 4, 105, 0 };
 static const TypePassant *const TYPES[5] = { VILLAGE, PARC, PLAGE, AFRIQUE, ASIE };
+
+/* Bande de marche propre à chaque décor (allée libre devant obstacles, fontaine, bancs, étals, bassin). */
+static const s16 PASSANT_Y_MIN[5] = { 100, 105, 104,  98,  98 };
+static const u8  PASSANT_Y_AMP[5] = {   9,   6,   6,  10,  11 };
+static const s16 OISEAU_Y_MIN[5]  = {   8,   8,   6,   8,   8 };
+static const u8  OISEAU_Y_AMP[5]  = {  38,  38,  28,  38,  38 };
+
+#ifdef WEB_WASM
+/* En 16:9 (1920x1080), l'écran virtuel couvre x = -39 à +359 : entrées/sorties hors champ. */
+#define PASS_IN_G   (-76)
+#define PASS_IN_D   396
+#define PASS_OUT_G  (-88)
+#define PASS_OUT_D  408
+#define OIS_IN_G    (-60)
+#define OIS_IN_D    380
+#define OIS_OUT_G   (-68)
+#define OIS_OUT_D   388
+#else
+#define PASS_IN_G   (-48)
+#define PASS_IN_D   330
+#define PASS_OUT_G  (-60)
+#define PASS_OUT_D  340
+#define OIS_IN_G    (-16)
+#define OIS_IN_D    330
+#define OIS_OUT_G   (-20)
+#define OIS_OUT_D   336
+#endif
 
 static u8 terrain;
 static Passant passants[NB_PASSANTS + 1];   /* + le chien qui suit */
@@ -89,15 +116,18 @@ static void nouveau_passant(void)
         p->compagnon = 0;
         p->type = (u8)hasard(3);
         p->sens = hasard(2) ? 1 : -1;
-        p->x8 = (s16)(p->sens > 0 ? -48 * 8 : 330 * 8);
-        p->y = (s16)(86 + hasard(9));                       /* au loin sur le sol du décor */
-        p->zoom = (u8)(type_de(p)->zoom + (p->y - 86) * 6);
-        if (type_de(p)->suiveur && !passants[NB_PASSANTS].actif) {
-            Passant *c = &passants[NB_PASSANTS];
-            *c = *p;
-            c->compagnon = 1;
-            c->x8 = (s16)(p->x8 + p->sens * 28 * 8);         /* le chien devant, au bout de sa laisse */
-            c->zoom = (u8)(CHIEN_SUIVEUR.zoom + (p->y - 86) * 5);
+        p->x8 = (s16)(p->sens > 0 ? PASS_IN_G * 8 : PASS_IN_D * 8);
+        {
+            u8 dy = (u8)hasard(PASSANT_Y_AMP[terrain]);
+            p->y = (s16)(PASSANT_Y_MIN[terrain] + dy);       /* allée libre du décor */
+            p->zoom = (u8)(type_de(p)->zoom + dy * 5);
+            if (type_de(p)->suiveur && !passants[NB_PASSANTS].actif) {
+                Passant *c = &passants[NB_PASSANTS];
+                *c = *p;
+                c->compagnon = 1;
+                c->x8 = (s16)(p->x8 + p->sens * 28 * 8);     /* le chien devant, au bout de sa laisse */
+                c->zoom = (u8)(CHIEN_SUIVEUR.zoom + dy * 4);
+            }
         }
         return;
     }
@@ -127,8 +157,8 @@ void ambiance_fond(void)
             Oiseau *o = &oiseaux[i];
             o->actif = 1;
             o->sens = hasard(2) ? 1 : -1;
-            o->x8 = (s16)(o->sens > 0 ? -16 * 8 : 330 * 8);
-            o->y = (s16)(8 + hasard(40));
+            o->x8 = (s16)(o->sens > 0 ? OIS_IN_G * 8 : OIS_IN_D * 8);
+            o->y = (s16)(OISEAU_Y_MIN[terrain] + hasard(OISEAU_Y_AMP[terrain]));
             o->vitesse = (u8)(14 + hasard(10));
             break;
         }
@@ -139,7 +169,7 @@ void ambiance_fond(void)
         Passant *p = &passants[i];
         if (!p->actif) continue;
         p->x8 = (s16)(p->x8 + p->sens * type_de(p)->vitesse);
-        if (p->x8 < -60 * 8 || p->x8 > 340 * 8) { p->actif = 0; continue; }
+        if (p->x8 < PASS_OUT_G * 8 || p->x8 > PASS_OUT_D * 8) { p->actif = 0; continue; }
         for (j = n; j > 0 && passants[ordre[j - 1]].y > p->y; j--) ordre[j] = ordre[j - 1];
         ordre[j] = i;
         n++;
@@ -162,7 +192,7 @@ void ambiance_fond(void)
         u8 bpas, baf;
         if (!o->actif) continue;
         o->x8 = (s16)(o->x8 + o->sens * o->vitesse);
-        if (o->x8 < -20 * 8 || o->x8 > 336 * 8) { o->actif = 0; continue; }
+        if (o->x8 < OIS_OUT_G * 8 || o->x8 > OIS_OUT_D * 8) { o->actif = 0; continue; }
         ox = (s16)(o->x8 >> 3);
         bpas = (u8)(((ox + 640) / 4) % 6);
         baf = o->sens < 0 ? (u8)((6 - bpas) % 6) : bpas;
@@ -211,7 +241,9 @@ void ambiance_bord_init(void)
        Dakar : chèvre pie et oiseaux ; Bangkok : petit macaque et oiseaux */
     betes[0].genre = BETE_OISEAU; placer(&betes[0]);
     betes[1].genre = BETE_OISEAU; placer(&betes[1]);
-    betes[1].x = betes[0].x + FX(0.35); betes[1].y = betes[0].y + FX(0.2);   /* en petit groupe */
+    /* En petit groupe, toujours décalé vers l'extérieur (jamais sur la bordure en bois à ±2 m). */
+    betes[1].x = betes[0].x + (betes[0].x > 0 ? FX(0.35) : -FX(0.35));
+    betes[1].y = betes[0].y + FX(0.2);
     betes[2].genre = terrain == 0 ? BETE_CHAT : (terrain == 2 ? BETE_OISEAU : BETE_CHIEN);
     placer(&betes[2]);
     if (terrain == 2) { betes[3].genre = BETE_OISEAU; placer(&betes[3]); }
@@ -277,32 +309,33 @@ void ambiance_bord(const Camera *c, const Monde *m)
         }
 
         if (!(d = camera_projeter(c, b->x, b->y, b->z, &sx, &sy))) continue;
-        if (b->genre == BETE_OISEAU) {
-            int mouette = terrain == 2;
-            u16 mir = b->sens < 0 ? SCENE_MIROIR : 0;
-            taille = mouette ? FX(0.45) : FX(0.32);
-            if (b->pose == POSE_ENVOL) {
-                spr = mouette ? SPR_MOUETTE_VOL_1 : SPR_OISEAU_VOL_1;
-                scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(FX(0.45), d, 16), d, b->img);
-            } else if (b->pose == POSE_MARCHE) {
-                spr = mouette ? SPR_MOUETTE_1 : SPR_PIGEON_1;
-                scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(taille, d, 32), d, b->img);
+        {
+            /* Le sens d'affichage tient compte du sens de la caméra (mène aller vs retour). */
+            u16 mir = (b->sens * c->sens) < 0 ? SCENE_MIROIR : 0;
+            if (b->genre == BETE_OISEAU) {
+                int mouette = terrain == 2;
+                taille = mouette ? FX(0.45) : FX(0.32);
+                if (b->pose == POSE_ENVOL) {
+                    spr = mouette ? SPR_MOUETTE_VOL_1 : SPR_OISEAU_VOL_1;
+                    scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(FX(0.45), d, 16), d, b->img);
+                } else if (b->pose == POSE_MARCHE) {
+                    spr = mouette ? SPR_MOUETTE_1 : SPR_PIGEON_1;
+                    scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(taille, d, 32), d, b->img);
+                } else {
+                    spr = (u16)((mouette ? SPR_MOUETTE_1 : SPR_PIGEON_1) + b->img);
+                    scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(taille, d, 32), d, 0);
+                }
+            } else if (b->genre == BETE_CHAT) {
+                if (b->pose == POSE_REPOS)
+                    scene_ajouter_rot(SPR_CHAT_ASSIS | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, 0);
+                else
+                    scene_ajouter_rot(SPR_CHAT_1 | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, b->img);
             } else {
-                spr = (u16)((mouette ? SPR_MOUETTE_1 : SPR_PIGEON_1) + b->img);
-                scene_ajouter_rot(spr | mir, sx, sy, camera_zoom(taille, d, 32), d, 0);
+                u16 ani = terrain == 3 ? SPR_CHEVRE_DAKAR_1 : (terrain == 4 ? SPR_SINGE_BANGKOK_1 : SPR_CHIEN_1);
+                fx t_ani = terrain == 4 ? FX(0.52) : FX(0.60);
+                scene_ajouter_rot(ani | mir, sx, sy, camera_zoom(t_ani, d, 32), d,
+                                  b->pose == POSE_MARCHE ? b->img : 0);
             }
-        } else if (b->genre == BETE_CHAT) {
-            u16 mir = b->sens < 0 ? SCENE_MIROIR : 0;
-            if (b->pose == POSE_REPOS)
-                scene_ajouter_rot(SPR_CHAT_ASSIS | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, 0);
-            else
-                scene_ajouter_rot(SPR_CHAT_1 | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, b->img);
-        } else {
-            u16 mir = b->sens < 0 ? SCENE_MIROIR : 0;
-            u16 ani = terrain == 3 ? SPR_CHEVRE_DAKAR_1 : (terrain == 4 ? SPR_SINGE_BANGKOK_1 : SPR_CHIEN_1);
-            fx t_ani = terrain == 4 ? FX(0.52) : FX(0.60);
-            scene_ajouter_rot(ani | mir, sx, sy, camera_zoom(t_ani, d, 32), d,
-                              b->pose == POSE_MARCHE ? b->img : 0);
         }
     }
 }
