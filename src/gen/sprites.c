@@ -20,8 +20,8 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 42, 2, 2, 11 }, /* boule_rouge */
     { 46, 1, 1, 12 }, /* cochonnet */
     { 47, 6, 7, 13 }, /* fanny_attente */
-    { 89, 4, 7, 14 }, /* fanny_joie */
-    { 117, 4, 7, 15 }, /* fanny_deception */
+    { 89, 11, 12, 14 }, /* fanny_joie */
+    { 117, 11, 12, 15 }, /* fanny_deception */
     { 145, 6, 7, 13 }, /* fanny_pointe_1 */
     { 187, 6, 7, 13 }, /* fanny_pointe_2 */
     { 229, 6, 7, 13 }, /* fanny_pointe_3 */
@@ -41,8 +41,8 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 817, 6, 7, 13 }, /* fanny_tir_8 */
     { 859, 6, 7, 13 }, /* fanny_tir_9 */
     { 901, 6, 7, 16 }, /* marius_attente */
-    { 943, 4, 7, 17 }, /* marius_joie */
-    { 971, 4, 7, 18 }, /* marius_deception */
+    { 943, 11, 12, 17 }, /* marius_joie */
+    { 971, 11, 12, 18 }, /* marius_deception */
     { 999, 6, 7, 16 }, /* marius_pointe_1 */
     { 1041, 6, 7, 16 }, /* marius_pointe_2 */
     { 1083, 6, 7, 16 }, /* marius_pointe_3 */
@@ -62,8 +62,8 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 1671, 6, 7, 16 }, /* marius_tir_8 */
     { 1713, 6, 7, 16 }, /* marius_tir_9 */
     { 1755, 6, 7, 19 }, /* kader_attente */
-    { 1797, 4, 7, 20 }, /* kader_joie */
-    { 1825, 4, 7, 21 }, /* kader_deception */
+    { 1797, 11, 12, 20 }, /* kader_joie */
+    { 1825, 11, 12, 21 }, /* kader_deception */
     { 1853, 6, 7, 19 }, /* kader_pointe_1 */
     { 1895, 6, 7, 19 }, /* kader_pointe_2 */
     { 1937, 6, 7, 19 }, /* kader_pointe_3 */
@@ -83,8 +83,8 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 2525, 6, 7, 19 }, /* kader_tir_8 */
     { 2567, 6, 7, 19 }, /* kader_tir_9 */
     { 2609, 6, 7, 22 }, /* lucien_attente */
-    { 2651, 4, 7, 23 }, /* lucien_joie */
-    { 2679, 4, 7, 24 }, /* lucien_deception */
+    { 2651, 11, 12, 23 }, /* lucien_joie */
+    { 2679, 11, 12, 24 }, /* lucien_deception */
     { 2707, 6, 7, 22 }, /* lucien_pointe_1 */
     { 2749, 6, 7, 22 }, /* lucien_pointe_2 */
     { 2791, 6, 7, 22 }, /* lucien_pointe_3 */
@@ -336,8 +336,8 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 0, 20, 8, 0 }, /* sol3d_temple_14 */
     { 0, 20, 8, 0 }, /* sol3d_temple_15 */
     { 0, 6, 7, 0 }, /* amina_attente */
-    { 0, 4, 7, 0 }, /* amina_joie */
-    { 0, 4, 7, 0 }, /* amina_deception */
+    { 0, 11, 12, 0 }, /* amina_joie */
+    { 0, 11, 12, 0 }, /* amina_deception */
     { 0, 6, 7, 0 }, /* amina_pointe_1 */
     { 0, 6, 7, 0 }, /* amina_pointe_2 */
     { 0, 6, 7, 0 }, /* amina_pointe_3 */
@@ -357,8 +357,8 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 0, 6, 7, 0 }, /* amina_tir_8 */
     { 0, 6, 7, 0 }, /* amina_tir_9 */
     { 0, 6, 7, 0 }, /* mei_attente */
-    { 0, 4, 7, 0 }, /* mei_joie */
-    { 0, 4, 7, 0 }, /* mei_deception */
+    { 0, 11, 12, 0 }, /* mei_joie */
+    { 0, 11, 12, 0 }, /* mei_deception */
     { 0, 6, 7, 0 }, /* mei_pointe_1 */
     { 0, 6, 7, 0 }, /* mei_pointe_2 */
     { 0, 6, 7, 0 }, /* mei_pointe_3 */

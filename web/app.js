@@ -85,7 +85,7 @@
     35: 'voix_perdu',
   };
   const SND_MUSIQUE_STOP = 19;
-  const MUSIC_VER = 27;
+  const MUSIC_VER = 28;
 
   const KEY_P1 = {
     ArrowUp: CNT.UP, KeyW: CNT.UP,

@@ -97,7 +97,7 @@ def scale_factor_for(name, w, h):
     if any(p in name for p in ("_POINTE_", "_TIR_", "_ATTENTE")):
         return 0.52                                        # 269x314 -> 140x163
     if any(p in name for p in ("_JOIE", "_DECEPTION")):
-        return 0.58                                        # 224x392 -> 130x227
+        return 0.45                                        # 458x500 -> 206x225 (gros plan buste)
     if name.startswith("SPR_BORD_"):
         return 0.50                                        # 64x64 -> 32x32
     if name in ("SPR_BOULE", "SPR_BOULE_ROUGE"):

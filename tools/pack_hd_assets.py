@@ -1381,7 +1381,8 @@ def main():
                 uy1 = max(b[3] for b in boxes)
                 idx, sp = by_id[sid]
                 tl, th = sp["taille"]
-                tw, th_px = round(tl * SPRITE_SCALE), round(th * SPRITE_SCALE)
+                sc = INTRO_SCALE if tl >= 160 else SPRITE_SCALE
+                tw, th_px = round(tl * sc), round(th * sc)
                 k = min(tw / max(1, ux1 - ux0), th_px / max(1, uy1 - uy0))
                 nw, nh = max(1, round((ux1 - ux0) * k)), max(1, round((uy1 - uy0) * k))
                 ox = (tw - nw) // 2

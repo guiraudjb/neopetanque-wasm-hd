@@ -27,6 +27,17 @@ enum { POSE_ATTENTE = 0, POSE_JOIE, POSE_DECEPTION, POSE_POINTE,
        POSE_TIR = POSE_POINTE + NB_IMG_GESTE, NB_POSES = POSE_TIR + NB_IMG_GESTE };
 #define IMG_DUREE  4                /* images (1/60 s) par image d'animation */
 #define DUREE_ELAN (IMG_LACHER * IMG_DUREE)   /* élan avant que la boule parte */
+/* Gros plans buste de réaction (176 x 192, ancrés en bas au centre) : seul à gauche, ou deux côte à côte. */
+#ifdef WEB_WASM
+#define REAC_X_SEUL    49
+#define REAC_X_GAUCHE  49
+#define REAC_X_DROITE  271
+#else
+#define REAC_X_SEUL    96
+#define REAC_X_GAUCHE  84
+#define REAC_X_DROITE  236
+#endif
+#define REAC_Y         240
 static const u16 PERSO_BASE[NB_PERSOS] = {
     SPR_FANNY_ATTENTE, SPR_MARIUS_ATTENTE, SPR_KADER_ATTENTE,
     SPR_LUCIEN_ATTENTE, SPR_AMINA_ATTENTE, SPR_MEI_ATTENTE,
@@ -1606,13 +1617,13 @@ static void dessiner(void)
             af = t < 20 ? (u8)(t / 4) : (u8)((((t - 20) / 18) & 1) ? 4 : 5);
         }
         /* entrée par le bas pendant les 8 premières images */
-        if (t < 8) dy += (s16)((8 - t) * 14);
-        scene_ajouter_rot(SPR_PERSO(J.reac_perso, J.reac), J.reac2 < NB_POSES ? 72 : 52,
-                          (s16)(228 + dy), ZOOM_PLEIN, FX(0.01), af);
+        if (t < 8) dy += (s16)((8 - t) * 24);
+        scene_ajouter_rot(SPR_PERSO(J.reac_perso, J.reac), J.reac2 < NB_POSES ? REAC_X_GAUCHE : REAC_X_SEUL,
+                          (s16)(REAC_Y + dy), ZOOM_PLEIN, FX(0.01), af);
         if (J.reac2 < NB_POSES) {
             u8 af2 = t < 20 ? (u8)(t / 4) : (u8)((((t - 20) / 18) & 1) ? 4 : 5);
-            scene_ajouter_rot(SPR_PERSO(J.reac2_perso, J.reac2), 232,
-                              (s16)(228 + (t < 12 ? t / 3 : 4) + (t < 8 ? (8 - t) * 14 : 0)),
+            scene_ajouter_rot(SPR_PERSO(J.reac2_perso, J.reac2), REAC_X_DROITE,
+                              (s16)(REAC_Y + (t < 12 ? t / 3 : 4) + (t < 8 ? (8 - t) * 24 : 0)),
                               ZOOM_PLEIN, FX(0.01), af2);
         }
     }
