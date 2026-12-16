@@ -134,6 +134,7 @@ static struct {
     u8 tir;                 /* 1 : le lancer en cours est un tir (poses de tir) */
     /* Gros plan de réaction au premier plan (NB_POSES : aucun) ; reac2 : second personnage */
     u8 reac, reac_perso, reac2, reac2_perso;
+    u8 reac_eq, reac2_eq, reac_slot, lanceur_slot;
     u16 reac_t;
     DecisionIA ia;
     uint32_t alea;
@@ -671,6 +672,7 @@ static void lancer(fx puissance, fx ecart)
 
     J.bilan_avant = J.lance_but ? 0 : bilan(J.equipe);
     J.lanceur = (u8)perso_courant(J.equipe);         /* avant de prendre la boule */
+    J.lanceur_slot = joueur_courant(&J.mene, (Formation)J.opt.formation, J.equipe);
     if (J.lance_but) J.obj = 0;
     else J.obj = mene_prendre_boule(&J.mene, J.equipe);
     {   /* « touchée » vaut pour ce lancer seulement : sinon une boule heurtée plus tôt dans la
@@ -1515,6 +1517,9 @@ static void etat_vol(void)
     J.etat = E_ARRET;
     J.minuteur = VIF(100, 55);
     J.reac_perso = J.lanceur;
+    J.reac_eq = (u8)(J.equipe >= 0 ? J.equipe : 0);
+    J.reac_slot = J.lanceur_slot;
+    J.reac2_eq = 0;
     J.reac_t = 0;
     J.reac = POSE_JOIE;
     if (MODE_EPREUVE) { epreuve_resultat(); return; }
@@ -1691,6 +1696,8 @@ static void etat_arret(void)
             son_jouer(SND_APPLAUDISSEMENTS);
             J.reac = POSE_JOIE;                     /* le capitaine de l'équipe qui marque */
             J.reac_perso = EQUIPIERS[r.equipe][0];
+            J.reac_eq = (u8)r.equipe;
+            J.reac_slot = 0;
             J.reac_t = 0;
         }
         maj_score();
@@ -1705,8 +1712,8 @@ static void etat_arret(void)
             J.resultat = (s8)gagnant;
             J.etat = E_FIN_PARTIE;
             J.minuteur = DUREE_FIN;     /* le jingle part à l'image suivante (après les applaudissements) */
-            J.reac = POSE_JOIE;          J.reac_perso = EQUIPIERS[gagnant][0];
-            J.reac2 = POSE_DECEPTION;    J.reac2_perso = EQUIPIERS[1 - gagnant][0];
+            J.reac = POSE_JOIE;          J.reac_perso = EQUIPIERS[gagnant][0];       J.reac_eq = (u8)gagnant;       J.reac_slot = 0;
+            J.reac2 = POSE_DECEPTION;    J.reac2_perso = EQUIPIERS[1 - gagnant][0];  J.reac2_eq = (u8)(1 - gagnant);
             J.reac_t = 0;
             if (nom_equipe(0) != NOMS_EQUIPE[0]) {        /* « FANNY GAGNE ! » */
                 char *q2 = buf;
@@ -1772,8 +1779,18 @@ static void dessiner(void)
         u8 perso = (J.etat == E_VOL || J.etat == E_ARRET || J.etat == E_RALENTI) ? J.lanceur
                    : EQUIPIERS[e][joueur_courant(&J.mene, (Formation)J.opt.formation, e)];
         u8 pose = (J.etat == E_VOL || J.etat == E_ARRET || J.etat == E_RALENTI) ? J.pose : POSE_ATTENTE;
-        scene_ajouter(SPR_PERSO(perso, pose), sx, sy,
-                      camera_zoom(FX(1.75), d, 112), d - FX(0.05));
+        u8 wt_tag = 0;
+        if (J.opt.wt_pays >= 1 && e == 1) {
+            u8 slot = J.opt.wt_adv_mode == 1 ? 1
+                      : (J.opt.wt_adv_mode == 2
+                         ? ((J.etat == E_VOL || J.etat == E_ARRET || J.etat == E_RALENTI)
+                            ? J.lanceur_slot
+                            : joueur_courant(&J.mene, (Formation)J.opt.formation, 1))
+                         : 0);
+            wt_tag = slot ? 144 : 128;
+        }
+        scene_ajouter_rot(SPR_PERSO(perso, pose), sx, sy,
+                          camera_zoom(FX(1.75), d, 112), d - FX(0.05), wt_tag);
     }
 
     /* Gros plan de réaction animé (6 images HD par personnage et émotion), au premier plan en bas.
@@ -1782,7 +1799,7 @@ static void dessiner(void)
         static const u8 JOIE_BOUCLE[4] = { 5, 4, 3, 4 };
         s16 dy;
         u16 t = J.reac_t++;
-        u8 af;
+        u8 af, wt_off1 = 0, wt_off2 = 0;
         if (J.reac == POSE_JOIE) {
             u16 k = t % 24;
             dy = (s16)-(k < 12 ? k : 24 - k);
@@ -1791,15 +1808,20 @@ static void dessiner(void)
             dy = t < 12 ? (s16)(t / 3) : 4;
             af = t < 20 ? (u8)(t / 4) : (u8)((((t - 20) / 18) & 1) ? 4 : 5);
         }
+        if (J.opt.wt_pays >= 1) {
+            u8 slot_wt = J.opt.wt_adv_mode == 1 ? 1 : (J.opt.wt_adv_mode == 2 ? (J.reac_slot ? 1 : 0) : 0);
+            if (J.reac_eq == 1) wt_off1 = slot_wt ? 144 : 128;
+            if (J.reac2_eq == 1) wt_off2 = J.opt.wt_adv_mode == 1 ? 144 : 128;
+        }
         /* entrée par le bas pendant les 8 premières images */
         if (t < 8) dy += (s16)((8 - t) * 24);
         scene_ajouter_rot(SPR_PERSO(J.reac_perso, J.reac), J.reac2 < NB_POSES ? REAC_X_GAUCHE : REAC_X_SEUL,
-                          (s16)(REAC_Y + dy), ZOOM_PLEIN, FX(0.01), af);
+                          (s16)(REAC_Y + dy), ZOOM_PLEIN, FX(0.01), (u8)(af + wt_off1));
         if (J.reac2 < NB_POSES) {
             u8 af2 = t < 20 ? (u8)(t / 4) : (u8)((((t - 20) / 18) & 1) ? 4 : 5);
             scene_ajouter_rot(SPR_PERSO(J.reac2_perso, J.reac2), REAC_X_DROITE,
                               (s16)(REAC_Y + (t < 12 ? t / 3 : 4) + (t < 8 ? (8 - t) * 24 : 0)),
-                              ZOOM_PLEIN, FX(0.01), af2);
+                              ZOOM_PLEIN, FX(0.01), (u8)(af2 + wt_off2));
         }
     }
 

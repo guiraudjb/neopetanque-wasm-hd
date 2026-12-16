@@ -159,7 +159,11 @@ static int intro_versus_core(u8 joueur, u8 adv, const char *nom_adv_custom, cons
             xd = (s16)(VS_XD + (r * r * (VS_HORS_D - VS_XD)) / (24 * 24));
         } else { xg = VS_XG; xd = VS_XD; }
         hw = video_sprite(hw, IMAGES[joueur] + image_perso(joueur, t), xg, VS_Y, ZOOM_PLEIN);
-        if (xd < VS_HORS_D) hw = video_sprite(hw, IMAGES[adv] + image_perso(adv, t), xd, VS_Y, ZOOM_PLEIN);
+        if (xd < VS_HORS_D) {
+            if (wt_pays >= 0) video_angle(128);
+            hw = video_sprite(hw, IMAGES[adv] + image_perso(adv, t), xd, VS_Y, ZOOM_PLEIN);
+            if (wt_pays >= 0) video_angle(0);
+        }
         if (joueur == FANNY && t >= 124 && t < 172) {    /* étincelle du clin d'œil */
             u16 p = (u16)((t - 124) / 4) & 1;
             hw = video_sprite(hw, p ? SPR_ETINCELLE_2 : SPR_ETINCELLE_1, VS_XG + 46, VS_Y + 60, ZOOM_PLEIN);

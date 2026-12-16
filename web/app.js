@@ -98,6 +98,10 @@
   const MUSIC_VER = 32;
   const WT_DECOR_SET = new Set([113, 114, 115, 297, 298]);
   const WT_ABORDS_SET = new Set([196, 197, 198, 299, 300]);
+  const WT_PERSO_BASES = [17, 38, 59, 80, 333, 354];
+  const WT_INTRO_BASES = [229, 259, 266, 273, 377, 384];
+  const WT_SHEET_W = 1960;
+  const WT_SHEET_H = 1176;
 
   const KEY_P1 = {
     ArrowUp: CNT.UP, KeyW: CNT.UP,
@@ -387,8 +391,12 @@
   let glWtDecorIdx = -1;
   let glWtAbordsIdx = -1;
   let glWtPortraitIdx = -1;
+  let glWtSheetFIdx = -1;
+  let glWtSheetMIdx = -1;
   let wtDecorImg = null;
   let wtAbordsImg = null;
+  let wtSheetFImg = null;
+  let wtSheetMImg = null;
   let wtPortraitCanvas = null;
   const wtImgCache = new Map();       // LRU max 8 entrées (4 pays decor+abords)
   const wtAnthemCache = new Map();    // LRU max 4 hymnes décodés
@@ -402,7 +410,36 @@
     decorReady: false,
     abordsReady: false,
     portraitReady: false,
+    sheetFReady: false,
+    sheetMReady: false,
   };
+
+  function isIntroDef(def) {
+    for (let i = 0; i < WT_INTRO_BASES.length; i++) {
+      if (def >= WT_INTRO_BASES[i] && def < WT_INTRO_BASES[i] + 7) return true;
+    }
+    return false;
+  }
+
+  function wtSheetCell(def, angle) {
+    if (portraitSet.has(def)) return [0, 0, 240, 240];
+    for (let i = 0; i < WT_INTRO_BASES.length; i++) {
+      const ib = WT_INTRO_BASES[i];
+      if (def >= ib && def < ib + 7) return [240 + (def - ib) * 220, 0, 220, 240];
+    }
+    for (let i = 0; i < WT_PERSO_BASES.length; i++) {
+      const pb = WT_PERSO_BASES[i];
+      if (def >= pb && def < pb + 21) {
+        const off = def - pb;
+        if (off === 0) return [0, 720, 196, 228];
+        if (off === 1) return [((angle & 15) % 6) * 220, 240, 220, 240];
+        if (off === 2) return [((angle & 15) % 6) * 220, 480, 220, 240];
+        if (off <= 11) return [196 + (off - 3) * 196, 720, 196, 228];
+        return [(off - 12) * 196, 948, 196, 228];
+      }
+    }
+    return null;
+  }
 
   function glCreateDynamicTex() {
     const tex = gl.createTexture();
@@ -631,6 +668,8 @@
       wtState.decorReady = false;
       wtState.abordsReady = false;
       wtState.portraitReady = false;
+      wtState.sheetFReady = false;
+      wtState.sheetMReady = false;
       return;
     }
     const c = wtManifest.countries[pays];
@@ -640,9 +679,12 @@
     wtState.advArch = advArch;
     renderWtPortraitCard(c, advMode);
 
-    if (sameCountry && wtState.decorReady && wtState.abordsReady) return;
-    wtState.decorReady = false;
-    wtState.abordsReady = false;
+    if (!sameCountry) {
+      wtState.decorReady = false;
+      wtState.abordsReady = false;
+      wtState.sheetFReady = false;
+      wtState.sheetMReady = false;
+    }
 
     const num = String(pays + 1).padStart(3, '0');
     const decKey = `d_${num}_${c.s}`;
@@ -662,12 +704,41 @@
       glUpdateDynamicTex(glWtAbordsIdx, img);
       wtState.abordsReady = true;
     };
+    const applySheetF = (img) => {
+      if (wtReqId !== req || wtState.pays !== pays) return;
+      wtSheetFImg = img;
+      glUpdateDynamicTex(glWtSheetFIdx, img);
+      wtState.sheetFReady = true;
+    };
+    const applySheetM = (img) => {
+      if (wtReqId !== req || wtState.pays !== pays) return;
+      wtSheetMImg = img;
+      glUpdateDynamicTex(glWtSheetMIdx, img);
+      wtState.sheetMReady = true;
+    };
 
-    if (wtImgCache.has(decKey)) applyDecor(wtImgCache.get(decKey));
-    else loadImage(decUrl, 0).then((img) => { wtCachePut(decKey, img); applyDecor(img); }).catch(() => {});
+    if (!wtState.decorReady) {
+      if (wtImgCache.has(decKey)) applyDecor(wtImgCache.get(decKey));
+      else loadImage(decUrl, 0).then((img) => { wtCachePut(decKey, img); applyDecor(img); }).catch(() => {});
+    }
+    if (!wtState.abordsReady) {
+      if (wtImgCache.has(abKey)) applyAbords(wtImgCache.get(abKey));
+      else loadImage(abUrl, 0).then((img) => { wtCachePut(abKey, img); applyAbords(img); }).catch(() => {});
+    }
 
-    if (wtImgCache.has(abKey)) applyAbords(wtImgCache.get(abKey));
-    else loadImage(abUrl, 0).then((img) => { wtCachePut(abKey, img); applyAbords(img); }).catch(() => {});
+    const psMask = c.ps || 0;
+    if ((psMask & 1) && !wtState.sheetFReady) {
+      const sfKey = `pf_${num}_${c.s}`;
+      const sfUrl = `assets/wt/persos/${num}_${c.s}_f.webp?v=${MUSIC_VER}`;
+      if (wtImgCache.has(sfKey)) applySheetF(wtImgCache.get(sfKey));
+      else loadImage(sfUrl, 0).then((img) => { wtCachePut(sfKey, img); applySheetF(img); }).catch(() => {});
+    }
+    if ((psMask & 2) && !wtState.sheetMReady && advMode >= 1) {
+      const smKey = `pm_${num}_${c.s}`;
+      const smUrl = `assets/wt/persos/${num}_${c.s}_m.webp?v=${MUSIC_VER}`;
+      if (wtImgCache.has(smKey)) applySheetM(wtImgCache.get(smKey));
+      else loadImage(smUrl, 0).then((img) => { wtCachePut(smKey, img); applySheetM(img); }).catch(() => {});
+    }
   };
 
   window.__neoPlayWtAnthem = (pays) => {
@@ -1194,6 +1265,7 @@
       glRunLen = 0;
       glCurTex = -1;
       let shineBox = null;
+      let wtPortSlot = 0;
 
       for (let i = 0; i < sprCount; i++) {
         const off = sprBase + i * SPR_CMD_BYTES;
@@ -1224,7 +1296,7 @@
                      slot * 0.25, 0, (slot + 1) * 0.25, 1);
         }
 
-        // Surcharges dynamiques World Tour (décor 16:9, abords sans couture, portrait/drapeau adversaire)
+        // Surcharges dynamiques World Tour (décor 16:9, abords sans couture, spritesheet perso Wan 2.2 / avatar)
         if (wtState.pays >= 0) {
           if (WT_DECOR_SET.has(def) && wtState.decorReady && glWtDecorIdx >= 0) {
             glPushQuad(glWtDecorIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
@@ -1234,9 +1306,34 @@
             glPushQuad(glWtAbordsIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
             continue;
           }
-          if (portraitSet.has(def) && (angle === 3 || angle === 4) && wtState.portraitReady && glWtPortraitIdx >= 0) {
-            glPushQuad(glWtPortraitIdx, dx, dy, dx + dw, dy + dh, 0, 0, 1, 1);
-            continue;
+          if (portraitSet.has(def) && (angle === 3 || angle === 4)) {
+            const slotIdx = wtPortSlot++;
+            const useMale = (wtState.advMode === 1) || (wtState.advMode === 2 && slotIdx === 1);
+            const shReady = useMale ? wtState.sheetMReady : wtState.sheetFReady;
+            const shTex = useMale ? glWtSheetMIdx : glWtSheetFIdx;
+            if (shReady && shTex >= 0) {
+              glPushQuad(shTex, dx, dy, dx + dw, dy + dh, 0, 0, 240 / WT_SHEET_W, 240 / WT_SHEET_H);
+              continue;
+            }
+            if (wtState.portraitReady && glWtPortraitIdx >= 0) {
+              glPushQuad(glWtPortraitIdx, dx, dy, dx + dw, dy + dh, 0, 0, 1, 1);
+              continue;
+            }
+          }
+          if (angle >= 128) {
+            const cell = wtSheetCell(def, angle);
+            if (cell) {
+              const useMale = (angle >= 144) || (angle === 128 && wtState.advMode === 1 && isIntroDef(def));
+              const shReady = useMale ? wtState.sheetMReady : wtState.sheetFReady;
+              const shTex = useMale ? glWtSheetMIdx : glWtSheetFIdx;
+              if (shReady && shTex >= 0) {
+                let u0 = cell[0] / WT_SHEET_W, u1 = (cell[0] + cell[2]) / WT_SHEET_W;
+                const v0 = cell[1] / WT_SHEET_H, v1 = (cell[1] + cell[3]) / WT_SHEET_H;
+                if (miroir) { const tmp = u0; u0 = u1; u1 = tmp; }
+                glPushQuad(shTex, dx, dy, dx + dw, dy + dh, u0, v0, u1, v1);
+                continue;
+              }
+            }
           }
         }
 
@@ -1313,6 +1410,7 @@
       }
       ctx.fillStyle = lastBgCss;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      let wtPortSlot = 0;
 
       for (let i = 0; i < sprCount; i++) {
         const off = sprBase + i * SPR_CMD_BYTES;
@@ -1355,9 +1453,35 @@
             ctx.drawImage(wtAbordsImg, 0, dy, CANVAS_W, dh);
             continue;
           }
-          if (portraitSet.has(def) && (angle === 3 || angle === 4) && wtState.portraitReady && wtPortraitCanvas) {
-            ctx.drawImage(wtPortraitCanvas, dx, dy, dw, dh);
-            continue;
+          if (portraitSet.has(def) && (angle === 3 || angle === 4)) {
+            const slotIdx = wtPortSlot++;
+            const useMale = (wtState.advMode === 1) || (wtState.advMode === 2 && slotIdx === 1);
+            const shImg = useMale ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
+            if (shImg) {
+              ctx.drawImage(shImg, 0, 0, 240, 240, dx, dy, dw, dh);
+              continue;
+            }
+            if (wtState.portraitReady && wtPortraitCanvas) {
+              ctx.drawImage(wtPortraitCanvas, dx, dy, dw, dh);
+              continue;
+            }
+          }
+          if (angle >= 128) {
+            const cell = wtSheetCell(def, angle);
+            if (cell) {
+              const useMale = (angle >= 144) || (angle === 128 && wtState.advMode === 1 && isIntroDef(def));
+              const shImg = useMale ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
+              if (shImg) {
+                if (miroir) {
+                  ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
+                  ctx.drawImage(shImg, cell[0], cell[1], cell[2], cell[3], 0, 0, dw, dh);
+                  ctx.setTransform(1, 0, 0, 1, 0, 0);
+                } else {
+                  ctx.drawImage(shImg, cell[0], cell[1], cell[2], cell[3], dx, dy, dw, dh);
+                }
+                continue;
+              }
+            }
           }
         }
 
@@ -1950,6 +2074,10 @@
         glWtAbordsIdx = glTextures.length;
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
         glWtPortraitIdx = glTextures.length;
+        glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        glWtSheetFIdx = glTextures.length;
+        glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        glWtSheetMIdx = glTextures.length;
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
         hdAtlases = [];
       } else {
