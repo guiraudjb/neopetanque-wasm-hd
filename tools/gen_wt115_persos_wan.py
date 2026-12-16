@@ -241,17 +241,19 @@ def build_adn(c, gender: str):
         else "fitted cream-beige athletic trousers" if gender == "f"
         else ("tailored charcoal athletic trousers" if c["num"] % 2 == 0 else "classic khaki-beige casual trousers")
     )
-    adn = (
+    adn_buste = (
         f"{nom}, a charismatic young {origin} {sexe} petanque champion from {c['nom']} with {skin_eyes}, "
-        f"{hair}, confident friendly smile, wearing a clean fitted {col1} short-sleeved athletic polo shirt "
-        f"with neat {col2} collar and {col3} sleeve cuffs (strictly NO text, NO logos, NO numbers), "
-        f"{bottom}, and clean white athletic sneakers"
+        f"{hair}, wearing a clean fitted {col1} short-sleeved athletic polo shirt "
+        f"with neat {col2} collar and {col3} sleeve cuffs (strictly NO text, NO logos, NO numbers)"
+    )
+    adn = (
+        f"{adn_buste}, confident friendly smile, {bottom}, and clean white athletic sneakers"
     )
     detail_dos = (
         f"the back of {'her' if gender == 'f' else 'his'} {hair}, "
         f"clean {col1} athletic polo shirt with {col2} collar and {col3} cuffs, {bottom}, and white sneakers"
     )
-    return adn, detail_dos
+    return adn, adn_buste, detail_dos
 
 
 # ---- Chroma-key & découpage spritesheet 1960x1176 ----
@@ -591,15 +593,30 @@ def graphe_fun_control(ref_rem, ctrl_rems, prompt_txt, prefixe, taille=640, grai
 
 
 def preparer_buste_base(port_path, dst_path):
-    src = Image.open(port_path).convert("RGB")
-    x0, y0, x1, y1 = chroma_bbox(src)
-    crop = src.crop((x0, y0, x1, y1))
+    """Prépare un grand gros plan buste/torse 768x768 sur fond magenta pur #FF00FF,
+    avec marge haute/latérale pour les poings levés et bas du torse collé au bord inférieur."""
+    src_rgb = Image.open(port_path).convert("RGB")
+    arr = np.array(src_rgb, dtype=np.int16)
+    # Détecter la couleur de fond réelle aux 4 coins (fonctionne même si le magenta est un peu rosé)
+    corners = np.array([arr[2, 2], arr[2, -3], arr[-3, 2], arr[-3, -3]], dtype=np.float32)
+    bg_col = np.median(corners, axis=0)
+    dist = np.abs(arr - bg_col[None, None, :]).sum(axis=2)
+    is_bg = dist < 75
+    etiq, _ = ndimage.label(is_bg)
+    bords = set(np.unique(np.concatenate([etiq[0], etiq[-1], etiq[:, 0], etiq[:, -1]]))) - {0}
+    fond = np.isin(etiq, list(bords)) if bords else np.zeros_like(is_bg)
+    fg = ~fond
+    ys, xs = np.nonzero(fg)
+    rgba = np.dstack([arr.astype(np.uint8), np.where(fond, 0, 255).astype(np.uint8)])
+    im_rgba = Image.fromarray(rgba, "RGBA")
+    if len(xs) > 0:
+        im_rgba = im_rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
     tw, th = 768, 768
-    k = min((tw * 0.72) / max(1, crop.width), (th * 0.88) / max(1, crop.height))
-    nw, nh = max(1, round(crop.width * k)), max(1, round(crop.height * k))
-    crop_r = crop.resize((nw, nh), Image.LANCZOS)
+    k = min((tw * 0.70) / max(1, im_rgba.width), (th * 0.86) / max(1, im_rgba.height))
+    nw, nh = max(1, round(im_rgba.width * k)), max(1, round(im_rgba.height * k))
+    crop_r = im_rgba.resize((nw, nh), Image.LANCZOS)
     bg = Image.new("RGB", (tw, th), (255, 0, 255))
-    bg.paste(crop_r, ((tw - nw) // 2, th - nh))
+    bg.paste(crop_r, ((tw - nw) // 2, th - nh), crop_r)
     bg.save(dst_path)
     return dst_path
 
@@ -616,7 +633,7 @@ def generate_one_character(noeud, shared_refs, c, gender: str, keep_tmp=False):
     t0 = time.time()
     wdir = os.path.join(WORK_ROOT, tag)
     os.makedirs(wdir, exist_ok=True)
-    adn, detail_dos = build_adn(c, gender)
+    adn, adn_buste, detail_dos = build_adn(c, gender)
     pron = "she" if gender == "f" else "he"
     poss = "her" if gender == "f" else "his"
     seed = 2000 + num * 19 + (0 if gender == "f" else 7)
@@ -637,16 +654,15 @@ def generate_one_character(noeud, shared_refs, c, gender: str, keep_tmp=False):
 
     base_rem = televerser(p_base, noeud)
 
-    # 2. Portrait
+    # 2. Portrait / grand buste de départ (cadrage torse/épaules identique à portrait_fanny.png sur fond magenta pur)
     p_port = os.path.join(wdir, "2_portrait.png")
     if not os.path.isfile(p_port):
-        ref_p = shared_refs["port_f"] if gender == "f" else shared_refs["port_m"]
         pr = (
-            f"Close-up head-and-shoulders portrait of {adn} from Picture 1, matching the exact "
-            "close-up framing, head size, shoulders position and centered composition of Picture 2. "
+            f"Waist-up bust close-up portrait of {adn_buste} from Picture 1, matching the exact "
+            "close-up framing, large head size, full shoulders and upper torso cut off cleanly at the bottom edge of Picture 2. "
             "Looking directly at the viewer with a charismatic confident champion expression. " + STYLE_PERSO
         )
-        res = exec_comfy(noeud, graphe_qwen(base_rem, pr, seed + 1, f"wt115/{tag}_port", img2_rem=ref_p), f"WT port {tag}", os.path.join(wdir, "_tmp_port"))
+        res = exec_comfy(noeud, graphe_qwen(base_rem, pr, seed + 1, f"wt115/{tag}_port", img2_rem=shared_refs["port_f"]), f"WT port {tag}", os.path.join(wdir, "_tmp_port"))
         shutil.copyfile(res[0], p_port)
 
     port_rem = televerser(p_port, noeud)
@@ -655,25 +671,34 @@ def generate_one_character(noeud, shared_refs, c, gender: str, keep_tmp=False):
     p_ifin = os.path.join(wdir, "3_intro_fin.png")
     if not os.path.isfile(p_ifin):
         pr = (
-            f"Keep the EXACT same character ({adn}), exact same framing, head position and scale as Picture 1. "
+            f"Keep the EXACT same waist-up close-up bust portrait of {adn_buste} from Picture 1, "
+            "exact same large head scale, position, and framing cut off at the torso bottom edge. "
             f"{pron.capitalize()} flashes a radiant, charismatic proud champion smile with sparkling confident eyes! " + STYLE_PERSO
         )
         res = exec_comfy(noeud, graphe_qwen(port_rem, pr, seed + 2, f"wt115/{tag}_ifin"), f"WT ifin {tag}", os.path.join(wdir, "_tmp_ifin"))
         shutil.copyfile(res[0], p_ifin)
     ifin_rem = televerser(p_ifin, noeud)
 
-    # 4. Buste base + peaks joie & deception (style v28 gros plan buste)
+    # 4. Buste base + peaks joie & deception (STRICTEMENT grand gros plan buste/torse comme v28!)
     p_buste = os.path.join(wdir, "4_buste_base.png")
     if not os.path.isfile(p_buste):
         preparer_buste_base(p_port, p_buste)
     buste_rem = televerser(p_buste, noeud)
 
+    keep_buste = (
+        f"Keep the EXACT same waist-up bust close-up portrait of {adn_buste} from Picture 1: "
+        "exact same face identity, large head scale, head position, chest and torso cut off cleanly at the bottom edge of the frame "
+        "(STRICTLY waist-up close-up bust ONLY, NO legs, NO trousers, NO skirt, NO hips, NO knees, NO shoes, NO full body), "
+        "staying comfortably inside the left, right, and top frame edges (hands and elbows fully visible, NOT clipped). "
+        + STYLE_PERSO
+    )
+
     p_joie = os.path.join(wdir, "5_peak_joie.png")
     if not os.path.isfile(p_joie):
-        pr = (
-            f"Keep the EXACT same character ({adn}) and waist-up bust framing as Picture 1. "
-            f"{pron.capitalize()} celebrates joyfully with BOTH fists raised high in triumphant victory cheer, "
-            "big radiant open smile, sparkling eyes! " + STYLE_PERSO
+        pr = keep_buste + (
+            f"{pron.capitalize()} celebrates joyfully in close-up: BOTH bent arms raised with fists pumped enthusiastically "
+            "at shoulder/cheek height on either side of the face, big radiant open-mouthed laugh showing teeth, "
+            "sparkling eyes, triumphant arcade victory expression!"
         )
         res = exec_comfy(noeud, graphe_qwen(buste_rem, pr, seed + 3, f"wt115/{tag}_joie"), f"WT joie {tag}", os.path.join(wdir, "_tmp_joie"))
         shutil.copyfile(res[0], p_joie)
@@ -681,10 +706,9 @@ def generate_one_character(noeud, shared_refs, c, gender: str, keep_tmp=False):
 
     p_dec = os.path.join(wdir, "6_peak_deception.png")
     if not os.path.isfile(p_dec):
-        pr = (
-            f"Keep the EXACT same character ({adn}) and waist-up bust framing as Picture 1. "
-            f"{pron.capitalize()} reacts with dramatic disappointment: shoulders slumped, "
-            f"both hands raised to {poss} cheeks or forehead in dismay, furrowed eyebrows, disappointed frown. " + STYLE_PERSO
+        pr = keep_buste + (
+            f"{pron.capitalize()} reacts with expressive disappointment in close-up: shoulders slightly slumped, "
+            f"both hands raised to {poss} cheeks or temples in dismay, sad furrowed eyebrows, disappointed frown."
         )
         res = exec_comfy(noeud, graphe_qwen(buste_rem, pr, seed + 4, f"wt115/{tag}_dec"), f"WT dec {tag}", os.path.join(wdir, "_tmp_dec"))
         shutil.copyfile(res[0], p_dec)
@@ -712,7 +736,7 @@ def generate_one_character(noeud, shared_refs, c, gender: str, keep_tmp=False):
     d_intro = os.path.join(wdir, "8_flf_intro")
     if len(glob.glob(os.path.join(d_intro, "*.png"))) < 7:
         pr = (
-            f"Smooth crisp HD 2D comic cel-shaded animation, close-up portrait of {adn}. "
+            f"Smooth crisp HD 2D comic cel-shaded animation, waist-up close-up bust portrait of {adn_buste}. "
             f"{poss.capitalize()} expression shifts into a dazzling proud champion smile with confident eyes. "
             "Head stays almost still, clean dark ink lines, static camera, plain flat solid magenta background."
         )
@@ -722,9 +746,10 @@ def generate_one_character(noeud, shared_refs, c, gender: str, keep_tmp=False):
     d_joie = os.path.join(wdir, "9_flf_joie")
     if len(glob.glob(os.path.join(d_joie, "*.png"))) < 6:
         pr = (
-            f"Smooth crisp HD 2D comic cel-shaded animation. Waist-up portrait of {adn}. "
-            f"Starting from a relaxed pose, {pron} bursts into a joyful celebration raising both fists in triumph "
-            "with a huge radiant smile. Static camera, plain flat solid magenta background."
+            f"Smooth crisp HD 2D comic cel-shaded animation (NOT pixel art). Waist-up bust close-up of {adn_buste}. "
+            f"Starting from a calm front-facing bust pose cut off at the waist, {pron} bursts into an energetic joyful victory celebration, "
+            "raising both bent arms and pumping fists at shoulder height with a huge radiant smile. "
+            "Clean dark ink outlines, static camera, no zoom out, plain flat solid magenta background."
         )
         exec_comfy(noeud, graphe_flf(buste_rem, joie_rem, pr, f"wt115/{tag}_flf_joie", 640, 640, 17, 13), f"WT Wan joie {tag}", d_joie)
 
@@ -732,9 +757,10 @@ def generate_one_character(noeud, shared_refs, c, gender: str, keep_tmp=False):
     d_dec = os.path.join(wdir, "10_flf_dec")
     if len(glob.glob(os.path.join(d_dec, "*.png"))) < 6:
         pr = (
-            f"Smooth crisp HD 2D comic cel-shaded animation. Waist-up portrait of {adn}. "
-            f"Starting from a relaxed pose, {pron} reacts with clear disappointment, slumping {poss} shoulders "
-            f"and raising {poss} hands to {poss} face in dismay. Static camera, plain flat solid magenta background."
+            f"Smooth crisp HD 2D comic cel-shaded animation (NOT pixel art). Waist-up bust close-up of {adn_buste}. "
+            f"Starting from a calm front-facing bust pose cut off at the waist, {pron} reacts with clear disappointment, "
+            f"slumping {poss} shoulders and raising both hands to {poss} cheeks/temples in dismay with a sad frown. "
+            "Clean dark ink outlines, static camera, no zoom out, plain flat solid magenta background."
         )
         exec_comfy(noeud, graphe_flf(buste_rem, dec_rem, pr, f"wt115/{tag}_flf_dec", 640, 640, 17, 13), f"WT Wan dec {tag}", d_dec)
 
