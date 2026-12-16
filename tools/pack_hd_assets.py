@@ -783,11 +783,11 @@ def render_logo_boule_hd(phase, taille):
 
 # ---------------------------------------------------------------- sprites procéduraux & cinématiques HD
 
-def render_cine_txt_hd(tl, th, mot):
+def render_cine_txt_hd(tl, th, mot, corps_base=38):
     w, h = round(tl * SCALE), round(th * SCALE)
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    corps = round(38 * SCALE)
+    corps = round(corps_base * SCALE)
     f = ImageFont.truetype(FONT_CINE, corps)
     while d.textlength(mot, font=f) > w - 24 and corps > 20:
         corps -= 4
@@ -810,6 +810,29 @@ def render_cine_txt_hd(tl, th, mot):
     return im
 
 
+def render_cochonnet_gros_jaune(taille):
+    """Cochonnet de profil pour les cinématiques : peint en jaune vif (comme en jeu), cel-shading."""
+    l, h = taille
+    r = l * 0.42
+    c = (l - 1) / 2.0
+    cy = h - r - 2
+    y, x = np.mgrid[0:h, 0:l].astype(float)
+    dx, dy = (x - c) / r, (y - cy) / r
+    d2 = dx * dx + dy * dy
+    dedans = d2 <= 1.0
+    nz = np.sqrt(np.clip(1.0 - d2, 0.0, 1.0))
+    lum = np.clip(-0.55 * dx - 0.6 * dy + 0.58 * nz, 0.0, 1.0)
+    niv = np.select([lum > 0.9, lum > 0.55, lum > 0.25], [3, 2, 1], 0)
+    tons = [(150, 105, 0), (235, 185, 0), (255, 228, 30), (255, 250, 180)]
+    img = np.zeros((h, l, 4), np.uint8)
+    for k, t in enumerate(tons):
+        img[dedans & (niv == k)] = t + (255,)
+    veine = dedans & (np.abs(np.sin(dy * 7.0 + dx * 1.5)) < 0.12) & (niv < 3)
+    img[veine] = (165, 120, 0, 255)
+    img[(d2 <= (1.0 + 2.2 / r) ** 2) & ~dedans] = ENCRE
+    return Image.fromarray(img, "RGBA")
+
+
 def render_proc_hd(nom, taille):
     """Rendu natif HD 3.0x de tous les sprites procéduraux et cinématiques."""
     tl, th = taille
@@ -827,8 +850,9 @@ def render_proc_hd(nom, taille):
             "cine_txt_parfait": "POINT PARFAIT !",
             "cine_txt_devant": "DEVANT DE BOULE !",
             "cine_txt_bonus": "ÉPREUVE BONUS !",
+            "cine_txt_vs": "VS",
         }
-        return render_cine_txt_hd(tl, th, mots[nom])
+        return render_cine_txt_hd(tl, th, mots[nom], corps_base=64 if nom == "cine_txt_vs" else 38)
 
     if nom.startswith("cine_"):
         sys.path.insert(0, os.path.join(REPO_SRC, "outils/sprites"))
@@ -838,7 +862,7 @@ def render_proc_hd(nom, taille):
         if nom.startswith("cine_boule_b_"):
             return cine_tir.boule((w, h), int(nom[-1]), (-0.6, 0.6), (200, 190, 185))
         if nom == "cine_but":
-            return cine_tir.cochonnet_gros((w, h))
+            return render_cochonnet_gros_jaune((w, h))
         if nom == "cine_coeur":
             return cine_tir.coeur((w, h))
         if nom == "cine_oeuf":

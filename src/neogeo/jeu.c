@@ -49,6 +49,18 @@ static const u8 DISTRIBUTIONS[6][2][3] = {
     { { MEI, KADER, MARIUS },    { AMINA, FANNY, LUCIEN } },
 };
 #define EQUIPIERS J.equipes
+/* Premier joueur de chaque équipe selon la composition choisie (écran de face-à-face). */
+void jeu_capitaines(u8 distribution, u8 *c0, u8 *c1)
+{
+    *c0 = DISTRIBUTIONS[distribution % 6][0][0];
+    *c1 = DISTRIBUTIONS[distribution % 6][1][0];
+}
+
+u8 jeu_equipier(u8 distribution, u8 e, u8 k)
+{
+    return DISTRIBUTIONS[distribution % 6][e & 1][k % 3];
+}
+
 static const char *const NOMS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN", "AMINA", "MEI" };
 static const char *const NOMS_EQUIPE[2] = { "BLEUS", "ROUGES" };
 
@@ -67,6 +79,7 @@ static const Carac CARAC[NB_PERSOS] = {
    et s'arrête près de la donnée : pour passer par-dessus un obstacle). */
 enum { EFFET_SANS = 0, EFFET_GAUCHE, EFFET_DROITE, EFFET_RETRO, NB_EFFETS };
 static const fx EFFETS[NB_EFFETS] = { 0, FX(-0.8), FX(0.8), 0 };
+static void jauge_place(void);
 static const char *const NOMS_EFFET[NB_EFFETS] = { "SANS EFFET  ", "EFFET GAUCHE", "EFFET DROITE", "RETRO       " };
 /* Taille affichée des boules et du but. Plus grande que la vraie (7,5 et 3 cm) pour rester
    visible à 8 m, mais pas trop : au-delà, une boule qui passe à côté du but ou au-dessus
@@ -121,6 +134,7 @@ static struct {
     u8 vive;                /* trajectoire selon la puissance en cours sur la jauge */
     fx vive_x, vive_y;
     fx vtrace_x[NB_TRACE], vtrace_y[NB_TRACE], vtrace_z[NB_TRACE];
+    fx ap_x0, ap_y0;        /* départ du cercle pour masquer les points d'arc trop proches */
     u8 ralenti;             /* 1 : le dernier lancer mérite un ralenti (carreau) */
     s8 bilan_avant;         /* points de la mène pour l'équipe qui joue, avant ce lancer */
     u8 lanceur;             /* personnage qui a lancé la boule en cours */
@@ -431,6 +445,15 @@ static u8 mode_coup(u8 lancer, u8 effet)
 
 /* Arc de vol d'une boule lancée à la vitesse v (m/s) dans la direction (ux, uy), qui
    touche le sol à « chute » m du départ : NB_TRACE points régulièrement espacés. */
+static void sol_pour_cible(fx x0, fx y0, fx *wx, fx *wy);
+
+/* Point d'un arc assez loin du cercle de lancer pour ne pas tomber sur le joueur. */
+static int loin_du_cercle(fx x, fx y)
+{
+    fx dx = x - J.ap_x0, dy = y - J.ap_y0;
+    return fx_abs(dx) > FX(1.2) || fx_abs(dy) > FX(1.2);
+}
+
 static void tracer_arc(const ParamLancer *p, fx x0, fx y0, fx ux, fx uy, fx v, fx chute,
                        fx *tx, fx *ty, fx *tz)
 {
@@ -522,7 +545,13 @@ static void calculer_apercu(void)
     else mode = mode_coup(lancer, J.effet);
     if (J.lance_but) { lancer = LANCER_DEMI_PORTEE; mode = PORTEE_ARRET; }
     depart_lancer(&J.mene, &x0, &y0);
-    ux = J.wx - x0; uy = J.wy - y0;
+    J.ap_x0 = x0;
+    J.ap_y0 = y0;
+    {
+        fx gx = J.wx, gy = J.wy;
+        sol_pour_cible(x0, y0, &gx, &gy);   /* épreuves : l'arc passe par la cible en hauteur */
+        ux = gx - x0; uy = gy - y0;
+    }
     dist = fx_norme(ux, uy);
     J.apercu = dist > FX(0.5);
     J.vive = 0;
@@ -561,6 +590,7 @@ static void lancer(fx puissance, fx ecart)
     c.mode = mode_coup(J.lancer, J.effet);
     c.cible_x = J.wx;
     c.cible_y = J.wy;
+    sol_pour_cible(x0, y0, &c.cible_x, &c.cible_y);  /* souche, œuf : viser la cible, pas le sol */
     c.effet = EFFETS[J.effet];
     c.cible_obj = -1;
     if (!humain(J.equipe)) {
@@ -688,7 +718,7 @@ static void etat_visee(void)
     if (!humain(e)) {
         if (!J.ia_pret) {
             if (MODE_EPREUVE) {
-                static const fx AU_DELA[NB_EPREUVES] = { FX(0.0), FX(0.52), FX(0.26) };
+                static const fx AU_DELA[NB_EPREUVES] = { FX(0.0), FX(0.0), FX(0.0) };   /* sol_pour_cible s'en charge */
                 fx dy = AU_DELA[J.opt.epreuve % NB_EPREUVES];
                 J.ia.coup.lancer = LANCER_FER;
                 J.ia.coup.mode = PORTEE_CHUTE;
@@ -764,6 +794,7 @@ static void etat_visee(void)
                 J.phase = 0;
                 J.jauge = 0;
                 ihm_effacer_ligne(26);
+                jauge_place();
                 ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER");
                 return;
             }
@@ -774,7 +805,7 @@ static void etat_visee(void)
 
 #ifdef PROMO
     if (MODE_EPREUVE) {     /* vidéo de promotion : Fanny vise d'elle-même (un essai trop court) */
-        static const fx AU_DELA[NB_EPREUVES] = { FX(0.0), FX(0.52), FX(0.26) };
+        static const fx AU_DELA[NB_EPREUVES] = { FX(0.0), FX(0.0), FX(0.0) };   /* sol_pour_cible s'en charge */
         fx dy = J.essai == 1 ? -FX(0.6) : AU_DELA[J.opt.epreuve % NB_EPREUVES];
         if (++J.minuteur == 70) { J.vx = J.tx; J.vy = J.ty + (J.mene.sens > 0 ? dy : -dy); }
         if (J.minuteur == 150) { J.wx = J.vx; J.wy = J.vy; lancer(FX_UN, 0); return; }
@@ -820,6 +851,7 @@ static void etat_visee(void)
             J.etat = E_JAUGE;
             J.phase = 0;
             J.jauge = 0;
+            jauge_place();
             ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER  ");
             return;
         }
@@ -851,6 +883,13 @@ static void valider_puissance(void)
         ecart = alea_fx(&J.alea, FX(0.012));
     }
     lancer(fx_div(J.puissance, FX(0.8)), ecart);
+}
+
+/* La jauge (sprite) passe sous le calque fixe, sur les colonnes 12 à 28 des lignes 27 et 28 :
+   le nom de l'effet, écrit là pendant la visée, s'écrirait par-dessus. On le retire. */
+static void jauge_place(void)
+{
+    ihm_texte(14, 27, PAL_BLANC, "            ");
 }
 
 /* Jauge : le curseur monte jusqu'au bout puis redescend ; un appui sur A choisit la
@@ -1028,8 +1067,8 @@ static void donner_bonus(u8 cine, u8 point)
    - PRECISION : une boule posée dans un cercle ; touchée 300, carreau 500 ;
    - SOUCHE    : une boule posée sur une souche (47 cm) ; la faire tomber 400 ;
    - OEUF      : un œuf posé sur une bûche couchée (24 cm) ; le casser 500.
-   La souche et la bûche arrêtent la boule qui les heurte. La boule passe au-dessus de la
-   cible si elle tombe trop loin : il faut viser un peu au-delà pour la cueillir en vol. */
+   La souche et la bûche arrêtent la boule qui les heurte. Le viseur se pose sur la cible : le
+   point de chute est repoussé d'autant qu'il faut pour la cueillir en vol (sol_pour_cible). */
 static const fx DIST_EPREUVE[BOULES_EPREUVE] = { FX(6.0), FX(7.0), FX(7.5), FX(8.5), FX(9.5) };
 static const fx X_EPREUVE[BOULES_EPREUVE] = { FX(0.0), FX(-0.6), FX(0.5), FX(-0.3), FX(0.7) };
 static const char *const NOMS_EPREUVE[NB_EPREUVES] = { "TIR DE PRECISION", "TIR SUR LA SOUCHE", "TIR DE L'OEUF" };
@@ -1039,6 +1078,38 @@ static const char *const NOMS_EPREUVE[NB_EPREUVES] = { "TIR DE PRECISION", "TIR 
 #define BUCHE_DEMI   FX(0.33)       /* demi-longueur, en travers du terrain */
 #define BUCHE_PROF   FX(0.12)       /* demi-épaisseur, dans le sens du jeu */
 #define R_OEUF       FX(0.03)
+/* Souche et œuf : le joueur vise la cible elle-même. Le point de chute au sol est repoussé pour
+   que la boule (tir au fer, parabole z(d) = H + d tan a - (H + D tan a) (d / D)^2 si elle tombe à
+   la distance D) passe à la hauteur de la cible à l'aplomb du viseur : environ +50 cm pour la
+   souche, +24 cm pour l'œuf. Recherche par dichotomie (14 pas, précision 0,2 mm). */
+static fx hauteur_cible(void)
+{
+    if (!MODE_EPREUVE || J.opt.epreuve == EPREUVE_PRECISION) return 0;
+    if (J.opt.epreuve == EPREUVE_SOUCHE) return J.oz;               /* centre contre centre */
+    return J.oz + R_OEUF - RAYON_BOULE;                             /* la boule frôle l'œuf */
+}
+
+static void sol_pour_cible(fx x0, fx y0, fx *wx, fx *wy)
+{
+    const ParamLancer *p = &PARAM_LANCERS[LANCER_FER];
+    fx h = hauteur_cible(), dx = *wx - x0, dy = *wy - y0, a, tg, bas, haut, d = 0;
+    u8 k;
+    if (h <= 0 || J.touche_cible) return;
+    a = fx_norme(dx, dy);
+    if (a < FX(1.0)) return;
+    tg = fx_div(p->sin_angle, p->cos_angle);
+    bas = a;
+    haut = a + FX(2.0);
+    for (k = 0; k < 14; k++) {
+        fx r, z;
+        d = (bas + haut) / 2;
+        r = fx_div(a, d);
+        z = HAUTEUR_LACHER + fx_mul(a, tg) - fx_mul(HAUTEUR_LACHER + fx_mul(d, tg), fx_mul(r, r));
+        if (z > h) haut = d; else bas = d;
+    }
+    *wx = x0 + fx_mul(fx_div(dx, a), d);
+    *wy = y0 + fx_mul(fx_div(dy, a), d);
+}
 #define GAIN_TOUCHE  300
 #define GAIN_CARREAU 500
 #define GAIN_SOUCHE  400
@@ -1559,19 +1630,26 @@ static void dessiner(void)
             calculer_apercu();
             if ((d = camera_projeter(&J.cam, J.wx, J.wy, 0, &sx, &sy)))
                 scene_ajouter(SPR_VISEUR, sx, (s16)(sy + 8), camera_zoom(FX(0.30), d, 16), FX(0.7));
+            /* Arcs triés en profondeur avec le reste de la scène (le lanceur les cache s'ils passent
+               derrière lui) ; rien à moins de 1,2 m du cercle : ce serait dans la main du joueur,
+               dessiné sur son corps et, au premier plan, jusque sur la jauge. */
             if (aides == AIDES_COMPLETES && J.apercu) {
-                if ((d = camera_projeter(&J.cam, J.chute_x, J.chute_y, 0, &sx, &sy)))
-                    scene_ajouter(SPR_CHUTE, sx, (s16)(sy + 8), camera_zoom(FX(0.45), d, 32), FX(0.69));
+                if (loin_du_cercle(J.chute_x, J.chute_y) &&
+                        (d = camera_projeter(&J.cam, J.chute_x, J.chute_y, 0, &sx, &sy)))
+                    scene_ajouter(SPR_CHUTE, sx, (s16)(sy + 8), camera_zoom(FX(0.45), d, 32), d + FX(0.02));
                 for (i = 0; i < NB_TRACE; i++)
-                    if ((d = camera_projeter(&J.cam, J.trace_x[i], J.trace_y[i], J.trace_z[i], &sx, &sy)))
-                        scene_ajouter(SPR_TRACE, sx, (s16)(sy + 8), camera_zoom(FX(0.22), d, 16), FX(0.68));
+                    if (loin_du_cercle(J.trace_x[i], J.trace_y[i]) &&
+                            (d = camera_projeter(&J.cam, J.trace_x[i], J.trace_y[i], J.trace_z[i], &sx, &sy)))
+                        scene_ajouter(SPR_TRACE, sx, (s16)(sy + 8), camera_zoom(FX(0.22), d, 16), d);
             }
             if (aides == AIDES_COMPLETES && J.vive) {
-                if ((d = camera_projeter(&J.cam, J.vive_x, J.vive_y, 0, &sx, &sy)))
-                    scene_ajouter(SPR_CHUTE_VIVE, sx, (s16)(sy + 8), camera_zoom(FX(0.45), d, 32), FX(0.66));
+                if (loin_du_cercle(J.vive_x, J.vive_y) &&
+                        (d = camera_projeter(&J.cam, J.vive_x, J.vive_y, 0, &sx, &sy)))
+                    scene_ajouter(SPR_CHUTE_VIVE, sx, (s16)(sy + 8), camera_zoom(FX(0.45), d, 32), d - FX(0.01));
                 for (i = 0; i < NB_TRACE; i++)
-                    if ((d = camera_projeter(&J.cam, J.vtrace_x[i], J.vtrace_y[i], J.vtrace_z[i], &sx, &sy)))
-                        scene_ajouter(SPR_TRACE_VIVE, sx, (s16)(sy + 8), camera_zoom(FX(0.22), d, 16), FX(0.65));
+                    if (loin_du_cercle(J.vtrace_x[i], J.vtrace_y[i]) &&
+                            (d = camera_projeter(&J.cam, J.vtrace_x[i], J.vtrace_y[i], J.vtrace_z[i], &sx, &sy)))
+                        scene_ajouter(SPR_TRACE_VIVE, sx, (s16)(sy + 8), camera_zoom(FX(0.22), d, 16), d - FX(0.01));
             }
         } else J.apercu = J.vive = 0;
 
@@ -1754,7 +1832,8 @@ static void etat_pause(void)
             Prefs *p = prefs_edit();
             int sens = (a & CNT_LEFT) ? -1 : 1;
             switch (J.pause_ligne) {
-            case 0: p->musique = !p->musique; if (!p->musique) son_jouer(SND_MUSIQUE_STOP); break;
+            case 0: p->musique = !p->musique;
+                    son_jouer(p->musique ? musique_terrain() : SND_MUSIQUE_STOP); break;
             case 1: p->bruitages = !p->bruitages; break;
             case 2: p->cinematiques = !p->cinematiques; break;
             case 3: p->ralenti = !p->ralenti; break;
@@ -1826,7 +1905,8 @@ int jeu_image(void)
         }
         return 0;
     }
-    if (J.opt.arcade) ihm_credits(J.images, est_demo());   /* en partie : la ligne du bas sert à la jauge */
+    /* en partie : la ligne du bas sert à la jauge ; INSERT COIN (démo) s'efface quand elle est là */
+    if (J.opt.arcade) ihm_credits(J.images, est_demo() && J.etat != E_JAUGE);
     J.images++;
     /* Nouveau challenger : START du joueur 2 pendant une partie à un joueur. Sur MVS le BIOS
        appelle player_start (main.c), qui appelle jeu_defi() ; sur AES on lit START ici. */
@@ -1896,6 +1976,8 @@ int jeu_image(void)
     case E_FIN_PARTIE:
         if (J.minuteur == DUREE_FIN) son_jouer(SND_MUSIQUE_FIN);
         if (J.minuteur == DUREE_FIN - 1) son_jouer(SND_OVATION);     /* une commande par image */
+        if (J.minuteur == DUREE_FIN - 30 && !est_demo())            /* annonceur : contre l'ordinateur, côté joueur */
+            son_jouer((visuel_joueur(1) || J.partie.score[0] > J.partie.score[1]) ? SND_VOIX_VICTOIRE : SND_VOIX_PERDU);
         if (J.minuteur) J.minuteur--;
         /* A ou START permet de passer au bout d'une seconde ; la démo attend la fin du jingle. */
         if ((J.minuteur == 0 && (J.opt.mode == MODE_DEMO || J.opt.arcade || J.opt.mode == MODE_HISTOIRE || MODE_EPREUVE)) ||

@@ -399,6 +399,7 @@ const SpriteDef SPRITES[NB_SPRITES] = {
     { 0, 2, 3, 0 }, /* moine_bangkok_1 */
     { 0, 3, 3, 0 }, /* marchande_bangkok_1 */
     { 0, 2, 2, 0 }, /* singe_bangkok_1 */
+    { 0, 6, 5, 0 }, /* cine_txt_vs */
 };
 
 const uint16_t PALETTES_SPRITES[NB_PALETTES_SPRITES][16] = {

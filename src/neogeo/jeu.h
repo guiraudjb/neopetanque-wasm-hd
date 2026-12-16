@@ -62,4 +62,7 @@ u16 jeu_bonus(void);
 /* Score final de l'équipe e (points de pétanque) de la dernière partie. */
 u8 jeu_points(int e);
 
+void jeu_capitaines(u8 distribution, u8 *c0, u8 *c1);
+u8   jeu_equipier(u8 distribution, u8 e, u8 k);   /* k-ième joueur de l'équipe e (0 : capitaine) */
+
 #endif

@@ -3928,6 +3928,15 @@
         32,
         32
       ]
+    },
+    {
+      "id": "cine_txt_vs",
+      "style": "proc",
+      "proc": "cine_txt_vs",
+      "taille": [
+        96,
+        80
+      ]
     }
   ]
 }

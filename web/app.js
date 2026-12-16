@@ -22,11 +22,12 @@
   const OFF_SPR_COUNT   = 4;
   const OFF_FRAME_NUM   = 8;
   const OFF_LOGO_SHINE  = 12;
-  const OFF_FIX_PAL_FG  = 16;
-  const OFF_FIX_PAL_SH  = 80;
-  const OFF_FIX_CH      = 144;
-  const OFF_FIX_PAL     = 1264;
-  const OFF_SPRITES     = 2384;
+  const OFF_FADE_ALPHA  = 16;
+  const OFF_FIX_PAL_FG  = 20;
+  const OFF_FIX_PAL_SH  = 84;
+  const OFF_FIX_CH      = 148;
+  const OFF_FIX_PAL     = 1268;
+  const OFF_SPRITES     = 2388;
   const SPR_CMD_BYTES   = 12;
 
   const CNT = {
@@ -69,8 +70,22 @@
     22: 'dakar',
     23: 'bangkok',
   };
+  const VOICE_NAMES = {
+    24: 'voix_titre',
+    25: 'voix_carreau',
+    26: 'voix_tir',
+    27: 'voix_biberon',
+    28: 'voix_parfait',
+    29: 'voix_devant',
+    30: 'voix_bonus',
+    31: 'voix_challenger',
+    32: 'voix_championne',
+    33: 'voix_partie',
+    34: 'voix_victoire',
+    35: 'voix_perdu',
+  };
   const SND_MUSIQUE_STOP = 19;
-  const MUSIC_VER = 26;
+  const MUSIC_VER = 27;
 
   const KEY_P1 = {
     ArrowUp: CNT.UP, KeyW: CNT.UP,
@@ -183,6 +198,7 @@
   let glFixW = 0;
   let glFixH = 0;
   let glWhiteTex = null;
+  let glBlackTex = null;
   const glVerts = new Float32Array(GL_MAX_QUADS * 24);
   const glRunTex = new Int32Array(GL_MAX_QUADS);
   const glRunStart = new Int32Array(GL_MAX_QUADS);
@@ -240,6 +256,15 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 248, 200, 56]));
 
+    // Texture 1x1 noire (pour le fondu au noir entre écrans)
+    glBlackTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, glBlackTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+
     canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
   }
 
@@ -292,11 +317,13 @@
 
   initWebGL();
 
+  const targetFps = useTvPack ? 30 : 60;
+
   function statusLabel() {
     const res = is720p ? '720p' : '1080p';
     const pack = useTvPack ? ' TV' : '';
     const api = useWebGL ? 'WebGL' : '2D';
-    return `${res}${pack} · ${api} · 30 FPS`;
+    return `${res}${pack} · ${api} · ${targetFps} FPS`;
   }
 
   function applyResolution(use720p) {
@@ -419,8 +446,8 @@
   let hudHideTimer = null;
   let prevHelpCombo = false;
 
-  // 30 FPS pacing (logique interne 60 Hz = 2 pas par image -> vitesse 100 % normale, charge GPU /2)
-  const FRAME_MS = 1000 / 30;
+  // Cadence 60 FPS natifs hors TV (PC, Xbox, Mobile) ; 30 FPS sur pack TV (2 pas 60 Hz par rendu)
+  const FRAME_MS = 1000 / targetFps;
   let lastTick = 0;
   let accum = 0;
   let fpsCount = 0;
@@ -448,6 +475,7 @@
   let musicLoopsMp3 = null;
   const musicLazy = useTvPack;
   let musicSource = null;
+  let voiceSource = null;
 
   // Cache couleurs CSS pour palettes texte & fond (zéro allocation string par frame)
   const palFgCss = new Array(16).fill('#ffffff');
@@ -726,6 +754,30 @@
     } catch {}
   }
 
+  function playVoice(name) {
+    if (!audioCtx || audioCtx.state !== 'running' || audioMuted || !masterGain) return;
+    const buf = sfxBuffers[name];
+    if (!buf) return;
+    if (voiceSource) {
+      try { voiceSource.stop(); } catch {}
+      voiceSource = null;
+    }
+    try {
+      const src = audioCtx.createBufferSource();
+      const g = audioCtx.createGain();
+      g.gain.value = 0.95;
+      src.buffer = buf;
+      src.connect(g);
+      g.connect(masterGain);
+      voiceSource = src;
+      src.onended = () => {
+        if (voiceSource === src) voiceSource = null;
+        try { src.disconnect(); g.disconnect(); } catch {}
+      };
+      src.start();
+    } catch {}
+  }
+
   function ensureAudio() {
     ensureKeepAwake();
     const Ctor = window.AudioContext || window.webkitAudioContext;
@@ -761,6 +813,10 @@
       playSfx(SFX_NAMES[cmd]);
       return;
     }
+    if (VOICE_NAMES[cmd]) {
+      playVoice(VOICE_NAMES[cmd]);
+      return;
+    }
     if (MUSIC_NAMES[cmd]) {
       playMusic(MUSIC_NAMES[cmd]);
     }
@@ -780,6 +836,7 @@
     const bgRgba = u32[base32 + (OFF_BG_RGBA >>> 2)];
     const sprCount = u32[base32 + (OFF_SPR_COUNT >>> 2)];
     const logoShine = u32[base32 + (OFF_LOGO_SHINE >>> 2)];
+    const fadeAlpha = u32[base32 + (OFF_FADE_ALPHA >>> 2)];
     const sprBase = pktPtr + OFF_SPRITES;
 
     if (useWebGL) {
@@ -1096,6 +1153,23 @@
       }
     }
 
+    if (fadeAlpha > 0) {
+      const a = Math.min(1, fadeAlpha / 255);
+      if (useWebGL && glBlackTex) {
+        glVertCount = 0; glRunLen = 0; glCurTex = -1;
+        glPushQuad(0, 0, 0, CANVAS_W, CANVAS_H, 0, 0, 1, 1);
+        gl.blendColor(0, 0, 0, a);
+        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+        gl.bindTexture(gl.TEXTURE_2D, glBlackTex);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, glVerts.subarray(0, 24));
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      } else if (ctx) {
+        ctx.fillStyle = `rgba(0,0,0,${a.toFixed(3)})`;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      }
+    }
+
     fpsCount++;
   };
 
@@ -1206,12 +1280,25 @@
     }
     const packedInput = updateGamepadState();
 
-    // Cadence 30 FPS propre sans accumulateur (évite tout effet accordéon après une frame lente)
-    if (now - lastTick >= FRAME_MS - 4.0 && window.__neoNextFrame) {
+    // Cadence 60 FPS (hors TV) ou 30 FPS (pack TV) sans effet accordéon
+    if (targetFps === 30) {
+      if (now - lastTick >= FRAME_MS - 4.0 && window.__neoNextFrame) {
+        lastTick = now;
+        const wake = window.__neoNextFrame;
+        window.__neoNextFrame = null;
+        wake(packedInput);
+      }
+    } else {
+      const dt = Math.min(Math.max(0, now - lastTick), 33.4);
       lastTick = now;
-      const wake = window.__neoNextFrame;
-      window.__neoNextFrame = null;
-      wake(packedInput);
+      accum += dt;
+      if (accum >= FRAME_MS - 1.0 && window.__neoNextFrame) {
+        accum = Math.max(0, accum - FRAME_MS);
+        if (accum > FRAME_MS) accum = 0;
+        const wake = window.__neoNextFrame;
+        window.__neoNextFrame = null;
+        wake(packedInput);
+      }
     }
 
     if (now - fpsStamp >= 500) {
@@ -1485,11 +1572,11 @@
         hdAtlases = imgs;
       }
 
-      // Précharger les 10 bruitages MP3 en arrière-plan
+      // Précharger les 10 bruitages + 12 voix d'annonceur MP3 en arrière-plan
       Promise.all(
-        Object.values(SFX_NAMES).map(async (name) => {
+        [...Object.values(SFX_NAMES), ...Object.values(VOICE_NAMES)].map(async (name) => {
           try {
-            const r = await fetch(`assets/sons/${name}.mp3`);
+            const r = await fetch(`assets/sons/${name}.mp3?v=${MUSIC_VER}`);
             if (r.ok) sfxRaw[name] = await r.arrayBuffer();
           } catch {}
         })
@@ -1500,6 +1587,9 @@
 
       pktPtr = Module._web_get_frame_packet();
       logoDef = Module._web_get_logo_def();
+      if (typeof Module._web_set_fps_mode === 'function') {
+        Module._web_set_fps_mode(targetFps === 60 ? 1 : 0);
+      }
       running = true;
       ensureKeepAwake();
       lastTick = performance.now();

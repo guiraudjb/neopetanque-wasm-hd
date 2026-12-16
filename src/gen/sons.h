@@ -23,5 +23,18 @@
 #define SND_MUSIQUE_PLAGE 21
 #define SND_MUSIQUE_DAKAR 22
 #define SND_MUSIQUE_BANGKOK 23
+/* Voix d'annonceur (reprises de la refonte Neo Geo). */
+#define SND_VOIX_TITRE 24
+#define SND_VOIX_CARREAU 25
+#define SND_VOIX_TIR 26
+#define SND_VOIX_BIBERON 27
+#define SND_VOIX_PARFAIT 28
+#define SND_VOIX_DEVANT 29
+#define SND_VOIX_BONUS 30
+#define SND_VOIX_CHALLENGER 31
+#define SND_VOIX_CHAMPIONNE 32
+#define SND_VOIX_PARTIE 33
+#define SND_VOIX_VICTOIRE 34
+#define SND_VOIX_PERDU 35
 
 #endif

@@ -25,6 +25,7 @@ static void defauts(Prefs *p)
     p->ralenti = 1;
     p->aides_visee = AIDES_COMPLETES;
     p->reduire_flashs = 0;
+    p->difficulte = 0;
 }
 
 static void borner(Prefs *p)
@@ -39,6 +40,19 @@ static void borner(Prefs *p)
     p->ralenti = p->ralenti ? 1 : 0;
     if (p->aides_visee >= NB_AIDES) p->aides_visee = AIDES_COMPLETES;
     p->reduire_flashs = p->reduire_flashs ? 1 : 0;
+    if (p->difficulte > 3) p->difficulte = 0;
+}
+
+/* Stockée avec 0 pour « normal » (valeur des sauvegardes d'avant ce réglage). */
+u8 prefs_difficulte(void)
+{
+    u8 d = prefs_get()->difficulte;
+    return d == 0 ? 1 : d == 1 ? 0 : d;
+}
+
+void prefs_regler_difficulte(u8 d)
+{
+    prefs_edit()->difficulte = d == 1 ? 0 : d == 0 ? 1 : d;
 }
 
 void prefs_init(void)

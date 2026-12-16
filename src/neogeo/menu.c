@@ -23,6 +23,7 @@ static const char *const EQUIPES[NB_PERSOS] = {
     "AMINA  (DAKAR)   ",
     "MEI    (BANGKOK) ",
 };
+static const char *const DIFFS[NB_DIFFICULTES] = { "FACILE     ", "NORMAL     ", "DIFFICILE  ", "TRES DUR   " };
 static const char *const FORMATS[NB_FORMATS] = { "13 POINTS  ", "11 POINTS  ", "5 MENES    " };
 static const char *const NOMS_EPREUVES[NB_EPREUVES] = { "TIR DE PRECISION ", "TIR SUR LA SOUCHE", "TIR DE L'OEUF    " };
 static const char *const DESC_EPREUVES[NB_EPREUVES] = {
@@ -79,16 +80,17 @@ static void options_dessiner(u8 onglet, u8 ligne, u8 confirm)
             ihm_texte(33, y, pal, ">");
         }
     } else if (onglet == 1) {
-        static const char *const LIB[4] = { "FORMAT DEFAUT", "CHRONO COUP", "VITESSE JAUGE", "DEFI J2 EN 1J" };
+        static const char *const LIB[5] = { "DIFFICULTE", "FORMAT DEFAUT", "CHRONO COUP", "VITESSE JAUGE", "DEFI J2 EN 1J" };
         static const char *const CHR[NB_CHRONOS] = { "40 SEC ", "20 SEC ", "SANS   " };
         static const char *const JAU[NB_JAUGES]  = { "LENTE  ", "NORMALE", "RAPIDE " };
-        const char *val[4];
-        val[0] = FORMATS[p->format];
-        val[1] = CHR[p->chrono];
-        val[2] = JAU[p->jauge];
-        val[3] = p->defi_1j ? "OUI    " : "NON    ";
-        for (i = 0; i < 4; i++) {
-            u8 y = (u8)(9 + i * 3);
+        const char *val[5];
+        val[0] = DIFFS[prefs_difficulte()];
+        val[1] = FORMATS[p->format];
+        val[2] = CHR[p->chrono];
+        val[3] = JAU[p->jauge];
+        val[4] = p->defi_1j ? "OUI    " : "NON    ";
+        for (i = 0; i < 5; i++) {
+            u8 y = (u8)(8 + i * 3);
             u8 pal = (ligne == i + 1) ? PAL_JAUNE : PAL_BLANC;
             ihm_texte(4, y, pal, LIB[i]);
             ihm_texte(21, y, pal, "<");
@@ -131,7 +133,8 @@ static void options_dessiner(u8 onglet, u8 ligne, u8 confirm)
 
 static u8 options_nb_lignes(u8 onglet)
 {
-    return (onglet == 0 || onglet == 3) ? 2 : 4;
+    if (onglet == 0 || onglet == 3) return 2;
+    return onglet == 1 ? 5 : 4;
 }
 
 void menu_options(void)
@@ -210,9 +213,10 @@ void menu_options(void)
                         p->bruitages = !p->bruitages;
                     }
                 } else if (onglet == 1) {
-                    if (ligne == 1) p->format = (u8)((p->format + NB_FORMATS + sens) % NB_FORMATS);
-                    else if (ligne == 2) p->chrono = (u8)((p->chrono + NB_CHRONOS + sens) % NB_CHRONOS);
-                    else if (ligne == 3) p->jauge = (u8)((p->jauge + NB_JAUGES + sens) % NB_JAUGES);
+                    if (ligne == 1) prefs_regler_difficulte((u8)((prefs_difficulte() + NB_DIFFICULTES + sens) % NB_DIFFICULTES));
+                    else if (ligne == 2) p->format = (u8)((p->format + NB_FORMATS + sens) % NB_FORMATS);
+                    else if (ligne == 3) p->chrono = (u8)((p->chrono + NB_CHRONOS + sens) % NB_CHRONOS);
+                    else if (ligne == 4) p->jauge = (u8)((p->jauge + NB_JAUGES + sens) % NB_JAUGES);
                     else p->defi_1j = !p->defi_1j;
                 } else {
                     if (ligne == 1) p->cinematiques = !p->cinematiques;
@@ -559,18 +563,20 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
 
 /* ---------------------------------------------------------------- Menu Principal AES */
 
+static const char *const ITEMS_PRINCIPAL[6] = {
+    "MODE HISTOIRE",
+    "PARTIE LIBRE",
+    "EPREUVES BONUS",
+    "CLASSEMENT ET JOUEURS",
+    "COMMENT JOUER",
+    "OPTIONS"
+};
+
 static void principal_dessiner(u8 ligne)
 {
-    static const char *const ITEMS[6] = {
-        "MODE HISTOIRE",
-        "PARTIE LIBRE",
-        "EPREUVES BONUS",
-        "CLASSEMENT ET JOUEURS",
-        "COMMENT JOUER",
-        "OPTIONS"
-    };
+    static const char *const *const ITEMS = ITEMS_PRINCIPAL;
     static const char *const AIDES[6] = {
-        "CAMPAGNE 3 ADVERSAIRES + BONUS + TOP 10",
+        "5 ADVERSAIRES, EPREUVES BONUS, TOP 10",
         "1J VS CPU OU 2J : TERRAIN ET REGLES",
         "PRECISION, SOUCHE, OEUF : 5 BOULES",
         "MEILLEURS SCORES ET FICHES DES JOUEURS",
@@ -585,10 +591,26 @@ static void principal_dessiner(u8 ligne)
         u8 y = (u8)(9 + i * 2);
         u8 pal = i == ligne ? PAL_JAUNE : PAL_BLANC;
         ihm_centre(y, pal, ITEMS[i]);
-        if (i == ligne) ihm_texte(7, y, PAL_JAUNE, ">");
     }
     ihm_centre(23, PAL_BLANC, AIDES[ligne]);
     ihm_centre(26, PAL_BLEU, "A OU START:VALIDER   B:ECRAN TITRE");
+}
+
+/* Curseur du menu principal : une boule qui roule sur place devant l'élément choisi et glisse
+   d'une ligne à l'autre (sprite HW_HUD, au-dessus du décor). */
+static void curseur_boule(u8 ligne, u32 t)
+{
+    static s16 y_aff = -1;
+    static const s8 BALANCE[8] = { 0, 1, 2, 1, 0, -1, -2, -1 };
+    const char *txt = ITEMS_PRINCIPAL[ligne];
+    u8 n = 0;
+    s16 x, y = (s16)((9 + ligne * 2 - 2) * 8 - 4);      /* rangée de texte r : écran (r - 2) x 8 */
+    while (txt[n]) n++;
+    x = (s16)(((40 - n) / 2) * 8 - 20 + BALANCE[(t / 4) & 7]);
+    if (y_aff < 0) y_aff = y;
+    y_aff = (s16)(y_aff + (y - y_aff + (y > y_aff ? 2 : -2)) / 3);   /* glisse vers la ligne */
+    if ((y_aff > y ? y_aff - y : y - y_aff) < 2) y_aff = y;
+    video_sprite(HW_HUD, SPR_LOGO_BOULE_0 + ((t / 6) & 3), x, y_aff, 128);
 }
 
 MenuAction menu_principal_aes(OptionsJeu *opt, uint32_t *graine_out)
@@ -614,6 +636,7 @@ MenuAction menu_principal_aes(OptionsJeu *opt, uint32_t *graine_out)
         if (c & CNT_DOWN) { ligne = ligne == 5 ? 0 : (u8)(ligne + 1); son_jouer(SND_BIP); principal_dessiner(ligne); }
         if ((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) {
             son_jouer(SND_VALIDE);
+            video_masquer(HW_HUD, HW_HUD + 2);          /* la boule-curseur ne suit pas dans les sous-menus */
             if (graine_out) *graine_out = t * 2654435761u + 1;
             switch (ligne) {
             case 0:
@@ -647,6 +670,7 @@ MenuAction menu_principal_aes(OptionsJeu *opt, uint32_t *graine_out)
                 break;
             }
         }
+        curseur_boule(ligne, t);
         attendre_image();
     }
 }

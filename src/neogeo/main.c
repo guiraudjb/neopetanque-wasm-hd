@@ -109,6 +109,7 @@ static void logo_animer(u32 t)
     static const s8 FLOTTE[16] = { 0, 1, 1, 2, 2, 2, 1, 1, 0, -1, -1, -2, -2, -2, -1, -1 };
     s16 y = LOGO_Y, bx;
     u8 vz = 255;
+    if (t == 52) son_jouer(SND_VOIX_TITRE);       /* l'annonceur dit le nom du jeu après le choc */
     if (t < 30) {                                   /* chute */
         s32 k = (s32)t * t;
         y = (s16)(-84 + (s32)(LOGO_Y + 84) * k / 900);
@@ -302,8 +303,10 @@ static void jouer(const OptionsJeu *o)
 {
     en_partie = !(o->mode == MODE_DEMO || o->demo_auto);
     if (en_partie) bios_user_mode = USER_JEU;
+    video_fondu_sortie();                   /* l'écran d'avant s'éteint ; le terrain apparaît en fondu */
     jeu_demarrer(o);
     while (!jeu_image()) attendre_image();
+    video_fondu_sortie();
     en_partie = 0;
 }
 
@@ -381,6 +384,14 @@ static const u8 TERRAINS_HISTOIRE[NB_ADVERSAIRES] = {
 };
 static const u8 JAUGES_HISTOIRE[NB_ADVERSAIRES] = { 120, 110, 100, 90, 82 };
 static const u8 NIVEAUX_HISTOIRE[NB_ADVERSAIRES] = { 1, 1, 2, 2, 3 };
+/* Difficulté (OPTIONS > GAMEPLAY) : décalage du niveau de l'ordinateur (0 à 3). */
+static const s8 DECALAGE_DIFFICULTE[NB_DIFFICULTES] = { -1, 0, 1, 2 };
+
+static u8 niveau_histoire(u8 rang)
+{
+    s8 n = (s8)(NIVEAUX_HISTOIRE[rang] + DECALAGE_DIFFICULTE[prefs_difficulte()]);
+    return (u8)(n < 0 ? 0 : n > 3 ? 3 : n);
+}
 static const char *const NOMS_PERSOS[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN", "AMINA", "MEI" };
 
 static void copier(char **q, const char *t) { while (*t) *(*q)++ = *t++; **q = 0; }
@@ -456,6 +467,7 @@ static void victoire_finale(void)
     son_jouer(SND_OVATION);
     for (t = 0; t < 240; t++) {
         video_sprite(HW_MONDE, SPR_CINE_TXT_CHAMPION, 32, (s16)(t < 20 ? -48 + t * 4 : 32), ZOOM_PLEIN);
+        if (t == 20) son_jouer(SND_VOIX_CHAMPIONNE);
         if (t == 30) ihm_centre(12, PAL_JAUNE, "BRAVO !");
         if (t == 40) ihm_centre(15, PAL_BLANC, "MERCI D'AVOIR JOUE");
         attendre_image();
@@ -543,9 +555,10 @@ static void epreuve_bonus(u8 rang)
         s16 x = t < 24 ? (s16)(320 - t * 12) : 32;
         classement_fond_animer(t, HW_MONDE);
         video_masquer(video_sprite((u16)(HW_MONDE + 28), SPR_CINE_TXT_BONUS, x, 40, ZOOM_PLEIN), HW_HUD);
+        if (t == 24) son_jouer(SND_VOIX_BONUS);
         if (t == 30) ihm_centre(15, PAL_JAUNE, EXPLICATIONS[e][0]);
         if (t == 40) ihm_centre(17, PAL_BLANC, EXPLICATIONS[e][1]);
-        if (t == 50) ihm_centre(20, PAL_BLEU, "5 BOULES AU FER : VISEZ UN PEU AU-DELA");
+        if (t == 50) ihm_centre(20, PAL_BLEU, "5 BOULES AU FER : VISEZ LA CIBLE");
         if (t > 60 && ((bios_p1change | bios_p2change) & CNT_A)) break;
         attendre_image();
     }
@@ -588,9 +601,10 @@ static void epreuve_libre(void)
         s16 x = t < 24 ? (s16)(320 - t * 12) : 32;
         classement_fond_animer(t, HW_MONDE);
         video_masquer(video_sprite((u16)(HW_MONDE + 28), SPR_CINE_TXT_BONUS, x, 40, ZOOM_PLEIN), HW_HUD);
+        if (t == 24) son_jouer(SND_VOIX_BONUS);
         if (t == 25) ihm_centre(15, PAL_JAUNE, EXPLICATIONS[e][0]);
         if (t == 35) ihm_centre(17, PAL_BLANC, EXPLICATIONS[e][1]);
-        if (t == 45) ihm_centre(20, PAL_BLEU, "5 BOULES AU FER : VISEZ UN PEU AU-DELA");
+        if (t == 45) ihm_centre(20, PAL_BLEU, "5 BOULES AU FER : VISEZ LA CIBLE");
         if (t > 45 && (((bios_p1change | bios_p2change) & CNT_A) || (bios_statchange & (CNT_START1 | CNT_START2))))
             break;
         attendre_image();
@@ -619,12 +633,12 @@ static void histoire(void)
         int r;
         q = l1; copier(&q, "MATCH "); q = ihm_entier(q, rang + 1, 1); copier(&q, " / 5");
         q = l2; copier(&q, "FANNY CONTRE "); copier(&q, NOMS_PERSOS[adv]);
-        intro_perso(adv, l1, l2);
+        intro_versus(FANNY, adv, l1, l2);
         options_arcade(&o);
         o.mode = MODE_HISTOIRE;
         o.formation = FORMATION_TAT;
         o.adversaire = adv;
-        o.niveau = NIVEAUX_HISTOIRE[rang];
+        o.niveau = niveau_histoire(rang);
         o.terrain = TERRAINS_HISTOIRE[rang];
         o.jauge = JAUGES_HISTOIRE[rang];
         o.arcade = (u8)arcade();
@@ -655,8 +669,26 @@ static void histoire(void)
 static void partie_libre(void)
 {
     OptionsJeu o = options;
+    u8 c0, c1;
     o.challenger = 0;
     o.arcade = (u8)arcade();
+    jeu_capitaines(o.distribution, &c0, &c1);
+    {
+        /* Doublette, triplette : les équipiers sous les capitaines, « + MARIUS + KADER|+ AMINA ». */
+        static const char *const TITRES[3] = { "PARTIE LIBRE", "PARTIE LIBRE : DOUBLETTE", "PARTIE LIBRE : TRIPLETTE" };
+        char l2[48], *q = l2;
+        u8 nb = (u8)(o.formation % 3), e, k;
+        for (e = 0; e < 2 && nb; e++) {
+            if (e) copier(&q, "|");
+            for (k = 1; k <= nb; k++) {
+                if (k > 1) copier(&q, " ");
+                copier(&q, "+ ");
+                copier(&q, NOMS_PERSOS[jeu_equipier(o.distribution, e, k)]);
+            }
+        }
+        *q = 0;
+        intro_versus(c0, c1, o.mode == MODE_2J ? "JOUEUR 1  CONTRE  JOUEUR 2" : TITRES[nb], nb ? l2 : 0);
+    }
     jouer(&o);
     if (jeu_resultat() == RES_DEFI)
         match_challenger(LUCIEN);

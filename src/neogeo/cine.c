@@ -132,6 +132,7 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
             }
         }
         if (t >= fin_choc + 8) texte(carreau, (u16)(d - 8));
+        if (t == fin_choc + 8) son_jouer(carreau ? SND_VOIX_CARREAU : SND_VOIX_TIR);   /* annonceur */
         video_masquer(hw, HW_CINE_FIN);
         FOND = (!prefs_get()->reduire_flashs && (t == T_CHOC || t == T_CHOC + 1)) ? 0x7fff : 0x0000;
         if (t >= fin_choc && d == 14) ihm_centre(LIGNE_TXT, PAL_BLANC, expl);
@@ -203,6 +204,8 @@ void cine_point(u8 type, u8 interruptible)
                 hw = video_sprite(hw, (k & 4) ? SPR_ETINCELLE_1 : SPR_ETINCELLE_2, (s16)(cx - 8), (s16)(BOULE_Y - 8), ZOOM_PLEIN);
         }
         if (t >= T_ROULE + 16) texte_def(def_txt, (u16)(t - T_ROULE - 16));
+        if (t == T_ROULE + 16)
+            son_jouer(type == CINE_BIBERON ? SND_VOIX_BIBERON : type == CINE_PARFAIT ? SND_VOIX_PARFAIT : SND_VOIX_DEVANT);
         video_masquer(hw, HW_CINE_FIN);
         FOND = (!prefs_get()->reduire_flashs && t == T_ROULE) ? 0x7fff : 0x0000;
         if (t == T_ROULE + 24) ihm_centre(LIGNE_TXT, PAL_BLANC, expl);

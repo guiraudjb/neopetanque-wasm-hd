@@ -90,6 +90,7 @@ typedef struct {
     u32 sprite_count;
     u32 frame_num;
     u32 logo_shine_pos;           /* 0..1000 : balayage reflet métallique du logo, ou 0xFFFFFFFF si inactif */
+    u32 fade_alpha;               /* 0 = normal, 255 = noir (fondu entre écrans) */
     u32 fix_pal_fg[16];
     u32 fix_pal_sh[16];
     u8  fix_ch[FIX_VIS_ROWS][FIX_COLS];
@@ -98,6 +99,9 @@ typedef struct {
 } HdFramePacket;
 
 static HdFramePacket frame_packet;
+static u8 fade_alpha_cur = 0;     /* 0 = normal, 255 = noir */
+static u8 fade_in_actif = 0;
+static u8 mode_60fps = 1;         /* 1 = 60 FPS natif (PC/Xbox/Mobile), 0 = 30 FPS (TV webOS) */
 
 /* ---------------------------------------------------------------- pont JS */
 #ifdef __EMSCRIPTEN__
@@ -130,9 +134,13 @@ EM_JS(int, js_backup_load, (const char *cle_ptr, uint8_t *dst, int len), {
     try {
         const key = 'neopetanque_hd_' + UTF8ToString(cle_ptr);
         const hex = window.localStorage.getItem(key);
-        if (!hex || hex.length !== len * 2) return 0;
-        for (let i = 0; i < len; i++) {
+        if (!hex || hex.length < 8 || (hex.length & 1) !== 0 || hex.length > len * 2) return 0;
+        const n = hex.length >> 1;
+        for (let i = 0; i < n; i++) {
             HEAPU8[dst + i] = parseInt(hex.substr(i * 2, 2), 16) & 0xff;
+        }
+        for (let i = n; i < len; i++) {
+            HEAPU8[dst + i] = 0;
         }
         return 1;
     } catch (e) {
@@ -176,6 +184,29 @@ void video_charger_palettes(void)
     for (i = 0; i < NB_PALETTES_SPRITES; i++)
         for (c = 0; c < 16; c++)
             MMAP_PALBANK1[(PAL_SPRITES_BASE + i) * 16 + c] = PALETTES_SPRITES[i][c];
+}
+
+void video_fondu_sortie(void)
+{
+    u8 i;
+    fade_in_actif = 0;
+    for (i = 1; i <= 12; i++) {
+        fade_alpha_cur = (u8)((u16)i * 255u / 12u);
+        attendre_image();
+    }
+    fade_alpha_cur = 255;
+    fade_in_actif = 1;
+}
+
+void video_fondu_pas(void)
+{
+    if (!fade_in_actif) return;
+    if (fade_alpha_cur <= 22) {
+        fade_alpha_cur = 0;
+        fade_in_actif = 0;
+    } else {
+        fade_alpha_cur = (u8)(fade_alpha_cur - 22);
+    }
 }
 
 void video_miroir(u8 oui)
@@ -262,6 +293,7 @@ static void web_build_display_list(void)
 
     frame_packet.bg_rgba = neogeo_vers_rgba(MMAP_PALBANK1[4095]);
     frame_packet.frame_num = images;
+    frame_packet.fade_alpha = fade_alpha_cur;
 
     /* Détecter l'animation du reflet sur le logo (palette SPR_LOGO_TITRE) */
     {
@@ -327,7 +359,8 @@ void son_jouer(unsigned char commande)
     if ((commande >= SND_MUSIQUE_PROVENCE && commande <= SND_MUSIQUE_TITRE) ||
         (commande >= SND_MUSIQUE_PARC && commande <= SND_MUSIQUE_BANGKOK)) {
         if (!p->musique) return;
-    } else if (commande >= SND_CHOC && commande <= SND_VALIDE) {
+    } else if ((commande >= SND_CHOC && commande <= SND_VALIDE) ||
+               (commande >= SND_VOIX_TITRE && commande <= SND_VOIX_PERDU)) {
         if (!p->bruitages) return;
     }
     js_son_jouer((int)commande);
@@ -373,6 +406,20 @@ static void maj_entrees(void)
 void attendre_image(void)
 {
     static u8 demi = 0;
+    if (mode_60fps) {
+        /* 60 FPS natif : 1 rendu + 1 lecture d'entrées par pas 60 Hz (PC, Xbox, Mobile) */
+        int packed;
+        web_build_display_list();
+        js_present_frame();
+        packed = js_wait_vblank();
+        js_in_p1 = (u8)(packed & 0xff);
+        js_in_p2 = (u8)((packed >> 8) & 0xff);
+        js_in_stat = (u8)((packed >> 16) & 0xff);
+        images++;
+        maj_entrees();
+        video_fondu_pas();
+        return;
+    }
     demi ^= 1;
     if (demi) {
         /* 1 rendu complet + 1 attente Asyncify (33.33 ms = 30 FPS exacts) tous les 2 pas 60 Hz */
@@ -390,11 +437,18 @@ void attendre_image(void)
         images++;
         maj_entrees();
     }
+    video_fondu_pas();
 }
 
 /* ---------------------------------------------------------------- exports WASM */
 
 extern int neopetanque_main(void);
+
+EMSCRIPTEN_KEEPALIVE
+void web_set_fps_mode(int fps60)
+{
+    mode_60fps = fps60 ? 1 : 0;
+}
 
 EMSCRIPTEN_KEEPALIVE
 void *web_get_frame_packet(void)

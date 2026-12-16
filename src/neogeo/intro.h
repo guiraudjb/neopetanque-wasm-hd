@@ -7,6 +7,8 @@ void intro_fanny(void);
 /* perso : FANNY, MARIUS, KADER, LUCIEN (jeu.h). l1, l2 : deux lignes de texte sous la bande
    (0 : le nom du personnage seul). Renvoie 1 si A ou START l'a abrégée. */
 int intro_perso(u8 perso, const char *l1, const char *l2);
+/* Face-à-face avant un match : joueur à gauche, adversaire à droite, emblème « VS ». */
+int intro_versus(u8 joueur, u8 adv, const char *l1, const char *l2);
 /* Panneau « NOUVEAU CHALLENGER ! » : le joueur 2 entre en cours de partie. */
 void intro_challenger(void);
 #endif

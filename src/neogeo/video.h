@@ -15,6 +15,9 @@
 #endif
 
 void video_charger_palettes(void);
+/* Fondu au noir de tout l'écran (bloquant, ~12 images), puis retour progressif (video_fondu_pas). */
+void video_fondu_sortie(void);
+void video_fondu_pas(void);
 
 /* Affiche le sprite def à partir du sprite matériel hw, coin haut gauche en (x, y)
  * pixels écran. zoom : 0-255, 255 = taille réelle. Renvoie le prochain hw libre. */

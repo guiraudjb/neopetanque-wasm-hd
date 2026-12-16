@@ -8,6 +8,7 @@ enum { FORMAT_13PTS = 0, FORMAT_11PTS, FORMAT_5MENES, NB_FORMATS };
 enum { CHRONO_40S = 0, CHRONO_20S, CHRONO_SANS, NB_CHRONOS };
 enum { JAUGE_LENTE = 0, JAUGE_NORMALE_OPT, JAUGE_RAPIDE, NB_JAUGES };
 enum { AIDES_COMPLETES = 0, AIDES_CARTE, AIDES_AUCUNE, NB_AIDES };
+enum { DIFF_FACILE = 0, DIFF_NORMAL, DIFF_DIFFICILE, DIFF_TRES_DUR, NB_DIFFICULTES };
 
 typedef struct {
     u8 musique;         /* 1 = OUI, 0 = NON */
@@ -20,6 +21,8 @@ typedef struct {
     u8 ralenti;         /* 1 = OUI, 0 = NON */
     u8 aides_visee;     /* AIDES_COMPLETES, AIDES_CARTE, AIDES_AUCUNE */
     u8 reduire_flashs;  /* 0 = NON, 1 = OUI */
+    /* Ajouté ensuite : 0 (sauvegarde d'une version antérieure) donne DIFF_NORMAL. */
+    u8 difficulte;      /* 0 : normal, 1 : facile, 2 : difficile, 3 : très dur (prefs_difficulte) */
 } Prefs;
 
 void prefs_init(void);
@@ -28,5 +31,7 @@ Prefs *prefs_edit(void);
 void prefs_sauvegarder(void);
 void prefs_reinitialiser(void);
 u8 prefs_vitesse_jauge(u8 code);
+u8 prefs_difficulte(void);
+void prefs_regler_difficulte(u8 d);
 
 #endif
