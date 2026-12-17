@@ -603,6 +603,52 @@ static void compo_editer(OptionsJeu *opt, u8 manette_j2)
     vider_ecran_menu();
 }
 
+/* Terrain de partie libre : les 5 terrains classiques, puis les pays battus au World Tour
+   (décor HD et musique du pays, sol du pays), dans l'ordre de progression. */
+static u8 libre_terrain_rang(const OptionsJeu *opt)
+{
+    u8 r, n = NB_TERRAINS;
+    if (!opt->wt_pays) return (u8)(opt->terrain % NB_TERRAINS);
+    for (r = 0; r < WT_NB_PAYS; r++) {
+        u8 pid = world_tour_pays_rang(r);
+        if (!world_tour_pays_battu(pid)) continue;
+        if (pid + 1 == opt->wt_pays) return n;
+        n++;
+    }
+    return 0;
+}
+
+static void libre_terrain_appliquer(OptionsJeu *opt)
+{
+    scene_decor(opt->terrain);
+    if (opt->wt_pays) web_wt_set((int)opt->wt_pays - 1, 3, 0);   /* décor seul */
+    else web_wt_set(-1, 0, 0);
+}
+
+static void libre_terrain_changer(OptionsJeu *opt, int sens)
+{
+    u8 nb = NB_TERRAINS, r, k, cible;
+    for (r = 0; r < WT_NB_PAYS; r++) if (world_tour_pays_battu(world_tour_pays_rang(r))) nb++;
+    cible = (u8)((libre_terrain_rang(opt) + nb + sens) % nb);
+    opt->wt_pays = 0;
+    opt->wt_adv_mode = 0;
+    if (cible < NB_TERRAINS) {
+        opt->terrain = cible;
+    } else {
+        k = NB_TERRAINS;
+        for (r = 0; r < WT_NB_PAYS; r++) {
+            u8 pid = world_tour_pays_rang(r);
+            if (!world_tour_pays_battu(pid)) continue;
+            if (k++ == cible) {
+                opt->wt_pays = (u8)(pid + 1);
+                opt->terrain = WT_PAYS[pid].sol;
+                break;
+            }
+        }
+    }
+    libre_terrain_appliquer(opt);
+}
+
 static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
 {
     static const char *const LIB[7] = {
@@ -650,7 +696,18 @@ static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
             ihm_texte(17, y, pal, b);
             break;
         }
-        case 3: ihm_texte(17, y, pal, TERRAINS[opt->terrain % NB_TERRAINS].nom); break;
+        case 3:
+            if (opt->wt_pays) {             /* pays battu : son nom, sur 17 colonnes */
+                char b[18];
+                const char *t = WT_PAYS[opt->wt_pays - 1].nom;
+                u8 l = 0;
+                while (t[l] && l < 17) { b[l] = t[l]; l++; }
+                while (l < 17) b[l++] = ' ';
+                b[17] = 0;
+                ihm_texte(17, y, pal, b);
+            } else
+                ihm_texte(17, y, pal, TERRAINS[opt->terrain % NB_TERRAINS].nom);
+            break;
         case 4: ihm_texte(17, y, pal, NIVEAUX[opt->niveau & 3]); break;
         case 5: ihm_texte(17, y, pal, FORMATS[fmt]); break;
         }
@@ -689,7 +746,10 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
     ligne = libre_sauter(0, 1, mvs_2j, opt->mode == MODE_2J);
     compo_preparer(opt);
     compo_envoyer_planches(opt);
-    scene_decor(opt->terrain);
+    if (opt->wt_pays > WT_NB_PAYS || (opt->wt_pays && !world_tour_pays_battu((u8)(opt->wt_pays - 1))))
+        opt->wt_pays = 0;
+    opt->wt_adv_mode = 0;
+    libre_terrain_appliquer(opt);
     libre_dessiner(opt, ligne, mvs_2j);
     attendre_image();
 
@@ -703,6 +763,7 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
             son_jouer(SND_BIP);
             vider_ecran_menu();
             web_compo_set(0);
+            web_wt_set(-1, 0, 0);
             return 0;
         }
         if (c & CNT_UP) {
@@ -728,8 +789,7 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
                 compo_envoyer_planches(opt);
                 break;
             case 3:
-                opt->terrain = (u8)((opt->terrain + NB_TERRAINS + sens) % NB_TERRAINS);
-                scene_decor(opt->terrain);
+                libre_terrain_changer(opt, sens);
                 break;
             case 4:
                 opt->niveau = (u8)((opt->niveau + 4 + sens) % 4);
@@ -747,7 +807,7 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
             if (ligne == 2 && (c & CNT_A) && !(st & (CNT_START1 | CNT_START2))) {
                 son_jouer(SND_VALIDE);
                 compo_editer(opt, manette_j2);
-                scene_decor(opt->terrain);
+                libre_terrain_appliquer(opt);
                 libre_dessiner(opt, ligne, mvs_2j);
                 attendre_image();
                 continue;

@@ -40,7 +40,7 @@ u16 video_sprite_ancre(u16 hw, u16 def, s16 x, s16 y, u8 zoom);
 void video_masquer(u16 hw, u16 fin);
 
 /* Contexte World Tour HD (web) : chargement dynamique décor/abords/portrait + hymne court.
-   pays : -1 pour désactiver, 0..114 pour un pays World Tour. */
+   pays : -1 pour désactiver, 0..114 pour un pays World Tour ; adv_mode 0 F, 1 H, 2 duo, 3 décor seul. */
 void web_wt_set(int pays, int adv_mode, int adv_arch);
 void web_wt_hymne(int pays);
 /* Joueurs World Tour des équipes composées : wt[e*3+k] (0 = légende), NULL pour effacer.

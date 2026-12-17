@@ -641,6 +641,7 @@
     portraitReady: false,
     sheetFReady: false,
     sheetMReady: false,
+    decorOnly: false,
   };
 
   function isIntroDef(def) {
@@ -961,7 +962,11 @@
     wtState.pays = pays;
     wtState.advMode = advMode;
     wtState.advArch = advArch;
-    renderWtPortraitCard(c, advMode);
+    // advMode 3 : décor seul (terrain d'un pays en partie libre / en ligne) : ni portrait ni
+    // planches de joueurs du pays, les équipes restent celles choisies.
+    wtState.decorOnly = advMode === 3;
+    if (!wtState.decorOnly) renderWtPortraitCard(c, advMode);
+    else wtState.portraitReady = false;
 
     if (!sameCountry) {
       wtState.decorReady = false;
@@ -1011,7 +1016,7 @@
       else loadImage(abUrl, 0).then((img) => { wtCachePut(abKey, img); applyAbords(img); }).catch(() => {});
     }
 
-    const psMask = c.ps || 0;
+    const psMask = wtState.decorOnly ? 0 : (c.ps || 0);
     if ((psMask & 1) && !wtState.sheetFReady) {
       const sfKey = `pf_${num}_${c.s}`;
       const sfUrl = `assets/wt/persos/${num}_${c.s}_f.webp?v=${MUSIC_VER}`;
@@ -1656,7 +1661,7 @@
             glPushQuad(glWtAbordsIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
             continue;
           }
-          if (!compoState.active && portraitSet.has(def) && (angle === 3 || angle === 4)) {
+          if (!compoState.active && !wtState.decorOnly && portraitSet.has(def) && (angle === 3 || angle === 4)) {
             const slotIdx = wtPortSlot++;
             const useMale = (wtState.advMode === 1) || (wtState.advMode === 2 && slotIdx === 1);
             const shReady = useMale ? wtState.sheetMReady : wtState.sheetFReady;
@@ -1670,7 +1675,7 @@
               continue;
             }
           }
-          if (!compoState.active && angle >= 128) {
+          if (!compoState.active && !wtState.decorOnly && angle >= 128) {
             const cell = wtSheetCell(def, angle);
             if (cell) {
               const useMale = (angle >= 144) || (angle === 128 && wtState.advMode === 1 && isIntroDef(def));
@@ -1851,7 +1856,7 @@
             ctx.drawImage(wtAbordsImg, 0, dy, CANVAS_W, dh);
             continue;
           }
-          if (!compoState.active && portraitSet.has(def) && (angle === 3 || angle === 4)) {
+          if (!compoState.active && !wtState.decorOnly && portraitSet.has(def) && (angle === 3 || angle === 4)) {
             const slotIdx = wtPortSlot++;
             const useMale = (wtState.advMode === 1) || (wtState.advMode === 2 && slotIdx === 1);
             const shImg = useMale ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
@@ -1864,7 +1869,7 @@
               continue;
             }
           }
-          if (!compoState.active && angle >= 128) {
+          if (!compoState.active && !wtState.decorOnly && angle >= 128) {
             const cell = wtSheetCell(def, angle);
             if (cell) {
               const useMale = (angle >= 144) || (angle === 128 && wtState.advMode === 1 && isIntroDef(def));

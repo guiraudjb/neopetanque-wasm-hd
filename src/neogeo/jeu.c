@@ -248,7 +248,7 @@ static const char *nom_equipe(int e)
         const char *n = e == 0 ? J.opt.nom_j1 : J.opt.nom_j2;
         if (n[0]) return n;
     }
-    if (J.opt.wt_pays >= 1 && J.opt.wt_pays <= WT_NB_PAYS) {
+    if (!J.opt.compo && J.opt.wt_pays >= 1 && J.opt.wt_pays <= WT_NB_PAYS) {   /* équipes composées : le pays n'est que le lieu */
         const WtPays *p = &WT_PAYS[J.opt.wt_pays - 1];
         if (e == 0) return J.opt.wt_adv_mode == 2 ? "FRANCE" : "FANNY";
         if (J.opt.wt_adv_mode == 0) return p->femme.nom;
@@ -517,8 +517,8 @@ void jeu_demarrer(const OptionsJeu *o)
                     J.equipes[e][k] = (u8)(o->compo_perso[e][k] % NB_PERSOS);
                     wt6[e * 3 + k] = o->compo_wt[e][k] <= WT_NB_PAYS * 2 ? o->compo_wt[e][k] : 0;
                 }
-            if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {
-                web_wt_set((int)(o->wt_pays - 1), (int)o->wt_adv_mode, (int)J.equipes[1][0]);
+            if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {      /* 3 : décor du pays seulement */
+                web_wt_set((int)(o->wt_pays - 1), 3, (int)J.equipes[1][0]);
             } else {
                 web_wt_set(-1, 0, 0);
             }

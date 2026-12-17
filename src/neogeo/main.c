@@ -719,6 +719,7 @@ static void partie_libre(void)
     versus_compo(&o, o.mode == MODE_2J ? "JOUEUR 1  CONTRE  JOUEUR 2" : TITRES[o.formation % 3], 0);
     jouer(&o);
     web_compo_set(0);
+    web_wt_set(-1, 0, 0);                   /* terrain d'un pays : on quitte son décor */
     if (jeu_resultat() == RES_DEFI)
         match_challenger(LUCIEN);
 }
@@ -734,7 +735,7 @@ static void match_en_ligne(void)
     copier(&q, o.nom_j2);
     *q = 0;
     if (o.wt_pays >= 1 && o.wt_pays <= 115) {
-        web_wt_set((int)(o.wt_pays - 1), (int)o.wt_adv_mode, (int)(o.compo_perso[1][0] % NB_PERSOS));
+        web_wt_set((int)(o.wt_pays - 1), 3, (int)(o.compo_perso[1][0] % NB_PERSOS));   /* décor seul */
     } else {
         web_wt_set(-1, 0, 0);
     }
