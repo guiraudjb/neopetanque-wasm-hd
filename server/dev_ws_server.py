@@ -28,12 +28,22 @@ def clean_name(raw, fallback="JOUEUR"):
     return s or fallback
 
 
+def clean_member(m):
+    m = m if isinstance(m, dict) else {}
+    try:
+        canon = int(m.get("canon", 0) or 0)
+        wt = int(m.get("wt", 0) or 0)
+    except (TypeError, ValueError):
+        canon, wt = 0, 0
+    return {"canon": max(0, min(5, canon)), "wt": max(0, min(230, wt))}
+
+
 def clean_player(p):
+    """Capitaine (canon, wt) + équipe complète (membres, 3 au plus)."""
     p = p if isinstance(p, dict) else {}
-    return {
-        "canon": max(0, min(5, int(p.get("canon", 0) or 0))),
-        "wt": max(0, min(230, int(p.get("wt", 0) or 0))),
-    }
+    src = p.get("membres") if isinstance(p.get("membres"), list) else []
+    membres = [clean_member(m) for m in src[:3]] or [clean_member(p)]
+    return {"canon": membres[0]["canon"], "wt": membres[0]["wt"], "membres": membres}
 
 
 def clean_config(cfg):

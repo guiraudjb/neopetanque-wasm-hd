@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.json?v=38" />
+  <link rel="manifest" href="manifest.json?v=39" />
   <title>Neo Pétanque HD — 1080p 60 FPS</title>
-  <link rel="stylesheet" href="style.css?v=38" />
+  <link rel="stylesheet" href="style.css?v=39" />
 </head>
 <body>
   <div id="arcade-stage" class="arcade-root">
@@ -169,7 +169,8 @@
             <div class="my-player-bio" id="my-player-bio">Équilibrée, à l’aise au tir au fer.</div>
           </div>
           <div id="my-player-mini-radar" class="mini-radar-wrap" aria-hidden="true"></div>
-          <button id="btn-open-picker" class="online-btn primary" type="button">🎭 Choisir mon joueur</button>
+          <button id="btn-open-picker" class="online-btn primary" type="button">🎭 Composer mon équipe</button>
+          <div class="my-team-strip" id="my-team-strip"></div>
         </div>
 
         <div class="online-grid">
@@ -221,6 +222,11 @@
           <button id="btn-picker-back" class="online-btn" type="button">← Retour</button>
         </div>
 
+        <div class="picker-slots-row">
+          <span class="picker-slots-hint" id="picker-slots-hint">Ton équipe :</span>
+          <div class="online-row" id="picker-slots"></div>
+        </div>
+
         <div class="picker-layout">
           <div id="picker-list" class="picker-list"></div>
 
@@ -247,7 +253,7 @@
             </div>
 
             <div class="online-row" style="justify-content:flex-end;margin-top:8px;">
-              <button id="btn-picker-confirm" class="online-btn primary" type="button" style="width:100%;">✓ Choisir ce joueur</button>
+              <button id="btn-picker-confirm" class="online-btn primary" type="button" style="width:100%;">✓ Valider l’équipe</button>
             </div>
           </div>
         </div>
@@ -274,6 +280,7 @@
               <span style="font-size:10px;color:#7dd3fc;">ÉQUIPE BLEUE (HÔTE)</span>
               <strong id="room-p0">---</strong>
               <span class="room-p-sub" id="room-p0-sub">---</span>
+              <span class="room-team" id="room-p0-team"></span>
             </div>
             <div id="room-vs-radar" class="vs-radar-wrap" title="Comparatif Bleu vs Rouge"></div>
             <div class="online-player-card red">
@@ -281,6 +288,7 @@
               <span style="font-size:10px;color:#fca5a5;">ÉQUIPE ROUGE (INVITÉ)</span>
               <strong id="room-p1">En attente…</strong>
               <span class="room-p-sub" id="room-p1-sub">---</span>
+              <span class="room-team" id="room-p1-team"></span>
             </div>
           </div>
 
@@ -310,6 +318,7 @@
 
           <div class="online-row" style="justify-content:flex-end;margin-top:6px;">
             <span id="room-wait-hint" style="font-size:12px;color:var(--muted);margin-right:auto;">Partage le code ou le lien à ton adversaire.</span>
+            <button id="btn-room-rematch" class="online-btn primary hidden" type="button">🔄 Revanche</button>
             <button id="btn-start-match" class="online-btn primary" type="button" disabled>🚀 Lancer la partie</button>
           </div>
         </div>
@@ -327,14 +336,15 @@
           En ligne sur GitHub Pages : déploie <code>server/cloudflare</code> via <code>npx wrangler deploy</code> puis renseigne son URL <code>wss://…/ws</code>.
         </p>
       </details>
+      <p class="pad-hint" id="online-pad-hint">🎮 Manette : croix pour se déplacer · A valider · B retour · X/Y changer d’onglet ou de valeur · START lancer</p>
     </div>
   </div>
   </div> <!-- /#arcade-stage -->
 
   <video id="keep-awake" src="assets/keepawake.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:0.01;pointer-events:none;bottom:0;right:0;"></video>
-  <script src="core/neopetanque.js?v=38"></script>
-  <script src="app.js?v=38"></script>
-  <script src="online.js?v=38"></script>
-  <script src="pwa.js?v=38"></script>
+  <script src="core/neopetanque.js?v=39"></script>
+  <script src="app.js?v=39"></script>
+  <script src="online.js?v=39"></script>
+  <script src="pwa.js?v=39"></script>
 </body>
 </html>

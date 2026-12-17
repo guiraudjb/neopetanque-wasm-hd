@@ -287,7 +287,22 @@ static int perso_courant(int e)
     return EQUIPIERS[e][joueur_courant(&J.mene, (Formation)J.opt.formation, e)];
 }
 
-/* Style affiché sous le nom : celui du joueur World Tour choisi en ligne, sinon celui de
+/* Joueur World Tour d'un membre d'équipe composée (0 : légende ou partie sans composition). */
+static u8 membre_wt(int e, int k)
+{
+    u8 w;
+    if (!J.opt.compo || e < 0 || e > 1 || k < 0 || k > 2) return 0;
+    w = J.opt.compo_wt[e][k];
+    return (w >= 1 && w <= WT_NB_PAYS * 2) ? w : 0;
+}
+
+/* Tag de rendu du membre (planche World Tour de l'emplacement e*3+k), 0 sans planche. */
+static u8 membre_tag(int e, int k)
+{
+    return membre_wt(e, k) ? (u8)(128 + 16 * (e * 3 + k)) : 0;
+}
+
+/* Style affiché sous le nom : celui du joueur World Tour choisi, sinon celui de
    l'archétype. Libellés de même longueur (11) pour effacer le précédent. */
 static const char *style_courant(void)
 {
@@ -296,12 +311,10 @@ static const char *style_courant(void)
     static const char *const STYLES_CARAC[NB_PERSOS] = {
         "TIREUSE    ", "POINTEUR   ", "TIREUR     ", "POINTEUR   ", "TIREUSE    ", "CHAMPIONNE "
     };
-    if (J.opt.en_ligne) {
-        u8 wtid = J.equipe == 0 ? J.opt.wt_j1 : J.opt.wt_j2;
-        if (wtid >= 1 && wtid <= WT_NB_PAYS * 2) {
-            const WtPays *p = &WT_PAYS[(wtid - 1) >> 1];
-            return ((wtid - 1) & 1) ? STYLES_WT_M[p->homme.style % 3] : STYLES_WT_F[p->femme.style % 3];
-        }
+    u8 wtid = membre_wt(J.equipe, joueur_courant(&J.mene, (Formation)J.opt.formation, J.equipe));
+    if (wtid) {
+        const WtPays *p = &WT_PAYS[(wtid - 1) >> 1];
+        return ((wtid - 1) & 1) ? STYLES_WT_M[p->homme.style % 3] : STYLES_WT_F[p->femme.style % 3];
     }
     return STYLES_CARAC[perso_courant(J.equipe)];
 }
@@ -311,6 +324,13 @@ static const char *nom_joueur(int e)
     if (J.opt.en_ligne) {
         const char *n = e == 0 ? J.opt.nom_j1 : J.opt.nom_j2;
         if (n[0]) return n;
+    }
+    {
+        u8 w = membre_wt(e, joueur_courant(&J.mene, (Formation)J.opt.formation, e));
+        if (w) {                                 /* joueur World Tour d'une équipe composée */
+            const WtPays *p = &WT_PAYS[(w - 1) >> 1];
+            return ((w - 1) & 1) ? p->homme.nom : p->femme.nom;
+        }
     }
     return NOMS[perso_courant(e)];
 }
@@ -471,20 +491,19 @@ void jeu_demarrer(const OptionsJeu *o)
             J.equipes[0][0] = FANNY;
             J.equipes[1][0] = o->adversaire;
         }
-        if (o->en_ligne) {
-            u8 p0 = (u8)(o->perso_j1 % NB_PERSOS);
-            u8 p1 = (u8)(o->perso_j2 % NB_PERSOS);
-            J.equipes[0][0] = p0;
-            J.equipes[0][1] = (u8)((p0 + 1) % NB_PERSOS);
-            J.equipes[0][2] = (u8)((p0 + 2) % NB_PERSOS);
-            J.equipes[1][0] = p1;
-            J.equipes[1][1] = (u8)((p1 + 1) % NB_PERSOS);
-            J.equipes[1][2] = (u8)((p1 + 2) % NB_PERSOS);
+        if (o->compo) {                             /* partie libre, en ligne : joueur par joueur */
+            u8 wt6[6];
+            for (e = 0; e < 2; e++)
+                for (k = 0; k < 3; k++) {
+                    J.equipes[e][k] = (u8)(o->compo_perso[e][k] % NB_PERSOS);
+                    wt6[e * 3 + k] = o->compo_wt[e][k] <= WT_NB_PAYS * 2 ? o->compo_wt[e][k] : 0;
+                }
             if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {
-                web_wt_set((int)(o->wt_pays - 1), (int)o->wt_adv_mode, (int)p1);
+                web_wt_set((int)(o->wt_pays - 1), (int)o->wt_adv_mode, (int)J.equipes[1][0]);
             } else {
                 web_wt_set(-1, 0, 0);
             }
+            web_compo_set(wt6);
         } else if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {
             const WtPays *p = &WT_PAYS[o->wt_pays - 1];
             J.equipes[0][0] = FANNY;
@@ -501,6 +520,7 @@ void jeu_demarrer(const OptionsJeu *o)
         } else {
             web_wt_set(-1, 0, 0);
         }
+        if (!o->compo) web_compo_set(0);
         if (o->mode == MODE_2J && o->challenger) {  /* challenger : il prend l'adversaire de Fanny */
             J.equipes[0][0] = FANNY;
             J.equipes[1][0] = (u8)(o->challenger - 1);
@@ -731,9 +751,9 @@ static void lancer(fx puissance, fx ecart)
     {
         fx m;
         u8 is_tir = (u8)(c.lancer == LANCER_FER || c.lancer == LANCER_RAFLE);
-        if (J.opt.en_ligne) {
-            u8 wtid = J.equipe == 0 ? J.opt.wt_j1 : J.opt.wt_j2;
-            if (wtid >= 1 && wtid <= WT_NB_PAYS * 2) {
+        if (J.opt.compo) {
+            u8 wtid = membre_wt(J.equipe, joueur_courant(&J.mene, (Formation)J.opt.formation, J.equipe));
+            if (wtid) {
                 const WtPays *p = &WT_PAYS[(wtid - 1) >> 1];
                 const WtJoueur *wj = ((wtid - 1) & 1) ? &p->homme : &p->femme;
                 m = (fx)(((int32_t)(is_tir ? wj->tr : wj->pt) * FX_UN) / 100);
@@ -1919,9 +1939,10 @@ static void dessiner(void)
                    : EQUIPIERS[e][joueur_courant(&J.mene, (Formation)J.opt.formation, e)];
         u8 pose = (J.etat == E_VOL || J.etat == E_ARRET || J.etat == E_RALENTI) ? J.pose : POSE_ATTENTE;
         u8 wt_tag = 0;
-        if (J.opt.en_ligne) {
-            if (e == 0 && J.opt.wt_j1 > 0) wt_tag = 128;
-            else if (e == 1 && J.opt.wt_j2 > 0) wt_tag = 144;
+        if (J.opt.compo) {
+            wt_tag = membre_tag(e, (J.etat == E_VOL || J.etat == E_ARRET || J.etat == E_RALENTI)
+                                   ? J.lanceur_slot
+                                   : joueur_courant(&J.mene, (Formation)J.opt.formation, e));
         } else if (J.opt.wt_pays >= 1 && e == 1) {
             u8 slot = J.opt.wt_adv_mode == 1 ? 1
                       : (J.opt.wt_adv_mode == 2
@@ -1950,11 +1971,9 @@ static void dessiner(void)
             dy = t < 12 ? (s16)(t / 3) : 4;
             af = t < 20 ? (u8)(t / 4) : (u8)((((t - 20) / 18) & 1) ? 4 : 5);
         }
-        if (J.opt.en_ligne) {
-            if (J.reac_eq == 0 && J.opt.wt_j1 > 0) wt_off1 = 128;
-            else if (J.reac_eq == 1 && J.opt.wt_j2 > 0) wt_off1 = 144;
-            if (J.reac2_eq == 0 && J.opt.wt_j1 > 0) wt_off2 = 128;
-            else if (J.reac2_eq == 1 && J.opt.wt_j2 > 0) wt_off2 = 144;
+        if (J.opt.compo) {
+            wt_off1 = membre_tag(J.reac_eq, J.reac_slot);
+            wt_off2 = membre_tag(J.reac2_eq, 0);
         } else if (J.opt.wt_pays >= 1) {
             u8 slot_wt = J.opt.wt_adv_mode == 1 ? 1 : (J.opt.wt_adv_mode == 2 ? (J.reac_slot ? 1 : 0) : 0);
             if (J.reac_eq == 1) wt_off1 = slot_wt ? 144 : 128;

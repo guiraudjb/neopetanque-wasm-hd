@@ -397,6 +397,18 @@
   let wtAbordsImg = null;
   let wtSheetFImg = null;
   let wtSheetMImg = null;
+
+  // Équipes composées (partie libre, en ligne) : 6 emplacements de planches World Tour,
+  // emplacement e*3+k (équipe e, membre k). Tag de sprite 128 + 16 * emplacement.
+  const COMPO_SLOTS = 6;
+  const compoState = {
+    active: false,
+    ids: new Array(COMPO_SLOTS).fill(0),
+    imgs: new Array(COMPO_SLOTS).fill(null),
+    ready: new Array(COMPO_SLOTS).fill(false),
+    req: 0,
+  };
+  const glCompoIdx = new Array(COMPO_SLOTS).fill(-1);
   let wtPortraitCanvas = null;
   const wtImgCache = new Map();       // LRU max 8 entrées (4 pays decor+abords)
   const wtAnthemCache = new Map();    // LRU max 4 hymnes décodés
@@ -412,9 +424,6 @@
     portraitReady: false,
     sheetFReady: false,
     sheetMReady: false,
-    onlineCustom: false,
-    onlineUrl0: '',
-    onlineUrl1: '',
   };
 
   function isIntroDef(def) {
@@ -663,28 +672,59 @@
     }
   }
 
-  window.__neoSetOnlineSheets = (url0, url1) => {
-    wtState.onlineUrl0 = url0 || '';
-    wtState.onlineUrl1 = url1 || '';
-    wtState.onlineCustom = !!(wtState.onlineUrl0 || wtState.onlineUrl1);
-    wtState.sheetFReady = false;
-    wtState.sheetMReady = false;
-    if (wtState.onlineUrl0) {
-      loadImage(wtState.onlineUrl0, 0).then((img) => {
-        if (wtState.onlineUrl0 !== url0) return;
-        wtSheetFImg = img;
-        glUpdateDynamicTex(glWtSheetFIdx, img);
-        wtState.sheetFReady = true;
-      }).catch(() => {});
+  function compoSheetUrl(id) {
+    if (!id || !wtManifest || !wtManifest.countries) return '';
+    const pays = (id - 1) >> 1;
+    const male = (id - 1) & 1;
+    const c = wtManifest.countries[pays];
+    if (!c || !((c.ps || 0) & (male ? 2 : 1))) return '';
+    return `assets/wt/persos/${String(pays + 1).padStart(3, '0')}_${c.s}_${male ? 'm' : 'f'}.webp?v=${MUSIC_VER}`;
+  }
+
+  function compoLoadSlots() {
+    const req = compoState.req;
+    for (let i = 0; i < COMPO_SLOTS; i++) {
+      const id = compoState.ids[i];
+      if (!id || compoState.ready[i]) continue;
+      const url = compoSheetUrl(id);
+      if (!url) continue;
+      const key = `compo_${id}`;
+      const apply = (img) => {
+        if (req !== compoState.req || compoState.ids[i] !== id) return;
+        compoState.imgs[i] = img;
+        glUpdateDynamicTex(glCompoIdx[i], img);
+        compoState.ready[i] = true;
+      };
+      if (wtImgCache.has(key)) apply(wtImgCache.get(key));
+      else loadImage(url, 0).then((img) => { wtCachePut(key, img); apply(img); }).catch(() => {});
     }
-    if (wtState.onlineUrl1) {
-      loadImage(wtState.onlineUrl1, 0).then((img) => {
-        if (wtState.onlineUrl1 !== url1) return;
-        wtSheetMImg = img;
-        glUpdateDynamicTex(glWtSheetMIdx, img);
-        wtState.sheetMReady = true;
-      }).catch(() => {});
+  }
+
+  // Texture GL de l'emplacement, envoyée au GPU à la demande (planche reçue avant l'init WebGL).
+  function compoTex(sl) {
+    if (!compoState.ready[sl] || glCompoIdx[sl] < 0) return -1;
+    if (glTexW[glCompoIdx[sl]] <= 1 && compoState.imgs[sl]) glUpdateDynamicTex(glCompoIdx[sl], compoState.imgs[sl]);
+    return glTexW[glCompoIdx[sl]] > 1 ? glCompoIdx[sl] : -1;
+  }
+
+  // Appelé par le moteur (web_compo_set) : ids[6] = joueur World Tour de chaque emplacement (0 = légende).
+  window.__neoSetCompo = (ids) => {
+    compoState.req++;
+    if (!ids) {
+      compoState.active = false;
+      compoState.ids.fill(0);
+      compoState.ready.fill(false);
+      return;
     }
+    for (let i = 0; i < COMPO_SLOTS; i++) {
+      const id = (ids[i] | 0) > 0 && (ids[i] | 0) <= 230 ? ids[i] | 0 : 0;
+      if (compoState.ids[i] !== id) {
+        compoState.ids[i] = id;
+        compoState.ready[i] = false;
+      }
+    }
+    compoState.active = compoState.ids.some((x) => x > 0);
+    compoLoadSlots();
   };
 
   window.__neoSetWorldTour = (pays, advMode, advArch) => {
@@ -695,10 +735,8 @@
       wtState.decorReady = false;
       wtState.abordsReady = false;
       wtState.portraitReady = false;
-      if (!wtState.onlineCustom) {
-        wtState.sheetFReady = false;
-        wtState.sheetMReady = false;
-      }
+      wtState.sheetFReady = false;
+      wtState.sheetMReady = false;
       return;
     }
     const c = wtManifest.countries[pays];
@@ -706,15 +744,13 @@
     wtState.pays = pays;
     wtState.advMode = advMode;
     wtState.advArch = advArch;
-    if (!wtState.onlineCustom) renderWtPortraitCard(c, advMode);
+    renderWtPortraitCard(c, advMode);
 
     if (!sameCountry) {
       wtState.decorReady = false;
       wtState.abordsReady = false;
-      if (!wtState.onlineCustom) {
-        wtState.sheetFReady = false;
-        wtState.sheetMReady = false;
-      }
+      wtState.sheetFReady = false;
+      wtState.sheetMReady = false;
     }
 
     const num = String(pays + 1).padStart(3, '0');
@@ -758,13 +794,13 @@
     }
 
     const psMask = c.ps || 0;
-    if (!wtState.onlineCustom && (psMask & 1) && !wtState.sheetFReady) {
+    if ((psMask & 1) && !wtState.sheetFReady) {
       const sfKey = `pf_${num}_${c.s}`;
       const sfUrl = `assets/wt/persos/${num}_${c.s}_f.webp?v=${MUSIC_VER}`;
       if (wtImgCache.has(sfKey)) applySheetF(wtImgCache.get(sfKey));
       else loadImage(sfUrl, 0).then((img) => { wtCachePut(sfKey, img); applySheetF(img); }).catch(() => {});
     }
-    if (!wtState.onlineCustom && (psMask & 2) && !wtState.sheetMReady && advMode >= 1) {
+    if ((psMask & 2) && !wtState.sheetMReady && advMode >= 1) {
       const smKey = `pm_${num}_${c.s}`;
       const smUrl = `assets/wt/persos/${num}_${c.s}_m.webp?v=${MUSIC_VER}`;
       if (wtImgCache.has(smKey)) applySheetM(wtImgCache.get(smKey));
@@ -1297,6 +1333,7 @@
       glCurTex = -1;
       let shineBox = null;
       let wtPortSlot = 0;
+      const compoPort = [0, 0];
 
       for (let i = 0; i < sprCount; i++) {
         const off = sprBase + i * SPR_CMD_BYTES;
@@ -1327,26 +1364,41 @@
                      slot * 0.25, 0, (slot + 1) * 0.25, 1);
         }
 
-        // Surcharges dynamiques World Tour & En Ligne (décor 16:9, abords, spritesheets Wan 2.2)
-        if (wtState.pays >= 0 || wtState.onlineCustom) {
-          if (wtState.pays >= 0 && WT_DECOR_SET.has(def) && wtState.decorReady && glWtDecorIdx >= 0) {
-            glPushQuad(glWtDecorIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
-            continue;
-          }
-          if (wtState.pays >= 0 && WT_ABORDS_SET.has(def) && wtState.abordsReady && glWtAbordsIdx >= 0) {
-            glPushQuad(glWtAbordsIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
-            continue;
-          }
-          if (wtState.onlineCustom && portraitSet.has(def) && angle >= 1 && angle <= 4) {
-            const isT1 = angle >= 3;
-            const shReady = isT1 ? wtState.sheetMReady : wtState.sheetFReady;
-            const shTex = isT1 ? glWtSheetMIdx : glWtSheetFIdx;
-            if (shReady && shTex >= 0) {
-              glPushQuad(shTex, dx, dy, dx + dw, dy + dh, 0, 0, 240 / WT_SHEET_W, 240 / WT_SHEET_H);
+        // Équipes composées : portraits HUD (ordre de dessin = membre) et sprites taggés 128 + 16 * emplacement
+        if (compoState.active) {
+          if (portraitSet.has(def) && angle >= 1 && angle <= 4) {
+            const team = angle >= 3 ? 1 : 0;
+            const sl = team * 3 + Math.min(2, compoPort[team]++);
+            const tx = compoTex(sl);
+            if (tx >= 0) {
+              glPushQuad(tx, dx, dy, dx + dw, dy + dh, 0, 0, 240 / WT_SHEET_W, 240 / WT_SHEET_H);
+              continue;
+            }
+          } else if (angle >= 128) {
+            const sl = (angle - 128) >> 4;
+            const cell = sl < COMPO_SLOTS ? wtSheetCell(def, angle) : null;
+            const tx = cell ? compoTex(sl) : -1;
+            if (tx >= 0) {
+              let u0 = cell[0] / WT_SHEET_W, u1 = (cell[0] + cell[2]) / WT_SHEET_W;
+              const v0 = cell[1] / WT_SHEET_H, v1 = (cell[1] + cell[3]) / WT_SHEET_H;
+              if (miroir) { const tmp = u0; u0 = u1; u1 = tmp; }
+              glPushQuad(tx, dx, dy, dx + dw, dy + dh, u0, v0, u1, v1);
               continue;
             }
           }
-          if (!wtState.onlineCustom && portraitSet.has(def) && (angle === 3 || angle === 4)) {
+        }
+
+        // Surcharges dynamiques World Tour (décor 16:9, abords sans couture, spritesheet perso Wan 2.2 / avatar)
+        if (wtState.pays >= 0) {
+          if (WT_DECOR_SET.has(def) && wtState.decorReady && glWtDecorIdx >= 0) {
+            glPushQuad(glWtDecorIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
+            continue;
+          }
+          if (WT_ABORDS_SET.has(def) && wtState.abordsReady && glWtAbordsIdx >= 0) {
+            glPushQuad(glWtAbordsIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
+            continue;
+          }
+          if (!compoState.active && portraitSet.has(def) && (angle === 3 || angle === 4)) {
             const slotIdx = wtPortSlot++;
             const useMale = (wtState.advMode === 1) || (wtState.advMode === 2 && slotIdx === 1);
             const shReady = useMale ? wtState.sheetMReady : wtState.sheetFReady;
@@ -1360,10 +1412,10 @@
               continue;
             }
           }
-          if (angle >= 128) {
+          if (!compoState.active && angle >= 128) {
             const cell = wtSheetCell(def, angle);
             if (cell) {
-              const useMale = (angle >= 144) || (!wtState.onlineCustom && angle === 128 && wtState.advMode === 1 && isIntroDef(def));
+              const useMale = (angle >= 144) || (angle === 128 && wtState.advMode === 1 && isIntroDef(def));
               const shReady = useMale ? wtState.sheetMReady : wtState.sheetFReady;
               const shTex = useMale ? glWtSheetMIdx : glWtSheetFIdx;
               if (shReady && shTex >= 0) {
@@ -1451,6 +1503,7 @@
       ctx.fillStyle = lastBgCss;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       let wtPortSlot = 0;
+      const compoPort = [0, 0];
 
       for (let i = 0; i < sprCount; i++) {
         const off = sprBase + i * SPR_CMD_BYTES;
@@ -1484,24 +1537,41 @@
           ctx.drawImage(fc, slot * 128, 0, 128, 128, dx - padF, dy - padF, dw + padF * 2, dh + padF * 2);
         }
 
-        if (wtState.pays >= 0 || wtState.onlineCustom) {
-          if (wtState.pays >= 0 && WT_DECOR_SET.has(def) && wtState.decorReady && wtDecorImg) {
-            ctx.drawImage(wtDecorImg, 0, dy, CANVAS_W, dh);
-            continue;
-          }
-          if (wtState.pays >= 0 && WT_ABORDS_SET.has(def) && wtState.abordsReady && wtAbordsImg) {
-            ctx.drawImage(wtAbordsImg, 0, dy, CANVAS_W, dh);
-            continue;
-          }
-          if (wtState.onlineCustom && portraitSet.has(def) && angle >= 1 && angle <= 4) {
-            const isT1 = angle >= 3;
-            const shImg = isT1 ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
+        if (compoState.active) {
+          if (portraitSet.has(def) && angle >= 1 && angle <= 4) {
+            const team = angle >= 3 ? 1 : 0;
+            const sl = team * 3 + Math.min(2, compoPort[team]++);
+            if (compoState.ready[sl] && compoState.imgs[sl]) {
+              ctx.drawImage(compoState.imgs[sl], 0, 0, 240, 240, dx, dy, dw, dh);
+              continue;
+            }
+          } else if (angle >= 128) {
+            const sl = (angle - 128) >> 4;
+            const cell = sl < COMPO_SLOTS ? wtSheetCell(def, angle) : null;
+            const shImg = cell && compoState.ready[sl] ? compoState.imgs[sl] : null;
             if (shImg) {
-              ctx.drawImage(shImg, 0, 0, 240, 240, dx, dy, dw, dh);
+              if (miroir) {
+                ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
+                ctx.drawImage(shImg, cell[0], cell[1], cell[2], cell[3], 0, 0, dw, dh);
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+              } else {
+                ctx.drawImage(shImg, cell[0], cell[1], cell[2], cell[3], dx, dy, dw, dh);
+              }
               continue;
             }
           }
-          if (!wtState.onlineCustom && portraitSet.has(def) && (angle === 3 || angle === 4)) {
+        }
+
+        if (wtState.pays >= 0) {
+          if (WT_DECOR_SET.has(def) && wtState.decorReady && wtDecorImg) {
+            ctx.drawImage(wtDecorImg, 0, dy, CANVAS_W, dh);
+            continue;
+          }
+          if (WT_ABORDS_SET.has(def) && wtState.abordsReady && wtAbordsImg) {
+            ctx.drawImage(wtAbordsImg, 0, dy, CANVAS_W, dh);
+            continue;
+          }
+          if (!compoState.active && portraitSet.has(def) && (angle === 3 || angle === 4)) {
             const slotIdx = wtPortSlot++;
             const useMale = (wtState.advMode === 1) || (wtState.advMode === 2 && slotIdx === 1);
             const shImg = useMale ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
@@ -1514,10 +1584,10 @@
               continue;
             }
           }
-          if (angle >= 128) {
+          if (!compoState.active && angle >= 128) {
             const cell = wtSheetCell(def, angle);
             if (cell) {
-              const useMale = (angle >= 144) || (!wtState.onlineCustom && angle === 128 && wtState.advMode === 1 && isIntroDef(def));
+              const useMale = (angle >= 144) || (angle === 128 && wtState.advMode === 1 && isIntroDef(def));
               const shImg = useMale ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
               if (shImg) {
                 if (miroir) {
@@ -1749,6 +1819,7 @@
     _gpOutCombo = !!(bt[4] && bt[4].pressed && bt[5] && bt[5].pressed);
   }
 
+  let padLobbyLock = false;
   function updateGamepadState() {
     let gp1 = 0, gp2 = 0, st = 0, combo = false;
     let count = 0;
@@ -1809,6 +1880,18 @@
       if (!hudHideTimer && !arcadeRoot.classList.contains('hud-hidden')) {
         showHudTemporarily();
       }
+    }
+
+    // Lobby en ligne ouvert : la manette pilote le lobby (pas le jeu derrière). À la fermeture,
+    // le jeu ne reçoit rien tant que les boutons ne sont pas relâchés (pas de B fantôme).
+    if (window.__neoOnlineModalOpen && typeof window.__neoOnlinePad === 'function') {
+      window.__neoOnlinePad((gp1 | gp2) & 0xff, st & 0xff);
+      padLobbyLock = true;
+      return 0;
+    }
+    if (padLobbyLock) {
+      if (gp1 | gp2 | st) return 0;
+      padLobbyLock = false;
     }
 
     const p1 = keyP1 | touchStick | touchBtns | gp1;
@@ -2075,6 +2158,7 @@
       const manifest = await manifestRes.json();
       if (musRes.ok) musiquesData = await musRes.json();
       if (wtRes && wtRes.ok) wtManifest = await wtRes.json();
+      if (compoState.active) compoLoadSlots();
 
       Module = mod;
       hdSprites = manifest.sprites;
@@ -2131,6 +2215,10 @@
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
         glWtSheetMIdx = glTextures.length;
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        for (let ci = 0; ci < COMPO_SLOTS; ci++) {
+          glCompoIdx[ci] = glTextures.length;
+          glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        }
         hdAtlases = [];
       } else {
         buildHudFrameCanvas();

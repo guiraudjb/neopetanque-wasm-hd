@@ -11,19 +11,12 @@
 #include "prefs.h"
 #include "menu.h"
 #include "net.h"
+#include "world_tour.h"
 
 #define HW_MENU_SPR HW_MONDE
 
 static const char *const FORMATIONS[3] = { "TETE-A-TETE", "DOUBLETTE  ", "TRIPLETTE  " };
 static const char *const NIVEAUX[4]    = { "DEBUTANT   ", "AMATEUR    ", "CONFIRME   ", "CHAMPION   " };
-static const char *const EQUIPES[NB_PERSOS] = {
-    "FANNY  (TIREUSE) ",
-    "MARIUS (POINTEUR)",
-    "KADER  (TIREUR)  ",
-    "LUCIEN (POINTEUR)",
-    "AMINA  (DAKAR)   ",
-    "MEI    (BANGKOK) ",
-};
 static const char *const DIFFS[NB_DIFFICULTES] = { "FACILE     ", "NORMAL     ", "DIFFICILE  ", "TRES DUR   " };
 static const char *const FORMATS[NB_FORMATS] = { "13 POINTS  ", "11 POINTS  ", "5 MENES    " };
 static const char *const NOMS_EPREUVES[NB_EPREUVES] = { "TIR DE PRECISION ", "TIR SUR LA SOUCHE", "TIR DE L'OEUF    " };
@@ -427,10 +420,193 @@ static void libre_appliquer_format(OptionsJeu *opt, u8 fmt)
     }
 }
 
+/* ---------------------------------------------------------------- Composition des équipes */
+
+static const char *const NOMS_LEGENDES[NB_PERSOS] = { "FANNY", "MARIUS", "KADER", "LUCIEN", "AMINA", "MEI" };
+static const u16 PORTRAITS_COMPO[NB_PERSOS] = {
+    SPR_PORTRAIT_FANNY, SPR_PORTRAIT_MARIUS, SPR_PORTRAIT_KADER,
+    SPR_PORTRAIT_LUCIEN, SPR_PORTRAIT_AMINA, SPR_PORTRAIT_MEI,
+};
+
+/* Effectif disponible : les 6 légendes, puis les joueurs World Tour débloqués
+   (pays battus, dans l'ordre de progression). */
+static u8 effectif_perso[NB_PERSOS + 230];
+static u8 effectif_wt[NB_PERSOS + 230];
+static u8 compo_prete;
+
+static char *ajouter(char *q, const char *t)
+{
+    while (*t) *q++ = *t++;
+    *q = 0;
+    return q;
+}
+
+static u16 effectif_construire(void)
+{
+    u16 n = 0;
+    u8 r;
+    for (r = 0; r < NB_PERSOS; r++) { effectif_perso[n] = r; effectif_wt[n] = 0; n++; }
+    for (r = 0; r < WT_NB_PAYS; r++) {
+        u8 pid = world_tour_pays_rang(r);
+        if (!world_tour_pays_battu(pid)) continue;
+        effectif_perso[n] = (u8)(WT_PAYS[pid].femme.archetype % NB_PERSOS); effectif_wt[n] = (u8)(pid * 2 + 1); n++;
+        effectif_perso[n] = (u8)(WT_PAYS[pid].homme.archetype % NB_PERSOS); effectif_wt[n] = (u8)(pid * 2 + 2); n++;
+    }
+    return n;
+}
+
+static void compo_depuis_distribution(OptionsJeu *opt)
+{
+    u8 e, k;
+    for (e = 0; e < 2; e++)
+        for (k = 0; k < 3; k++) {
+            opt->compo_perso[e][k] = jeu_equipier(opt->distribution, e, k);
+            opt->compo_wt[e][k] = 0;
+        }
+}
+
+/* Première ouverture : composition de la distribution ; ensuite, un joueur World Tour qui ne
+   serait plus débloqué (progression effacée) redevient une légende. */
+static void compo_preparer(OptionsJeu *opt)
+{
+    u8 e, k;
+    if (!compo_prete) { compo_depuis_distribution(opt); compo_prete = 1; }
+    for (e = 0; e < 2; e++)
+        for (k = 0; k < 3; k++) {
+            opt->compo_perso[e][k] %= NB_PERSOS;
+            if (opt->compo_wt[e][k] && !world_tour_joueur_debloque(opt->compo_wt[e][k]))
+                opt->compo_wt[e][k] = 0;
+        }
+}
+
+static const char *compo_nom(u8 perso, u8 wt)
+{
+    const WtJoueur *j = world_tour_joueur(wt);
+    return j ? j->nom : NOMS_LEGENDES[perso % NB_PERSOS];
+}
+
+static void compo_envoyer_planches(const OptionsJeu *opt)
+{
+    u8 wt6[6], e, k;
+    for (e = 0; e < 2; e++)
+        for (k = 0; k < 3; k++) wt6[e * 3 + k] = opt->compo_wt[e][k];
+    web_compo_set(wt6);
+}
+
+static u16 compo_indice(u16 n, u8 perso, u8 wt)
+{
+    u16 i;
+    for (i = 0; i < n; i++)
+        if (effectif_wt[i] == wt && (wt || effectif_perso[i] == perso)) return i;
+    return 0;
+}
+
+static u8 etoiles_nb(u8 v) { return v <= 78 ? 5 : v <= 92 ? 4 : v <= 108 ? 3 : 2; }
+
+static void compo_dessiner(const OptionsJeu *opt, u8 ligne, u8 nb, u16 n_eff)
+{
+    static const char *const ETOILES[6] = { "-----", "*----", "**---", "***--", "****-", "*****" };
+    static const char *const STYLES_LEG[NB_PERSOS] = {
+        "LEGENDE - TIREUSE", "LEGENDE - POINTEUR", "LEGENDE - TIREUR",
+        "LEGENDE - POINTEUR", "LEGENDE - TIREUSE", "LEGENDE - CHAMPIONNE"
+    };
+    u8 i, y = 7;
+    char buf[48], *q;
+
+    ihm_effacer();
+    video_masquer(HW_MONDE, HW_MAX);
+    ihm_centre(2, PAL_JAUNE, "=== COMPOSITION DES EQUIPES ===");
+    q = ajouter(buf, "JOUEURS DEBLOQUES : ");
+    q = ihm_entier(q, (int32_t)n_eff, 1);
+    ajouter(q, "/236");
+    ihm_centre(4, PAL_BLEU, buf);
+
+    for (i = 0; i < 2 * nb; i++) {
+        u8 ee = (u8)(i / nb), kk = (u8)(i % nb), l = 0;
+        u8 w = opt->compo_wt[ee][kk];
+        const char *t = compo_nom(opt->compo_perso[ee][kk], w);
+        q = ajouter(buf, ee ? "ROUGE " : "BLEU  ");
+        *q++ = (char)('1' + kk);
+        q = ajouter(q, " < ");
+        while (*t && l < 12) { *q++ = *t++; l++; }
+        while (l < 12) { *q++ = ' '; l++; }
+        *q++ = ' ';
+        q = ajouter(q, world_tour_joueur(w) ? WT_PAYS[(w - 1) >> 1].iso : "LEG");
+        ajouter(q, " >");
+        ihm_texte(2, y, i == ligne ? PAL_JAUNE : (ee ? PAL_ROUGE : PAL_BLANC), buf);
+        y = (u8)(y + 2);
+        if (kk == nb - 1) y = (u8)(y + 1);
+    }
+    ihm_centre((u8)(y + 1), ligne == 2 * nb ? PAL_JAUNE : PAL_BLANC,
+               ligne == 2 * nb ? "> VALIDER <" : "  VALIDER  ");
+
+    if (ligne < 2 * nb) {
+        /* Fiche du joueur sélectionné et son portrait (planche World Tour de son emplacement). */
+        u8 e = (u8)(ligne / nb), k = (u8)(ligne % nb);
+        u8 perso = opt->compo_perso[e][k], wt = opt->compo_wt[e][k];
+        const WtJoueur *j = world_tour_joueur(wt);
+        if (j) {
+            q = ajouter(buf, world_tour_style(wt));
+            q = ajouter(q, "  PT:");
+            q = ajouter(q, ETOILES[etoiles_nb(j->pt)]);
+            q = ajouter(q, " TR:");
+            ajouter(q, ETOILES[etoiles_nb(j->tr)]);
+            ihm_centre(22, PAL_BLANC, buf);
+            ihm_centre(23, PAL_BLEU, WT_PAYS[(wt - 1) >> 1].nom);
+        } else {
+            ihm_centre(22, PAL_BLANC, STYLES_LEG[perso % NB_PERSOS]);
+        }
+        video_angle(wt ? (u8)(128 + 16 * (e * 3 + k)) : 0);
+        video_sprite(HW_MENU_SPR, PORTRAITS_COMPO[perso % NB_PERSOS], 262, 40, 112);
+        video_angle(0);
+    }
+    ihm_centre(25, PAL_BLEU, "<>:JOUEUR   A:VALIDER   B:RETOUR");
+    ihm_centre(27, PAL_BLANC, "WORLD TOUR : CHAQUE PAYS BATTU = 2 JOUEURS");
+}
+
+/* Écran de composition : chaque membre des deux équipes parmi l'effectif débloqué. */
+static void compo_editer(OptionsJeu *opt, u8 manette_j2)
+{
+    u8 nb = (u8)(opt->formation % 3 + 1);
+    u8 ligne = 0;
+    u16 n_eff = effectif_construire();
+
+    compo_preparer(opt);
+    compo_envoyer_planches(opt);
+    compo_dessiner(opt, ligne, nb, n_eff);
+    attendre_image();
+    for (;;) {
+        u8 c = lire_front(manette_j2);
+        u8 rep = manette_j2 ? bios_p2repeat : (u8)(bios_p1repeat | bios_p2repeat);
+        u8 st = bios_statchange;
+        u8 maj = 0;
+        if (c & CNT_B) { son_jouer(SND_BIP); break; }
+        if (c & CNT_UP)   { ligne = ligne == 0 ? (u8)(2 * nb) : (u8)(ligne - 1); maj = 1; }
+        if (c & CNT_DOWN) { ligne = ligne == 2 * nb ? 0 : (u8)(ligne + 1); maj = 1; }
+        if (ligne < 2 * nb && ((c | rep) & (CNT_LEFT | CNT_RIGHT))) {
+            u8 e = (u8)(ligne / nb), k = (u8)(ligne % nb);
+            u16 i = compo_indice(n_eff, opt->compo_perso[e][k], opt->compo_wt[e][k]);
+            i = ((c | rep) & CNT_RIGHT) ? (u16)((i + 1) % n_eff) : (u16)((i + n_eff - 1) % n_eff);
+            opt->compo_perso[e][k] = effectif_perso[i];
+            opt->compo_wt[e][k] = effectif_wt[i];
+            compo_envoyer_planches(opt);
+            maj = 1;
+        }
+        if ((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) {
+            if (ligne == 2 * nb || (st & (CNT_START1 | CNT_START2))) { son_jouer(SND_VALIDE); break; }
+            ligne = (u8)(2 * nb);
+            maj = 1;
+        }
+        if (maj) { son_jouer(SND_BIP); compo_dessiner(opt, ligne, nb, n_eff); }
+        attendre_image();
+    }
+    vider_ecran_menu();
+}
+
 static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
 {
     static const char *const LIB[7] = {
-        "ADVERSAIRE", "FORMATION", "EQUIPE", "TERRAIN", "NIVEAU CPU", "FORMAT", "LANCER"
+        "ADVERSAIRE", "FORMATION", "JOUEURS", "TERRAIN", "NIVEAU CPU", "FORMAT", "LANCER"
     };
     static const u16 PORTRAITS_LIBRE[NB_PERSOS] = {
         SPR_PORTRAIT_FANNY, SPR_PORTRAIT_MARIUS, SPR_PORTRAIT_KADER,
@@ -443,8 +619,10 @@ static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
     ihm_effacer();
     video_masquer(HW_MONDE, HW_MAX);
     ihm_centre(3, PAL_JAUNE, mvs_2j ? "=== MATCH 2 JOUEURS ===" : "=== PARTIE LIBRE ===");
-    /* Portrait du capitaine de l'équipe Bleue (distribution choisie). */
-    video_sprite(HW_MENU_SPR, PORTRAITS_LIBRE[opt->distribution % NB_PERSOS], 256, 36, 112);
+    /* Portrait du capitaine de l'équipe Bleue (composition choisie). */
+    video_angle(opt->compo_wt[0][0] ? 128 : 0);
+    video_sprite(HW_MENU_SPR, PORTRAITS_LIBRE[opt->compo_perso[0][0] % NB_PERSOS], 256, 36, 112);
+    video_angle(0);
 
     for (i = 0; i < 7; i++) {
         u8 pal = i == ligne ? PAL_JAUNE : PAL_BLANC;
@@ -459,7 +637,19 @@ static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
         switch (i) {
         case 0: ihm_texte(17, y, pal, deux_j ? "2 JOUEURS        " : "1J VS CPU        "); break;
         case 1: ihm_texte(17, y, pal, FORMATIONS[opt->formation % 3]); break;
-        case 2: ihm_texte(17, y, pal, EQUIPES[opt->distribution % NB_PERSOS]); break;
+        case 2: {                           /* capitaines « LENA/MEI » ; A : composer */
+            char b[20], *q = b;
+            const char *t = compo_nom(opt->compo_perso[0][0], opt->compo_wt[0][0]);
+            u8 l = 0;
+            while (*t && l < 8) { *q++ = *t++; l++; }
+            *q++ = '/';
+            t = compo_nom(opt->compo_perso[1][0], opt->compo_wt[1][0]);
+            while (*t && q < b + 17) *q++ = *t++;
+            while (q < b + 17) *q++ = ' ';
+            *q = 0;
+            ihm_texte(17, y, pal, b);
+            break;
+        }
         case 3: ihm_texte(17, y, pal, TERRAINS[opt->terrain % NB_TERRAINS].nom); break;
         case 4: ihm_texte(17, y, pal, NIVEAUX[opt->niveau & 3]); break;
         case 5: ihm_texte(17, y, pal, FORMATS[fmt]); break;
@@ -467,7 +657,8 @@ static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
         ihm_texte(35, y, pal, ">");
         y += 2;
     }
-    ihm_centre(25, PAL_BLEU, "A OU START:LANCER   B:RETOUR");
+    ihm_centre(25, PAL_BLEU, ligne == 2 ? "A:COMPOSER  <>:PRESELECTION  B:RETOUR"
+                                         : "A OU START:LANCER   B:RETOUR");
 }
 
 static u8 libre_sauter(u8 ligne, int sens, u8 mvs_2j, u8 deux_j)
@@ -496,6 +687,8 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
     if (!arcade && p->chrono == CHRONO_20S) opt->vif = 1;
 
     ligne = libre_sauter(0, 1, mvs_2j, opt->mode == MODE_2J);
+    compo_preparer(opt);
+    compo_envoyer_planches(opt);
     scene_decor(opt->terrain);
     libre_dessiner(opt, ligne, mvs_2j);
     attendre_image();
@@ -509,6 +702,7 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
         if (c & CNT_B) {
             son_jouer(SND_BIP);
             vider_ecran_menu();
+            web_compo_set(0);
             return 0;
         }
         if (c & CNT_UP) {
@@ -528,8 +722,10 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
             case 1:
                 opt->formation = (u8)((opt->formation + 3 + sens) % 3);
                 break;
-            case 2:
+            case 2:                         /* présélection : composition de la distribution */
                 opt->distribution = (u8)((opt->distribution + NB_PERSOS + sens) % NB_PERSOS);
+                compo_depuis_distribution(opt);
+                compo_envoyer_planches(opt);
                 break;
             case 3:
                 opt->terrain = (u8)((opt->terrain + NB_TERRAINS + sens) % NB_TERRAINS);
@@ -548,6 +744,14 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
             son_jouer(SND_BIP);
             libre_dessiner(opt, ligne, mvs_2j);
         } else if ((c & CNT_A) || (!arcade && (st & (CNT_START1 | CNT_START2))) || (arcade && (c & CNT_A))) {
+            if (ligne == 2 && (c & CNT_A) && !(st & (CNT_START1 | CNT_START2))) {
+                son_jouer(SND_VALIDE);
+                compo_editer(opt, manette_j2);
+                scene_decor(opt->terrain);
+                libre_dessiner(opt, ligne, mvs_2j);
+                attendre_image();
+                continue;
+            }
             if (ligne == 6 || (st & (CNT_START1 | CNT_START2))) {
                 son_jouer(SND_VALIDE);
                 if (graine_out) *graine_out = t * 2654435761u + 13;

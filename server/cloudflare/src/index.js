@@ -17,10 +17,19 @@ function cleanName(raw, fallback = 'JOUEUR') {
   return s || fallback;
 }
 
+function cleanMember(m) {
+  return {
+    canon: Math.max(0, Math.min(5, Number(m && m.canon) | 0)),
+    wt: Math.max(0, Math.min(230, Number(m && m.wt) | 0)),
+  };
+}
+
+// Joueur choisi : capitaine (canon, wt) + équipe complète (membres, 3 au plus : doublette, triplette).
 function cleanPlayer(p = {}) {
-  const canon = Math.max(0, Math.min(5, Number(p && p.canon) | 0));
-  const wt = Math.max(0, Math.min(230, Number(p && p.wt) | 0));
-  return { canon, wt };
+  const cap = cleanMember(p);
+  const src = p && Array.isArray(p.membres) ? p.membres.slice(0, 3) : [];
+  const membres = src.length ? src.map(cleanMember) : [cap];
+  return { canon: membres[0].canon, wt: membres[0].wt, membres };
 }
 
 function cleanConfig(cfg = {}) {

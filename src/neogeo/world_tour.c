@@ -29,6 +29,23 @@ static _backup_ram struct {
 
 static u8 wt_pret;
 
+/* Ordre de progression : du pays le plus facile (force 1) au plus difficile (force 5),
+   à force égale dans l'ordre des données. ordre[r] = pays de rang r ; rang_de[pid] = r. */
+static u8 ordre[WT_NB_PAYS];
+static u8 rang_de[WT_NB_PAYS];
+
+static void wt_calculer_ordre(void)
+{
+    u8 f, i, n = 0;
+    for (f = 0; f <= 5; f++)
+        for (i = 0; i < WT_NB_PAYS; i++)
+            if ((f == 0 && WT_PAYS[i].force == 0) || (f > 0 && WT_PAYS[i].force == f) ||
+                (f == 5 && WT_PAYS[i].force > 5)) {
+                rang_de[i] = n;
+                ordre[n++] = i;
+            }
+}
+
 static const u16 PORTRAITS_ARCH[NB_PERSOS] = {
     SPR_PORTRAIT_FANNY, SPR_PORTRAIT_MARIUS, SPR_PORTRAIT_KADER,
     SPR_PORTRAIT_LUCIEN, SPR_PORTRAIT_AMINA, SPR_PORTRAIT_MEI,
@@ -81,7 +98,58 @@ void world_tour_init(void)
     if (bloc_wt.dernier_pays >= WT_NB_PAYS) bloc_wt.dernier_pays = 0;
     if (bloc_wt.dernier_adv > 2) bloc_wt.dernier_adv = 0;
     if (bloc_wt.parcours > 1) bloc_wt.parcours = 0;
+    wt_calculer_ordre();
     wt_pret = 1;
+}
+
+u8 world_tour_pays_battu(u8 pid)
+{
+    if (!wt_pret) world_tour_init();
+    return pid < WT_NB_PAYS && bloc_wt.vaincus[pid] ? 1 : 0;
+}
+
+/* Ouvert : le premier pays, un pays déjà battu, ou celui qui suit un pays battu. */
+u8 world_tour_pays_ouvert(u8 pid)
+{
+    u8 r;
+    if (!wt_pret) world_tour_init();
+    if (pid >= WT_NB_PAYS) return 0;
+    r = rang_de[pid];
+    return (r == 0 || bloc_wt.vaincus[pid] || bloc_wt.vaincus[ordre[r - 1]]) ? 1 : 0;
+}
+
+u8 world_tour_nb_battus(void)
+{
+    u8 i, n = 0;
+    if (!wt_pret) world_tour_init();
+    for (i = 0; i < WT_NB_PAYS; i++) if (bloc_wt.vaincus[i]) n++;
+    return n;
+}
+
+u8 world_tour_pays_rang(u8 r)
+{
+    if (!wt_pret) world_tour_init();
+    return r < WT_NB_PAYS ? ordre[r] : 0;
+}
+
+u8 world_tour_joueur_debloque(u8 wtid)
+{
+    return (wtid >= 1 && wtid <= WT_NB_PAYS * 2) ? world_tour_pays_battu((u8)((wtid - 1) >> 1)) : 0;
+}
+
+const WtJoueur *world_tour_joueur(u8 wtid)
+{
+    const WtPays *p;
+    if (wtid < 1 || wtid > WT_NB_PAYS * 2) return 0;
+    p = &WT_PAYS[(wtid - 1) >> 1];
+    return ((wtid - 1) & 1) ? &p->homme : &p->femme;
+}
+
+const char *world_tour_style(u8 wtid)
+{
+    const WtJoueur *j = world_tour_joueur(wtid);
+    if (!j) return "";
+    return ((wtid - 1) & 1) ? STYLES_M[j->style % 3] : STYLES_F[j->style % 3];
 }
 
 static void wt_sauvegarder(void)
@@ -95,8 +163,9 @@ static void wt_sauvegarder(void)
 /* Liste filtrée des indices pays (0..114) pour le filtre `cont` (0 = tous, 1..5 = continent). */
 static u8 wt_filtrer(u8 cont, u8 *liste)
 {
-    u8 i, n = 0;
-    for (i = 0; i < WT_NB_PAYS; i++) {
+    u8 r, n = 0;
+    for (r = 0; r < WT_NB_PAYS; r++) {
+        u8 i = ordre[r];
         if (cont == 0 || WT_PAYS[i].continent == (u8)(cont - 1))
             liste[n++] = i;
     }
@@ -128,6 +197,7 @@ static void wt_dessiner(u8 cont, const u8 *liste, u8 nb, u8 pos, u8 adv_mode, u8
     const WtPays *p = &WT_PAYS[pid];
     u8 arch = wt_arch_courant(p, adv_mode);
     u8 mask = bloc_wt.vaincus[pid];
+    u8 ouvert = world_tour_pays_ouvert(pid);
     u8 p_ok = 0, j_ok = 0, i;
     char buf[44], *q, st1[8], st2[8];
 
@@ -146,11 +216,12 @@ static void wt_dessiner(u8 cont, const u8 *liste, u8 nb, u8 pos, u8 adv_mode, u8
     ihm_centre(2, PAL_JAUNE, "=== WORLD TOUR : 115 PAYS ===");
 
     /* Barre de progression globale */
-    q = copier(buf, "PAYS ");
+    (void)j_ok;
+    q = copier(buf, "PAYS BATTUS ");
     q = ihm_entier(q, p_ok, 1);
     q = copier(q, "/115   JOUEURS ");
-    q = ihm_entier(q, j_ok, 1);
-    copier(q, "/230");
+    q = ihm_entier(q, (u16)(6 + p_ok * 2), 1);
+    copier(q, "/236");
     ihm_centre(4, PAL_BLEU, buf);
 
     /* Ligne 0 : Continent */
@@ -167,6 +238,7 @@ static void wt_dessiner(u8 cont, const u8 *liste, u8 nb, u8 pos, u8 adv_mode, u8
     *q++ = ' ';
     q = copier(q, p->nom);
     if (mask) q = copier(q, " *");
+    else if (!ouvert) q = copier(q, " (FERME)");
     copier(q, " >");
     ihm_texte(2, 10, ligne == 1 ? PAL_JAUNE : PAL_BLANC, buf);
 
@@ -234,8 +306,14 @@ static void wt_dessiner(u8 cont, const u8 *liste, u8 nb, u8 pos, u8 adv_mode, u8
     ihm_texte(2, 21, ligne == 3 ? PAL_JAUNE : PAL_BLANC, buf);
 
     /* Ligne 4 : Lancer */
-    ihm_centre(24, ligne == 4 ? PAL_JAUNE : PAL_BLANC,
-               ligne == 4 ? ">> LANCER LE MATCH <<" : "   LANCER LE MATCH   ");
+    if (!ouvert) {
+        q = copier(buf, "FERME : BATS D'ABORD ");
+        copier(q, WT_PAYS[ordre[rang_de[pid] - 1]].nom);
+        ihm_centre(24, PAL_ROUGE, buf);
+    } else {
+        ihm_centre(24, ligne == 4 ? PAL_JAUNE : PAL_BLANC,
+                   ligne == 4 ? ">> LANCER LE MATCH <<" : "   LANCER LE MATCH   ");
+    }
 
     ihm_centre(27, PAL_BLEU, "<>:CHOIX  C/D:ZONE  A:JOUER  B:RETOUR");
 }
@@ -298,6 +376,41 @@ static int wt_lancer_match(const OptionsJeu *base_opt, u8 pid, u8 adv_mode, u32 
     return jeu_resultat();
 }
 
+/* Victoire sur un nouveau pays : ses deux joueurs rejoignent l'effectif (≈ 4 s, A pour passer). */
+static void wt_annoncer_deblocage(u8 pid)
+{
+    const WtPays *p = &WT_PAYS[pid];
+    char buf[44], *q;
+    u16 t;
+    ihm_effacer();
+    video_masquer(HW_MONDE, HW_MAX);
+    son_jouer(SND_OVATION);
+    ihm_centre(6, PAL_JAUNE, "NOUVEAUX JOUEURS DEBLOQUES !");
+    q = copier(buf, p->femme.nom);
+    q = copier(q, " ET ");
+    q = copier(q, p->homme.nom);
+    q = copier(q, " (");
+    q = copier(q, p->iso);
+    copier(q, ")");
+    ihm_centre(10, PAL_BLANC, buf);
+    q = copier(buf, STYLES_F[p->femme.style % 3]);
+    q = copier(q, " / ");
+    copier(q, STYLES_M[p->homme.style % 3]);
+    ihm_centre(12, PAL_BLEU, buf);
+    ihm_centre(16, PAL_BLANC, "A CHOISIR EN PARTIE LIBRE");
+    ihm_centre(18, PAL_BLANC, "ET EN LIGNE");
+    if (pid < WT_NB_PAYS && rang_de[pid] + 1 < WT_NB_PAYS && !bloc_wt.vaincus[ordre[rang_de[pid] + 1]]) {
+        q = copier(buf, "PAYS SUIVANT OUVERT : ");
+        copier(q, WT_PAYS[ordre[rang_de[pid] + 1]].nom);
+        ihm_centre(22, PAL_JAUNE, buf);
+    }
+    for (t = 0; t < 240; t++) {
+        attendre_image();
+        if (t > 30 && ((bios_p1change | bios_p2change) & (CNT_A | CNT_B))) break;
+    }
+    ihm_effacer();
+}
+
 void world_tour_jouer(const OptionsJeu *base_opt)
 {
     u8 liste[WT_NB_PAYS];
@@ -306,6 +419,7 @@ void world_tour_jouer(const OptionsJeu *base_opt)
     u32 t = 0;
 
     if (!wt_pret) world_tour_init();
+    web_compo_set(0);
     cont = bloc_wt.dernier_cont;
     adv_mode = bloc_wt.dernier_adv;
     parcours = bloc_wt.parcours;
@@ -313,6 +427,10 @@ void world_tour_jouer(const OptionsJeu *base_opt)
     pos = 0;
     for (i = 0; i < nb; i++) {
         if (liste[i] == bloc_wt.dernier_pays) { pos = i; break; }
+    }
+    /* Reprise : le prochain pays ouvert pas encore battu (là où le joueur en était). */
+    for (i = 0; i < nb; i++) {
+        if (world_tour_pays_ouvert(liste[i]) && !bloc_wt.vaincus[liste[i]]) { pos = i; break; }
     }
 
     wt_dessiner(cont, liste, nb, pos, adv_mode, parcours, ligne);
@@ -368,7 +486,9 @@ void world_tour_jouer(const OptionsJeu *base_opt)
             }
         }
 
-        if ((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) {
+        if (((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) && !world_tour_pays_ouvert(liste[pos])) {
+            son_jouer(SND_DECEPTION);
+        } else if ((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) {
             son_jouer(SND_VALIDE);
             bloc_wt.dernier_cont = cont;
             bloc_wt.dernier_pays = liste[pos];
@@ -380,10 +500,12 @@ void world_tour_jouer(const OptionsJeu *base_opt)
                 u8 pid = liste[pos];
                 int res = wt_lancer_match(base_opt, pid, adv_mode, t * 2654435761u + (u32)pid * 7919u + 17u);
                 if (res == 0) {
+                    u8 nouveau = bloc_wt.vaincus[pid] == 0;
                     bloc_wt.vaincus[pid] |= (u8)(1u << adv_mode);
                     bloc_wt.dernier_pays = pid;
                     wt_sauvegarder();
-                    if (parcours == 0 && pos + 1 < nb) {
+                    if (nouveau) wt_annoncer_deblocage(pid);
+                    if (parcours == 0 && pos + 1 < nb && world_tour_pays_ouvert(liste[pos + 1])) {
                         pos++;
                         bloc_wt.dernier_pays = liste[pos];
                         wt_sauvegarder();

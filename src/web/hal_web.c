@@ -118,6 +118,14 @@ EM_JS(void, js_wt_hymne, (int pays), {
     if (window.__neoPlayWtAnthem) window.__neoPlayWtAnthem(pays);
 });
 
+EM_JS(void, js_compo_set, (const uint8_t *wt6), {
+    if (!window.__neoSetCompo) return;
+    if (!wt6) { window.__neoSetCompo(null); return; }
+    const ids = [];
+    for (let i = 0; i < 6; i++) ids.push(HEAPU8[wt6 + i]);
+    window.__neoSetCompo(ids);
+});
+
 EM_JS(void, js_present_frame, (void), {
     if (window.__neoPresentFrame) window.__neoPresentFrame();
 });
@@ -182,6 +190,7 @@ EM_JS(void, js_net_notify_end, (int gagnant, int score0, int score1), {
 static void js_son_jouer(int cmd) { (void)cmd; }
 static void js_wt_set(int pays, int adv_mode, int adv_arch) { (void)pays; (void)adv_mode; (void)adv_arch; }
 static void js_wt_hymne(int pays) { (void)pays; }
+static void js_compo_set(const uint8_t *wt6) { (void)wt6; }
 static void js_present_frame(void) {}
 static int  js_wait_vblank(void) { return 0; }
 static void js_backup_save(const char *cle, const uint8_t *data, int len) { (void)cle; (void)data; (void)len; }
@@ -216,6 +225,11 @@ void web_backup_save(const char *cle, const void *src, unsigned int taille)
 void web_wt_set(int pays, int adv_mode, int adv_arch)
 {
     js_wt_set(pays, adv_mode, adv_arch);
+}
+
+void web_compo_set(const u8 *wt6)
+{
+    js_compo_set((const uint8_t *)wt6);
 }
 
 void web_wt_hymne(int pays)
@@ -597,9 +611,19 @@ void *web_online_get_name_buf(void)
 }
 
 EMSCRIPTEN_KEEPALIVE
+/* Composition des deux équipes en ligne, écrite par online.js avant web_online_launch :
+   [0..5] archétypes (e*3+k), [6..11] joueurs World Tour (0 = légende, 1..230). */
+static u8 net_team_buf[12];
+
+EMSCRIPTEN_KEEPALIVE
+void *web_online_get_team_buf(void)
+{
+    return net_team_buf;
+}
+
+EMSCRIPTEN_KEEPALIVE
 void web_online_launch(unsigned int graine, int terrain, int formation, int distribution,
-                       int cible, int mon_equipe, int wt_pays, int wt_adv_mode,
-                       int perso_j1, int perso_j2, int wt_j1, int wt_j2)
+                       int cible, int mon_equipe, int wt_pays, int wt_adv_mode)
 {
     memset(&net_pending_opt, 0, sizeof(net_pending_opt));
     net_pending_opt.mode = MODE_2J;
@@ -615,10 +639,16 @@ void web_online_launch(unsigned int graine, int terrain, int formation, int dist
     net_pending_opt.wt_adv_mode = (u8)(wt_adv_mode % 3);
     net_pending_opt.en_ligne = 1;
     net_pending_opt.mon_equipe = (u8)(mon_equipe ? 1 : 0);
-    net_pending_opt.perso_j1 = (u8)((perso_j1 >= 0 && perso_j1 < NB_PERSOS) ? perso_j1 : FANNY);
-    net_pending_opt.perso_j2 = (u8)((perso_j2 >= 0 && perso_j2 < NB_PERSOS) ? perso_j2 : MARIUS);
-    net_pending_opt.wt_j1 = (u8)((wt_j1 >= 0 && wt_j1 <= 230) ? wt_j1 : 0);
-    net_pending_opt.wt_j2 = (u8)((wt_j2 >= 0 && wt_j2 <= 230) ? wt_j2 : 0);
+    net_pending_opt.compo = 1;
+    {
+        u8 e, k;
+        for (e = 0; e < 2; e++)
+            for (k = 0; k < 3; k++) {
+                u8 p = net_team_buf[e * 3 + k], w = net_team_buf[6 + e * 3 + k];
+                net_pending_opt.compo_perso[e][k] = p < NB_PERSOS ? p : (u8)((e * 3 + k) % NB_PERSOS);
+                net_pending_opt.compo_wt[e][k] = w <= 230 ? w : 0;
+            }
+    }
     memcpy(net_pending_opt.nom_j1, net_name_buf, 15);
     net_pending_opt.nom_j1[15] = 0;
     memcpy(net_pending_opt.nom_j2, net_name_buf + 16, 15);

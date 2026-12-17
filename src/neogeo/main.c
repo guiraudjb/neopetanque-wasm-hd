@@ -672,31 +672,53 @@ static void histoire(void)
     classement_fin_partie((u32)score_partie, options.manette_j2);
 }
 
-/* Partie libre (1J ou 2J) avec gestion propre du Nouveau Challenger (RES_DEFI). */
-static void partie_libre(void)
+/* Nom d'un membre d'équipe composée : joueur World Tour ou légende. */
+static const char *nom_membre(const OptionsJeu *o, u8 e, u8 k)
 {
-    OptionsJeu o = options;
-    u8 c0, c1;
-    o.challenger = 0;
-    o.arcade = (u8)arcade();
-    jeu_capitaines(o.distribution, &c0, &c1);
-    {
-        /* Doublette, triplette : les équipiers sous les capitaines, « + MARIUS + KADER|+ AMINA ». */
-        static const char *const TITRES[3] = { "PARTIE LIBRE", "PARTIE LIBRE : DOUBLETTE", "PARTIE LIBRE : TRIPLETTE" };
-        char l2[48], *q = l2;
-        u8 nb = (u8)(o.formation % 3), e, k;
-        for (e = 0; e < 2 && nb; e++) {
+    const WtJoueur *j = world_tour_joueur(o->compo_wt[e][k]);
+    return j ? j->nom : NOMS_PERSOS[o->compo_perso[e][k] % NB_PERSOS];
+}
+
+/* Face-à-face d'équipes composées : capitaines (planche World Tour si besoin), équipiers dessous. */
+static void versus_compo(const OptionsJeu *o, const char *l1, const char *l2_pseudos)
+{
+    u8 wt6[6], e, k, nb = (u8)(o->formation % 3);
+    char l2[48], *q = l2;
+    for (e = 0; e < 2; e++)
+        for (k = 0; k < 3; k++) wt6[e * 3 + k] = o->compo_wt[e][k];
+    web_compo_set(wt6);                     /* planches chargées avant l'écran VS */
+    if (l2_pseudos && !nb) {             /* tête-à-tête en ligne : les pseudos */
+        copier(&q, l2_pseudos);
+    } else {
+        for (e = 0; e < 2 && nb; e++) {     /* « + MARIUS + KADER|+ AMINA » */
             if (e) copier(&q, "|");
             for (k = 1; k <= nb; k++) {
                 if (k > 1) copier(&q, " ");
                 copier(&q, "+ ");
-                copier(&q, NOMS_PERSOS[jeu_equipier(o.distribution, e, k)]);
+                copier(&q, nom_membre(o, e, k));
             }
         }
-        *q = 0;
-        intro_versus(c0, c1, o.mode == MODE_2J ? "JOUEUR 1  CONTRE  JOUEUR 2" : TITRES[nb], nb ? l2 : 0);
     }
+    *q = 0;
+    intro_versus_en_ligne(o->compo_perso[0][0] % NB_PERSOS, o->compo_perso[1][0] % NB_PERSOS,
+                          world_tour_joueur(o->compo_wt[0][0]) ? nom_membre(o, 0, 0) : 0,
+                          world_tour_joueur(o->compo_wt[1][0]) ? nom_membre(o, 1, 0) : 0,
+                          world_tour_joueur(o->compo_wt[0][0]) ? 128 : 0,
+                          world_tour_joueur(o->compo_wt[1][0]) ? (u8)(128 + 16 * 3) : 0,
+                          l1, l2[0] ? l2 : 0, -1);
+}
+
+/* Partie libre (1J ou 2J) avec gestion propre du Nouveau Challenger (RES_DEFI). */
+static void partie_libre(void)
+{
+    static const char *const TITRES[3] = { "PARTIE LIBRE", "PARTIE LIBRE : DOUBLETTE", "PARTIE LIBRE : TRIPLETTE" };
+    OptionsJeu o = options;
+    o.challenger = 0;
+    o.arcade = (u8)arcade();
+    o.compo = 1;                            /* équipes composées dans le menu (joueurs débloqués) */
+    versus_compo(&o, o.mode == MODE_2J ? "JOUEUR 1  CONTRE  JOUEUR 2" : TITRES[o.formation % 3], 0);
     jouer(&o);
+    web_compo_set(0);
     if (jeu_resultat() == RES_DEFI)
         match_challenger(LUCIEN);
 }
@@ -705,39 +727,25 @@ static void partie_libre(void)
 static void match_en_ligne(void)
 {
     OptionsJeu o;
-    u8 c0, c1;
     char l2[40], *q = l2;
     if (!web_net_consume_match(&o)) return;
-    c0 = (u8)(o.perso_j1 % NB_PERSOS);
-    c1 = (u8)(o.perso_j2 % NB_PERSOS);
     copier(&q, o.nom_j1);
     copier(&q, "  VS  ");
     copier(&q, o.nom_j2);
     *q = 0;
     if (o.wt_pays >= 1 && o.wt_pays <= 115) {
-        web_wt_set((int)(o.wt_pays - 1), (int)o.wt_adv_mode, (int)c1);
+        web_wt_set((int)(o.wt_pays - 1), (int)o.wt_adv_mode, (int)(o.compo_perso[1][0] % NB_PERSOS));
     } else {
         web_wt_set(-1, 0, 0);
     }
-    {
-        /* Joueur World Tour choisi dans le lobby : son prénom et sa planche (128 bleu, 144 rouge). */
-        const char *n0 = 0, *n1 = 0;
-        if (o.wt_j1 >= 1 && o.wt_j1 <= WT_NB_PAYS * 2) {
-            const WtPays *p = &WT_PAYS[(o.wt_j1 - 1) >> 1];
-            n0 = ((o.wt_j1 - 1) & 1) ? p->homme.nom : p->femme.nom;
-        }
-        if (o.wt_j2 >= 1 && o.wt_j2 <= WT_NB_PAYS * 2) {
-            const WtPays *p = &WT_PAYS[(o.wt_j2 - 1) >> 1];
-            n1 = ((o.wt_j2 - 1) & 1) ? p->homme.nom : p->femme.nom;
-        }
-        intro_versus_en_ligne(c0, c1, n0, n1, n0 ? 128 : 0, n1 ? 144 : 0, "MATCH EN LIGNE", l2, -1);
-    }
+    versus_compo(&o, "MATCH EN LIGNE", l2);     /* l2 : « PSEUDO1  VS  PSEUDO2 » */
     if (!web_net_abort_requested()) {
         jouer(&o);
     } else {
         web_net_clear_abort();
     }
     web_wt_set(-1, 0, 0);
+    web_compo_set(0);
 }
 
 static void executer_action(MenuAction act)

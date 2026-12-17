@@ -43,5 +43,8 @@ void video_masquer(u16 hw, u16 fin);
    pays : -1 pour désactiver, 0..114 pour un pays World Tour. */
 void web_wt_set(int pays, int adv_mode, int adv_arch);
 void web_wt_hymne(int pays);
+/* Joueurs World Tour des équipes composées : wt[e*3+k] (0 = légende), NULL pour effacer.
+   Le rendu charge les planches ; tag de sprite 128 + 16 * (e*3+k). */
+void web_compo_set(const u8 *wt6);
 
 #endif

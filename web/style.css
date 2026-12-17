@@ -869,3 +869,23 @@ html, body {
   .brand-title, .status-pill { display: none; }
   .screen-wrapper { width: 100%; height: auto; }
 }
+
+/* ---- Composition d'équipe (doublette / triplette) & joueurs verrouillés ---- */
+.my-team-strip { flex-basis: 100%; font-size: 11px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+.my-team-strip .mt-member { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); }
+.my-team-strip .mt-member.off { opacity: 0.45; }
+.picker-slots-row { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0 0 8px; }
+.picker-slots-hint { font-size: 11px; color: var(--muted); }
+.picker-slot { min-width: 120px; }
+.picker-slot.unused { opacity: 0.5; }
+.picker-item.locked { opacity: 0.38; filter: grayscale(1); cursor: not-allowed; }
+.picker-item .pi-lock { font-size: 10px; color: #fca5a5; }
+.room-team { display: block; font-size: 11px; color: #e2e8f0; margin-top: 3px; line-height: 1.35; }
+
+/* ---- Navigation à la manette dans le lobby ---- */
+#online-modal .pad-focus {
+  outline: 3px solid #f5c352 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(245, 195, 82, 0.25) !important;
+}
+.pad-hint { font-size: 11px; color: var(--muted); margin: 6px 0 0; text-align: center; }
