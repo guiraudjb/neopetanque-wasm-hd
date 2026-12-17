@@ -46,5 +46,12 @@ void web_wt_hymne(int pays);
 /* Joueurs World Tour des équipes composées : wt[e*3+k] (0 = légende), NULL pour effacer.
    Le rendu charge les planches ; tag de sprite 128 + 16 * (e*3+k). */
 void web_compo_set(const u8 *wt6);
+/* Quiz de Fanny : grande image de la tenue du pays (-1 : aucune) — sprite portrait de Fanny
+   dessiné avec l'angle 6 ; tenue portée par Fanny (-1 : classique) ; voix du quiz. */
+void web_fanny_quiz(int pays);
+void web_fanny_tenue(int pays);
+void web_quiz_voix(const char *liste);
+/* Mode triche local : 1 (une seule fois) si le bouton « Gagner » a été cliqué. */
+int web_triche_prendre(void);
 
 #endif

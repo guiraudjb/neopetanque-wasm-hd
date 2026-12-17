@@ -16,6 +16,7 @@
 #include "jeu.h"
 #include "prefs.h"
 #include "intro.h"
+#include "world_tour.h"
 
 #define HW_INTRO      HW_MONDE
 #define HW_INTRO_FIN  (HW_MONDE + 72)   /* face-à-face : 2 x 11 bandes, 2 x 11 bustes, VS */
@@ -135,6 +136,8 @@ static int intro_versus_core(u8 joueur, u8 adv, const char *nom_g_custom, const 
     int abrege = 0;
     const char *nom_g = nom_g_custom ? nom_g_custom : NOMS_ESPACES[joueur];
     const char *nom_d = nom_adv_custom ? nom_adv_custom : NOMS_ESPACES[adv];
+    /* Fanny en tenue gagnée au quiz World Tour : buste remplacé côté JS (angle 7). */
+    if (joueur == FANNY && !tag_g && world_tour_tenue()) tag_g = 7;
     video_fondu_sortie();                   /* le menu s'éteint, le face-à-face apparaît en fondu */
     ihm_effacer();
     scene_vider();

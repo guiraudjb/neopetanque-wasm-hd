@@ -126,6 +126,20 @@ EM_JS(void, js_compo_set, (const uint8_t *wt6), {
     window.__neoSetCompo(ids);
 });
 
+/* Quiz de Fanny : tenue du pays à afficher en grand (-1 : aucune), tenue portée
+   par Fanny dans tout le jeu (-1 : classique), voix (clés séparées par des virgules). */
+EM_JS(void, js_fanny_quiz, (int pays), {
+    if (window.__neoFannyQuiz) window.__neoFannyQuiz(pays);
+});
+
+EM_JS(void, js_fanny_tenue, (int pays), {
+    if (window.__neoFannyTenue) window.__neoFannyTenue(pays);
+});
+
+EM_JS(void, js_quiz_voix, (const char *liste), {
+    if (window.__neoQuizVoix) window.__neoQuizVoix(liste ? UTF8ToString(liste) : "");
+});
+
 EM_JS(void, js_present_frame, (void), {
     if (window.__neoPresentFrame) window.__neoPresentFrame();
 });
@@ -191,6 +205,9 @@ static void js_son_jouer(int cmd) { (void)cmd; }
 static void js_wt_set(int pays, int adv_mode, int adv_arch) { (void)pays; (void)adv_mode; (void)adv_arch; }
 static void js_wt_hymne(int pays) { (void)pays; }
 static void js_compo_set(const uint8_t *wt6) { (void)wt6; }
+static void js_fanny_quiz(int pays) { (void)pays; }
+static void js_fanny_tenue(int pays) { (void)pays; }
+static void js_quiz_voix(const char *liste) { (void)liste; }
 static void js_present_frame(void) {}
 static int  js_wait_vblank(void) { return 0; }
 static void js_backup_save(const char *cle, const uint8_t *data, int len) { (void)cle; (void)data; (void)len; }
@@ -225,6 +242,24 @@ void web_backup_save(const char *cle, const void *src, unsigned int taille)
 void web_wt_set(int pays, int adv_mode, int adv_arch)
 {
     js_wt_set(pays, adv_mode, adv_arch);
+}
+
+void web_fanny_quiz(int pays) { js_fanny_quiz(pays); }
+void web_fanny_tenue(int pays) { js_fanny_tenue(pays); }
+void web_quiz_voix(const char *liste) { js_quiz_voix(liste); }
+
+/* Mode triche (bouton « Gagner » affiché par app.js seulement en local) : la partie ou le
+   quiz en cours se termine sur une victoire du joueur. */
+static volatile int triche_gagner;
+
+EMSCRIPTEN_KEEPALIVE
+void web_triche_gagner(void) { triche_gagner = 1; }
+
+int web_triche_prendre(void)
+{
+    int v = triche_gagner;
+    triche_gagner = 0;
+    return v;
 }
 
 void web_compo_set(const u8 *wt6)

@@ -4,18 +4,18 @@
  */
 'use strict';
 
-const SHELL_CACHE  = 'neopetanque-shell-v42';
-const ASSETS_CACHE = 'neopetanque-assets-v42';
+const SHELL_CACHE  = 'neopetanque-shell-v43';
+const ASSETS_CACHE = 'neopetanque-assets-v43';
 
 const SHELL_FILES = [
   './',
   './index.html',
-  './style.css?v=42',
-  './app.js?v=42',
-  './online.js?v=42',
-  './pwa.js?v=42',
-  './manifest.json?v=42',
-  './core/neopetanque.js?v=42',
+  './style.css?v=43',
+  './app.js?v=43',
+  './online.js?v=43',
+  './pwa.js?v=43',
+  './manifest.json?v=43',
+  './core/neopetanque.js?v=43',
   './core/neopetanque.wasm',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -65,6 +65,8 @@ function isHeavyAsset(pathname) {
     pathname.includes('/assets/wt/decors/') ||
     pathname.includes('/assets/wt/abords/') ||
     pathname.includes('/assets/wt/persos/') ||
+    pathname.includes('/assets/wt/fanny/') ||
+    pathname.includes('/assets/wt/quiz/') ||
     pathname.includes('/assets/wt/hymnes/') ||
     pathname.includes('/assets/wt/musiques/') ||
     pathname.includes('/icons/')

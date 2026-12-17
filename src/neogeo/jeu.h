@@ -8,7 +8,10 @@
 /* MODE_HISTOIRE : Fanny (équipe 0, joueur humain) affronte un adversaire choisi (adversaire). */
 /* MODE_BONUS : épreuve bonus entre deux adversaires (Fanny seule, 5 boules, epreuve). */
 typedef enum { MODE_1J = 0, MODE_2J, MODE_HISTOIRE, NB_MODES, MODE_DEMO = NB_MODES, MODE_BONUS } ModeJeu;
-enum { EPREUVE_PRECISION = 0, EPREUVE_SOUCHE, EPREUVE_OEUF, NB_EPREUVES };
+enum { EPREUVE_PRECISION = 0, EPREUVE_SOUCHE, EPREUVE_OEUF, NB_EPREUVES,
+       EPREUVE_QUIZ = NB_EPREUVES };     /* quiz de Fanny (World Tour) : hors menu des épreuves */
+#define BOULES_QUIZ 3           /* boules pour toucher une des trois cibles-réponses */
+#define QUIZ_TRICHE 254         /* jeu_quiz_reponse : bouton « Gagner » du mode triche */
 #define BOULES_EPREUVE 5
 /* Points bonus du joueur (mode histoire) : beaux coups en match, réussites en épreuve. */
 #define BONUS_TIR          150      /* tir réussi qui prend le point */
@@ -78,6 +81,11 @@ void jeu_defi(void);
 int jeu_defi_possible(void);
 /* Points bonus gagnés par l'équipe 0 (joueur humain) pendant la dernière partie ou épreuve. */
 u16 jeu_bonus(void);
+/* Quiz de Fanny (EPREUVE_QUIZ) : les trois réponses, posées sur trois boules-cibles numérotées,
+   et l'en-tête (« QUESTION 1/3 »). À appeler avant jeu_demarrer. */
+void jeu_quiz_preparer(const char *const choix[3], const char *entete);
+/* Cible touchée en premier (0..2), 255 si aucune après BOULES_QUIZ boules, QUIZ_TRICHE. */
+u8 jeu_quiz_reponse(void);
 /* Score final de l'équipe e (points de pétanque) de la dernière partie. */
 u8 jeu_points(int e);
 

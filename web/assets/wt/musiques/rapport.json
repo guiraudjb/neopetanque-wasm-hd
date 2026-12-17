@@ -1,4 +1,124 @@
 {
+ "p001": {
+  "candidat": "build/yue2_musiques/p001/s1179832056",
+  "notes_trouvees": "69/70",
+  "score": 0.986,
+  "tempo_reel": 1.005,
+  "decalage_s": -0.06,
+  "duree_s": 29.72
+ },
+ "p002": {
+  "candidat": "build/yue2_musiques/p002/s1335537538",
+  "notes_trouvees": "105/106",
+  "score": 0.991,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.04,
+  "duree_s": 32.0
+ },
+ "p003": {
+  "candidat": "build/yue2_musiques/p003/s1755962611",
+  "notes_trouvees": "47/47",
+  "score": 1.0,
+  "tempo_reel": 1.087,
+  "decalage_s": 0.02,
+  "duree_s": 31.4
+ },
+ "p004": {
+  "candidat": "build/yue2_musiques/p004/s660006637",
+  "notes_trouvees": "64/64",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.16,
+  "duree_s": 42.67
+ },
+ "p005": {
+  "candidat": "build/yue2_musiques/p005/s1302539241",
+  "notes_trouvees": "95/95",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.02,
+  "duree_s": 32.0
+ },
+ "p006": {
+  "candidat": "build/yue2_musiques/p006/s467606027",
+  "notes_trouvees": "52/52",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.06,
+  "duree_s": 29.87
+ },
+ "p007": {
+  "candidat": "build/yue2_musiques/p007/s1496528425",
+  "notes_trouvees": "69/70",
+  "score": 0.986,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.02,
+  "duree_s": 29.87
+ },
+ "p008": {
+  "candidat": "build/yue2_musiques/p008/s1090308655",
+  "notes_trouvees": "50/50",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.0,
+  "duree_s": 42.67
+ },
+ "p009": {
+  "candidat": "build/yue2_musiques/p009/s194591669",
+  "notes_trouvees": "133/135",
+  "score": 0.985,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.0,
+  "duree_s": 38.4
+ },
+ "p010": {
+  "candidat": "build/yue2_musiques/p010/s1370530674",
+  "notes_trouvees": "65/65",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.2,
+  "duree_s": 34.13
+ },
+ "p011": {
+  "candidat": "build/yue2_musiques/p011/s1970054031",
+  "notes_trouvees": "75/75",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.08,
+  "duree_s": 38.4
+ },
+ "p012": {
+  "candidat": "build/yue2_musiques/p012/s1614322210",
+  "notes_trouvees": "106/107",
+  "score": 0.991,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.0,
+  "duree_s": 38.4
+ },
+ "p013": {
+  "candidat": "build/yue2_musiques/p013/s1531815555",
+  "notes_trouvees": "116/116",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.06,
+  "duree_s": 38.4
+ },
+ "p014": {
+  "candidat": "build/yue2_musiques/p014/s1210495015",
+  "notes_trouvees": "140/141",
+  "score": 0.993,
+  "tempo_reel": 1.0753,
+  "decalage_s": 0.08,
+  "duree_s": 35.71
+ },
+ "p015": {
+  "candidat": "build/yue2_musiques/p015/s212655717",
+  "notes_trouvees": "62/62",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.2,
+  "duree_s": 29.87
+ },
  "p016": {
   "candidat": "build/yue2_musiques/p016/s2014577472",
   "notes_trouvees": "147/148",
@@ -6,6 +126,470 @@
   "tempo_reel": 0.995,
   "decalage_s": 0.02,
   "duree_s": 38.59
+ },
+ "p017": {
+  "candidat": "build/yue2_musiques/p017/s794174080",
+  "notes_trouvees": "132/132",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.02,
+  "duree_s": 38.4
+ },
+ "p018": {
+  "candidat": "build/yue2_musiques/p018/s1999720972",
+  "notes_trouvees": "141/141",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.06,
+  "duree_s": 38.4
+ },
+ "p019": {
+  "candidat": "build/yue2_musiques/p019/s1060214751",
+  "notes_trouvees": "78/78",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.08,
+  "duree_s": 44.8
+ },
+ "p020": {
+  "candidat": "build/yue2_musiques/p020/s22657155",
+  "notes_trouvees": "136/136",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.12,
+  "duree_s": 38.4
+ },
+ "p021": {
+  "candidat": "build/yue2_musiques/p021/s364927344",
+  "notes_trouvees": "61/62",
+  "score": 0.984,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.1,
+  "duree_s": 29.72
+ },
+ "p022": {
+  "candidat": "build/yue2_musiques/p022/s320305967",
+  "notes_trouvees": "111/113",
+  "score": 0.982,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.02,
+  "duree_s": 32.0
+ },
+ "p023": {
+  "candidat": "build/yue2_musiques/p023/s1746692983",
+  "notes_trouvees": "51/51",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.1,
+  "duree_s": 42.67
+ },
+ "p024": {
+  "candidat": "build/yue2_musiques/p024/s182664090",
+  "notes_trouvees": "102/102",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.04,
+  "duree_s": 32.0
+ },
+ "p025": {
+  "candidat": "build/yue2_musiques/p025/s10307442",
+  "notes_trouvees": "52/52",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.08,
+  "duree_s": 38.4
+ },
+ "p026": {
+  "candidat": "build/yue2_musiques/p026/s406564927",
+  "notes_trouvees": "118/118",
+  "score": 1.0,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.08,
+  "duree_s": 38.21
+ },
+ "p027": {
+  "candidat": "build/yue2_musiques/p027/s2003234715",
+  "notes_trouvees": "48/49",
+  "score": 0.98,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.88,
+  "duree_s": 42.67
+ },
+ "p028": {
+  "candidat": "build/yue2_musiques/p028/s591521686",
+  "notes_trouvees": "65/65",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.02,
+  "duree_s": 29.87
+ },
+ "p029": {
+  "candidat": "build/yue2_musiques/p029/s1858248906",
+  "notes_trouvees": "140/141",
+  "score": 0.993,
+  "tempo_reel": 1.0101,
+  "decalage_s": -0.04,
+  "duree_s": 50.69
+ },
+ "p030": {
+  "candidat": "build/yue2_musiques/p030/s183377589",
+  "notes_trouvees": "114/114",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.02,
+  "duree_s": 44.8
+ },
+ "p031": {
+  "candidat": "build/yue2_musiques/p031/s464375789",
+  "notes_trouvees": "72/72",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.2,
+  "duree_s": 29.87
+ },
+ "p032": {
+  "candidat": "build/yue2_musiques/p032/s1803612643",
+  "notes_trouvees": "68/68",
+  "score": 1.0,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.4,
+  "duree_s": 29.72
+ },
+ "p033": {
+  "candidat": "build/yue2_musiques/p033/s716733062",
+  "notes_trouvees": "63/63",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.04,
+  "duree_s": 29.87
+ },
+ "p034": {
+  "candidat": "build/yue2_musiques/p034/s1269365537",
+  "notes_trouvees": "97/98",
+  "score": 0.99,
+  "tempo_reel": 1.005,
+  "decalage_s": -0.04,
+  "duree_s": 38.21
+ },
+ "p035": {
+  "candidat": "build/yue2_musiques/p035/s198699334",
+  "notes_trouvees": "108/110",
+  "score": 0.982,
+  "tempo_reel": 1.0101,
+  "decalage_s": 0.14,
+  "duree_s": 31.68
+ },
+ "p036": {
+  "candidat": "build/yue2_musiques/p036/s1640901558",
+  "notes_trouvees": "67/67",
+  "score": 1.0,
+  "tempo_reel": 1.0526,
+  "decalage_s": 0.04,
+  "duree_s": 28.37
+ },
+ "p037": {
+  "candidat": "build/yue2_musiques/p037/s1090220198",
+  "notes_trouvees": "61/62",
+  "score": 0.984,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.2,
+  "duree_s": 34.13
+ },
+ "p038": {
+  "candidat": "build/yue2_musiques/p038/s1595277464",
+  "notes_trouvees": "71/76",
+  "score": 0.934,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.02,
+  "duree_s": 29.87
+ },
+ "p039": {
+  "candidat": "build/yue2_musiques/p039/s2082546608",
+  "notes_trouvees": "65/66",
+  "score": 0.985,
+  "tempo_reel": 0.995,
+  "decalage_s": 0.18,
+  "duree_s": 34.3
+ },
+ "p040": {
+  "candidat": "build/yue2_musiques/p040/s1778918282",
+  "notes_trouvees": "65/65",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.24,
+  "duree_s": 34.13
+ },
+ "p041": {
+  "candidat": "build/yue2_musiques/p041/s1101160081",
+  "notes_trouvees": "68/68",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.04,
+  "duree_s": 34.13
+ },
+ "p042": {
+  "candidat": "build/yue2_musiques/p042/s437335424",
+  "notes_trouvees": "78/78",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.14,
+  "duree_s": 29.87
+ },
+ "p043": {
+  "candidat": "build/yue2_musiques/p043/s1015995881",
+  "notes_trouvees": "128/128",
+  "score": 1.0,
+  "tempo_reel": 0.995,
+  "decalage_s": 0.12,
+  "duree_s": 45.02
+ },
+ "p044": {
+  "candidat": "build/yue2_musiques/p044/s634505421",
+  "notes_trouvees": "65/65",
+  "score": 1.0,
+  "tempo_reel": 1.0101,
+  "decalage_s": 0.08,
+  "duree_s": 29.57
+ },
+ "p045": {
+  "candidat": "build/yue2_musiques/p045/s1705087387",
+  "notes_trouvees": "62/62",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.04,
+  "duree_s": 29.87
+ },
+ "p046": {
+  "candidat": "build/yue2_musiques/p046/s308701310",
+  "notes_trouvees": "70/70",
+  "score": 1.0,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.34,
+  "duree_s": 38.21
+ },
+ "p047": {
+  "candidat": "build/yue2_musiques/p047/s1513970299",
+  "notes_trouvees": "55/57",
+  "score": 0.965,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.02,
+  "duree_s": 38.4
+ },
+ "p048": {
+  "candidat": "build/yue2_musiques/p048/s639729959",
+  "notes_trouvees": "54/54",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.02,
+  "duree_s": 29.87
+ },
+ "p049": {
+  "candidat": "build/yue2_musiques/p049/s1605897354",
+  "notes_trouvees": "55/55",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.32,
+  "duree_s": 34.13
+ },
+ "p050": {
+  "candidat": "build/yue2_musiques/p050/s994259116",
+  "notes_trouvees": "72/72",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.14,
+  "duree_s": 38.4
+ },
+ "p051": {
+  "candidat": "build/yue2_musiques/p051/s342676753",
+  "notes_trouvees": "146/146",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.02,
+  "duree_s": 38.4
+ },
+ "p052": {
+  "candidat": "build/yue2_musiques/p052/s1597926689",
+  "notes_trouvees": "49/50",
+  "score": 0.98,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.08,
+  "duree_s": 38.4
+ },
+ "p053": {
+  "candidat": "build/yue2_musiques/p053/s2024749161",
+  "notes_trouvees": "115/116",
+  "score": 0.991,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.0,
+  "duree_s": 44.58
+ },
+ "p054": {
+  "candidat": "build/yue2_musiques/p054/s1408066405",
+  "notes_trouvees": "58/58",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.0,
+  "duree_s": 38.4
+ },
+ "p055": {
+  "candidat": "build/yue2_musiques/p055/s9675903",
+  "notes_trouvees": "65/66",
+  "score": 0.985,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.06,
+  "duree_s": 38.4
+ },
+ "p056": {
+  "candidat": "build/yue2_musiques/p056/s1499257487",
+  "notes_trouvees": "51/51",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.02,
+  "duree_s": 38.4
+ },
+ "p057": {
+  "candidat": "build/yue2_musiques/p057/s262562442",
+  "notes_trouvees": "62/62",
+  "score": 1.0,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.04,
+  "duree_s": 33.96
+ },
+ "p058": {
+  "candidat": "build/yue2_musiques/p058/s2136824371",
+  "notes_trouvees": "78/80",
+  "score": 0.975,
+  "tempo_reel": 1.005,
+  "decalage_s": -0.04,
+  "duree_s": 29.72
+ },
+ "p059": {
+  "candidat": "build/yue2_musiques/p059/s1102861387",
+  "notes_trouvees": "167/167",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.04,
+  "duree_s": 51.2
+ },
+ "p060": {
+  "candidat": "build/yue2_musiques/p060/s2035878258",
+  "notes_trouvees": "62/62",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.0,
+  "duree_s": 34.13
+ },
+ "p061": {
+  "candidat": "build/yue2_musiques/p061/s2079765706",
+  "notes_trouvees": "104/131",
+  "score": 0.794,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.1,
+  "duree_s": 44.58
+ },
+ "p062": {
+  "candidat": "build/yue2_musiques/p062/s1142487138",
+  "notes_trouvees": "66/66",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.06,
+  "duree_s": 34.13
+ },
+ "p063": {
+  "candidat": "build/yue2_musiques/p063/s42677506",
+  "notes_trouvees": "68/68",
+  "score": 1.0,
+  "tempo_reel": 0.995,
+  "decalage_s": 0.18,
+  "duree_s": 34.3
+ },
+ "p064": {
+  "candidat": "build/yue2_musiques/p064/s1219803724",
+  "notes_trouvees": "66/66",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.38,
+  "duree_s": 34.13
+ },
+ "p065": {
+  "candidat": "build/yue2_musiques/p065/s263254302",
+  "notes_trouvees": "65/66",
+  "score": 0.985,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.12,
+  "duree_s": 29.87
+ },
+ "p066": {
+  "candidat": "build/yue2_musiques/p066/s2123040306",
+  "notes_trouvees": "61/63",
+  "score": 0.968,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.14,
+  "duree_s": 38.4
+ },
+ "p067": {
+  "candidat": "build/yue2_musiques/p067/s2027191947",
+  "notes_trouvees": "40/40",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.1,
+  "duree_s": 38.4
+ },
+ "p068": {
+  "candidat": "build/yue2_musiques/p068/s838001631",
+  "notes_trouvees": "52/52",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.08,
+  "duree_s": 38.4
+ },
+ "p069": {
+  "candidat": "build/yue2_musiques/p069/s1594698412",
+  "notes_trouvees": "59/59",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.12,
+  "duree_s": 42.67
+ },
+ "p070": {
+  "candidat": "build/yue2_musiques/p070/s571432362",
+  "notes_trouvees": "52/52",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.1,
+  "duree_s": 46.93
+ },
+ "p071": {
+  "candidat": "build/yue2_musiques/p071/s1259791009",
+  "notes_trouvees": "55/55",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.04,
+  "duree_s": 42.67
+ },
+ "p072": {
+  "candidat": "build/yue2_musiques/p072/s1469865477",
+  "notes_trouvees": "57/58",
+  "score": 0.983,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.24,
+  "duree_s": 34.13
+ },
+ "p073": {
+  "candidat": "build/yue2_musiques/p073/s817091905",
+  "notes_trouvees": "72/72",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.1,
+  "duree_s": 38.4
+ },
+ "p074": {
+  "candidat": "build/yue2_musiques/p074/s508673995",
+  "notes_trouvees": "58/58",
+  "score": 1.0,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.14,
+  "duree_s": 42.45
  },
  "p075": {
   "candidat": "build/yue2_musiques/p075/s955795431",
@@ -15,6 +599,302 @@
   "decalage_s": -0.06,
   "duree_s": 46.93
  },
+ "p076": {
+  "candidat": "build/yue2_musiques/p076/s1121784347",
+  "notes_trouvees": "167/168",
+  "score": 0.994,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.02,
+  "duree_s": 44.58
+ },
+ "p077": {
+  "candidat": "build/yue2_musiques/p077/s360505248",
+  "notes_trouvees": "176/176",
+  "score": 1.0,
+  "tempo_reel": 1.0101,
+  "decalage_s": 0.0,
+  "duree_s": 44.35
+ },
+ "p078": {
+  "candidat": "build/yue2_musiques/p078/s1865194979",
+  "notes_trouvees": "52/52",
+  "score": 1.0,
+  "tempo_reel": 1.0638,
+  "decalage_s": 0.3,
+  "duree_s": 40.11
+ },
+ "p079": {
+  "candidat": "build/yue2_musiques/p079/s1162058923",
+  "notes_trouvees": "58/58",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.04,
+  "duree_s": 38.4
+ },
+ "p080": {
+  "candidat": "build/yue2_musiques/p080/s729425003",
+  "notes_trouvees": "131/132",
+  "score": 0.992,
+  "tempo_reel": 0.995,
+  "decalage_s": -0.02,
+  "duree_s": 51.46
+ },
+ "p081": {
+  "candidat": "build/yue2_musiques/p081/s1139920926",
+  "notes_trouvees": "47/47",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.1,
+  "duree_s": 42.67
+ },
+ "p082": {
+  "candidat": "build/yue2_musiques/p082/s1474141261",
+  "notes_trouvees": "62/64",
+  "score": 0.969,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.04,
+  "duree_s": 42.67
+ },
+ "p083": {
+  "candidat": "build/yue2_musiques/p083/s1796135125",
+  "notes_trouvees": "65/67",
+  "score": 0.97,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.26,
+  "duree_s": 38.4
+ },
+ "p084": {
+  "candidat": "build/yue2_musiques/p084/s274436286",
+  "notes_trouvees": "48/48",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.06,
+  "duree_s": 38.4
+ },
+ "p085": {
+  "candidat": "build/yue2_musiques/p085/s1156193411",
+  "notes_trouvees": "56/57",
+  "score": 0.982,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.1,
+  "duree_s": 38.4
+ },
+ "p086": {
+  "candidat": "build/yue2_musiques/p086/s1303855858",
+  "notes_trouvees": "57/57",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.24,
+  "duree_s": 42.67
+ },
+ "p087": {
+  "candidat": "build/yue2_musiques/p087/s1439302305",
+  "notes_trouvees": "52/52",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.08,
+  "duree_s": 51.2
+ },
+ "p088": {
+  "candidat": "build/yue2_musiques/p088/s1491879762",
+  "notes_trouvees": "140/141",
+  "score": 0.993,
+  "tempo_reel": 0.995,
+  "decalage_s": 0.16,
+  "duree_s": 51.46
+ },
+ "p089": {
+  "candidat": "build/yue2_musiques/p089/s1344584769",
+  "notes_trouvees": "46/46",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.12,
+  "duree_s": 46.93
+ },
+ "p090": {
+  "candidat": "build/yue2_musiques/p090/s885232454",
+  "notes_trouvees": "69/72",
+  "score": 0.958,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.0,
+  "duree_s": 38.4
+ },
+ "p091": {
+  "candidat": "build/yue2_musiques/p091/s167435025",
+  "notes_trouvees": "52/52",
+  "score": 1.0,
+  "tempo_reel": 0.995,
+  "decalage_s": 0.3,
+  "duree_s": 34.3
+ },
+ "p092": {
+  "candidat": "build/yue2_musiques/p092/s507184719",
+  "notes_trouvees": "171/171",
+  "score": 1.0,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.1,
+  "duree_s": 50.94
+ },
+ "p093": {
+  "candidat": "build/yue2_musiques/p093/s1506075645",
+  "notes_trouvees": "61/61",
+  "score": 1.0,
+  "tempo_reel": 0.995,
+  "decalage_s": 0.0,
+  "duree_s": 34.3
+ },
+ "p094": {
+  "candidat": "build/yue2_musiques/p094/s140460785",
+  "notes_trouvees": "64/64",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.3,
+  "duree_s": 34.13
+ },
+ "p095": {
+  "candidat": "build/yue2_musiques/p095/s1481979110",
+  "notes_trouvees": "85/85",
+  "score": 1.0,
+  "tempo_reel": 1.005,
+  "decalage_s": -0.06,
+  "duree_s": 38.21
+ },
+ "p096": {
+  "candidat": "build/yue2_musiques/p096/s34173922",
+  "notes_trouvees": "68/68",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.02,
+  "duree_s": 34.13
+ },
+ "p097": {
+  "candidat": "build/yue2_musiques/p097/s893247946",
+  "notes_trouvees": "53/54",
+  "score": 0.981,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.2,
+  "duree_s": 34.13
+ },
+ "p098": {
+  "candidat": "build/yue2_musiques/p098/s665422208",
+  "notes_trouvees": "143/144",
+  "score": 0.993,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.06,
+  "duree_s": 51.2
+ },
+ "p099": {
+  "candidat": "build/yue2_musiques/p099/s1340268976",
+  "notes_trouvees": "84/84",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.12,
+  "duree_s": 38.4
+ },
+ "p100": {
+  "candidat": "build/yue2_musiques/p100/s1805497545",
+  "notes_trouvees": "65/65",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.04,
+  "duree_s": 29.87
+ },
+ "p101": {
+  "candidat": "build/yue2_musiques/p101/s1040631566",
+  "notes_trouvees": "95/96",
+  "score": 0.99,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.06,
+  "duree_s": 32.0
+ },
+ "p102": {
+  "candidat": "build/yue2_musiques/p102/s745389922",
+  "notes_trouvees": "144/163",
+  "score": 0.883,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.22,
+  "duree_s": 38.4
+ },
+ "p103": {
+  "candidat": "build/yue2_musiques/p103/s1972471191",
+  "notes_trouvees": "55/56",
+  "score": 0.982,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.16,
+  "duree_s": 34.13
+ },
+ "p104": {
+  "candidat": "build/yue2_musiques/p104/s294079484",
+  "notes_trouvees": "145/145",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.02,
+  "duree_s": 51.2
+ },
+ "p105": {
+  "candidat": "build/yue2_musiques/p105/s417751915",
+  "notes_trouvees": "60/62",
+  "score": 0.968,
+  "tempo_reel": 1.005,
+  "decalage_s": 0.08,
+  "duree_s": 33.96
+ },
+ "p106": {
+  "candidat": "build/yue2_musiques/p106/s1885798107",
+  "notes_trouvees": "141/144",
+  "score": 0.979,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.14,
+  "duree_s": 38.4
+ },
+ "p107": {
+  "candidat": "build/yue2_musiques/p107/s1078857115",
+  "notes_trouvees": "73/74",
+  "score": 0.986,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.04,
+  "duree_s": 29.87
+ },
+ "p108": {
+  "candidat": "build/yue2_musiques/p108/s153736546",
+  "notes_trouvees": "59/59",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.2,
+  "duree_s": 34.13
+ },
+ "p109": {
+  "candidat": "build/yue2_musiques/p109/s1686289254",
+  "notes_trouvees": "57/57",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.06,
+  "duree_s": 38.4
+ },
+ "p110": {
+  "candidat": "build/yue2_musiques/p110/s1939268380",
+  "notes_trouvees": "44/44",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.16,
+  "duree_s": 29.87
+ },
+ "p111": {
+  "candidat": "build/yue2_musiques/p111/s1196498264",
+  "notes_trouvees": "59/59",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.22,
+  "duree_s": 34.13
+ },
+ "p112": {
+  "candidat": "build/yue2_musiques/p112/s1773923754",
+  "notes_trouvees": "46/50",
+  "score": 0.92,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.04,
+  "duree_s": 38.4
+ },
  "p113": {
   "candidat": "build/yue2_musiques/p113/s1824929152",
   "notes_trouvees": "64/67",
@@ -22,5 +902,21 @@
   "tempo_reel": 1.0,
   "decalage_s": -0.04,
   "duree_s": 29.87
+ },
+ "p114": {
+  "candidat": "build/yue2_musiques/p114/s1838595274",
+  "notes_trouvees": "57/58",
+  "score": 0.983,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.14,
+  "duree_s": 34.12
+ },
+ "p115": {
+  "candidat": "build/yue2_musiques/p115/s1242362262",
+  "notes_trouvees": "56/60",
+  "score": 0.933,
+  "tempo_reel": 1.0,
+  "decalage_s": 0.14,
+  "duree_s": 38.4
  }
 }

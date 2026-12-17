@@ -26,5 +26,7 @@ u8 world_tour_joueur_debloque(u8 wtid);
 /* Joueur World Tour d'un wtid (NULL si wtid hors 1..230). */
 const WtJoueur *world_tour_joueur(u8 wtid);
 const char *world_tour_style(u8 wtid);
+/* Tenue portée par Fanny (gagnée au quiz bonus d'un pays) : 0 = classique, 1..115 = pays + 1. */
+u8 world_tour_tenue(void);
 
 #endif

@@ -24,6 +24,7 @@ SOURCES=(
   "${REPO_ROOT}/src/gen/portees.c"
   "${REPO_ROOT}/src/gen/sprites.c"
   "${REPO_ROOT}/src/gen/world_tour_data.c"
+  "${REPO_ROOT}/src/gen/quiz_fanny.c"
   "${REPO_ROOT}/src/neogeo/aide.c"
   "${REPO_ROOT}/src/neogeo/ambiance.c"
   "${REPO_ROOT}/src/neogeo/camera.c"
@@ -54,7 +55,7 @@ emcc -std=c99 -O3 -DNDEBUG -DWEB_WASM \
   -s ASYNCIFY_STACK_SIZE=65536 \
   -s ALLOW_MEMORY_GROWTH=1 \
   -s INITIAL_MEMORY=8388608 \
-  -s EXPORTED_FUNCTIONS='["_web_get_frame_packet","_web_get_logo_def","_web_set_fps_mode","_web_start_game","_web_online_get_name_buf","_web_online_get_team_buf","_web_online_launch","_web_online_push_aim","_web_online_push_shot","_web_online_abort"]' \
+  -s EXPORTED_FUNCTIONS='["_web_get_frame_packet","_web_get_logo_def","_web_set_fps_mode","_web_start_game","_web_online_get_name_buf","_web_online_get_team_buf","_web_online_launch","_web_online_push_aim","_web_online_push_shot","_web_online_abort","_web_triche_gagner"]' \
   -s EXPORTED_RUNTIME_METHODS='["HEAPU8","HEAP16","HEAPU16","HEAPU32","UTF8ToString"]' \
   "${SOURCES[@]}" \
   -o "${OUT_DIR}/neopetanque.js"

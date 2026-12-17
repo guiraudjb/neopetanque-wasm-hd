@@ -13,11 +13,14 @@
 #include "prefs.h"
 #include "world_tour_data.h"
 #include "world_tour.h"
+#include "quiz_fanny.h"
 
 #define SIG_WT 0x4E505754u      /* « NPWT » */
 #define HW_WT_PORTRAIT (HW_MONDE + 2)
 
-/* Bitmask de victoires par pays : bit 0 = Femme, bit 1 = Homme, bit 2 = Duo (F+H). */
+/* Bitmask de victoires par pays : bit 0 = Femme, bit 1 = Homme, bit 2 = Duo (F+H),
+   bit 3 = tenue de Fanny gagnée au quiz bonus du pays. */
+#define WT_TENUE 8
 static _backup_ram struct {
     u32 signature;
     u8 vaincus[WT_NB_PAYS];
@@ -25,6 +28,7 @@ static _backup_ram struct {
     u8 dernier_pays;    /* 0..114 */
     u8 dernier_adv;     /* 0 = F, 1 = H, 2 = Duo */
     u8 parcours;        /* 0 = ENCHAINE, 1 = MATCH UNIQUE */
+    u8 tenue;           /* tenue portée par Fanny : 0 = classique, 1..115 = pays (ancien octet de bourrage) */
 } bloc_wt;
 
 static u8 wt_pret;
@@ -98,6 +102,9 @@ void world_tour_init(void)
     if (bloc_wt.dernier_pays >= WT_NB_PAYS) bloc_wt.dernier_pays = 0;
     if (bloc_wt.dernier_adv > 2) bloc_wt.dernier_adv = 0;
     if (bloc_wt.parcours > 1) bloc_wt.parcours = 0;
+    if (bloc_wt.tenue > WT_NB_PAYS || (bloc_wt.tenue && !(bloc_wt.vaincus[bloc_wt.tenue - 1] & WT_TENUE)))
+        bloc_wt.tenue = 0;
+    web_fanny_tenue((int)bloc_wt.tenue - 1);
     wt_calculer_ordre();
     wt_pret = 1;
 }
@@ -150,6 +157,12 @@ const char *world_tour_style(u8 wtid)
     const WtJoueur *j = world_tour_joueur(wtid);
     if (!j) return "";
     return ((wtid - 1) & 1) ? STYLES_M[j->style % 3] : STYLES_F[j->style % 3];
+}
+
+u8 world_tour_tenue(void)
+{
+    if (!wt_pret) world_tour_init();
+    return bloc_wt.tenue;
 }
 
 static void wt_sauvegarder(void)
@@ -223,6 +236,14 @@ static void wt_dessiner(u8 cont, const u8 *liste, u8 nb, u8 pos, u8 adv_mode, u8
     q = ihm_entier(q, (u16)(6 + p_ok * 2), 1);
     copier(q, "/236");
     ihm_centre(4, PAL_BLEU, buf);
+    {
+        u8 nt = 0;
+        for (i = 0; i < WT_NB_PAYS; i++) if (bloc_wt.vaincus[i] & WT_TENUE) nt++;
+        q = copier(buf, "TENUES DE FANNY ");
+        q = ihm_entier(q, nt, 1);
+        copier(q, "/115");
+        ihm_centre(5, PAL_BLEU, buf);
+    }
 
     /* Ligne 0 : Continent */
     q = copier(buf, "ZONE : < ");
@@ -309,13 +330,26 @@ static void wt_dessiner(u8 cont, const u8 *liste, u8 nb, u8 pos, u8 adv_mode, u8
     if (!ouvert) {
         q = copier(buf, "FERME : BATS D'ABORD ");
         copier(q, WT_PAYS[ordre[rang_de[pid] - 1]].nom);
-        ihm_centre(24, PAL_ROUGE, buf);
+        ihm_centre(23, PAL_ROUGE, buf);
     } else {
-        ihm_centre(24, ligne == 4 ? PAL_JAUNE : PAL_BLANC,
+        ihm_centre(23, ligne == 4 ? PAL_JAUNE : PAL_BLANC,
                    ligne == 4 ? ">> LANCER LE MATCH <<" : "   LANCER LE MATCH   ");
     }
 
-    ihm_centre(27, PAL_BLEU, "<>:CHOIX  C/D:ZONE  A:JOUER  B:RETOUR");
+    /* Ligne 5 : quiz bonus du pays (après l'avoir battu) */
+    q = copier(buf, ligne == 5 ? ">> " : "   ");
+    q = copier(q, "QUIZ DE FANNY : ");
+    q = copier(q, !mask ? "BATS CE PAYS" : (mask & WT_TENUE) ? "TENUE GAGNEE" : "A FAIRE");
+    copier(q, ligne == 5 ? " <<" : "   ");
+    ihm_centre(25, ligne == 5 ? PAL_JAUNE : !mask ? PAL_BLEU : PAL_BLANC, buf);
+
+    /* Ligne 6 : tenue portée par Fanny (classique ou une tenue gagnée) */
+    q = copier(buf, "TENUE DE FANNY : < ");
+    q = copier(q, bloc_wt.tenue ? WT_PAYS[bloc_wt.tenue - 1].nom : "CLASSIQUE");
+    copier(q, " >");
+    ihm_centre(26, ligne == 6 ? PAL_JAUNE : PAL_BLANC, buf);
+
+    ihm_centre(27, PAL_BLEU, "<>:CHOIX  C/D:ZONE  A:VALIDER  B:RETOUR");
 }
 
 static int wt_lancer_match(const OptionsJeu *base_opt, u8 pid, u8 adv_mode, u32 graine)
@@ -424,6 +458,230 @@ static void wt_annoncer_deblocage(u8 pid)
     ihm_effacer();
 }
 
+/* ---------------------------------------------------------------- quiz de Fanny (bonus) */
+
+/* Écrit t en lignes de larg colonnes au plus, coupées aux espaces, à partir de (x, y) ;
+   lmax lignes au plus. Renvoie le nombre de lignes écrites. */
+static u8 wt_ecrire_coupe(u8 x, u8 y, u8 larg, u8 lmax, u8 pal, const char *t)
+{
+    char ligne[41];
+    u8 l = 0;
+    while (*t && l < lmax) {
+        u8 n = 0;
+        while (*t == ' ') t++;
+        if (!*t) break;
+        for (;;) {
+            const char *m = t;
+            u8 lm = 0, k;
+            while (*m == ' ') m++;
+            while (m[lm] && m[lm] != ' ') lm++;
+            if (!lm) { t = m; break; }
+            if (!n) { if (lm > larg) lm = larg; }        /* mot plus long que la ligne */
+            else if (n + 1 + lm > larg) break;
+            if (n) ligne[n++] = ' ';
+            for (k = 0; k < lm; k++) ligne[n++] = m[k];
+            t = m + lm;
+        }
+        ligne[n] = 0;
+        ihm_texte(x, (u8)(y + l), pal, ligne);
+        l++;
+    }
+    return l;
+}
+
+/* Fanny en tenue du pays, à droite de l'écran (sprite portrait, angle 6 : image entière côté JS). */
+static void wt_quiz_fanny(void)
+{
+    video_angle(6);
+    video_sprite(HW_WT_PORTRAIT, SPR_PORTRAIT_FANNY, 230, 20, 239);   /* 90 px de large */
+    video_angle(0);
+}
+
+/* Attend A (renvoie 1) ou B (renvoie 0) ; duree : 0 = sans limite (renvoie 1 à la fin sinon). */
+static u8 wt_attendre_ab(u16 duree)
+{
+    u16 t;
+    for (t = 0; !duree || t < duree; t++) {
+        u8 c;
+        attendre_image();
+        c = (u8)(bios_p1change | bios_p2change);
+        if (t > 20 && (c & CNT_A)) return 1;
+        if (t > 20 && (c & CNT_B)) return 0;
+        if (t > 20 && web_triche_prendre()) return 1;
+    }
+    return 1;
+}
+
+static void wt_quiz_voix(const QuizQuestion *q, u8 explication)
+{
+    char liste[5 * 21 + 1], *d = liste;
+    u8 i, k;
+    for (i = explication ? 4 : 0; i < (explication ? 5 : 4); i++) {
+        const char *v = q->voix[i];
+        if (d != liste) *d++ = ',';
+        for (k = 0; v[k]; k++) *d++ = v[k];
+    }
+    *d = 0;
+    web_quiz_voix(liste);
+}
+
+static void wt_quiz_choix(const QuizQuestion *q, s8 vert, s8 rouge)
+{
+    u8 k;
+    for (k = 0; k < 3; k++) {
+        char num[3] = { (char)('1' + k), ' ', 0 };
+        u8 pal = k == vert ? PAL_JAUNE : k == rouge ? PAL_ROUGE : PAL_BLANC;
+        ihm_effacer_ligne((u8)(16 + k * 3));
+        ihm_effacer_ligne((u8)(17 + k * 3));
+        ihm_texte(1, (u8)(16 + k * 3), pal, num);
+        wt_ecrire_coupe(3, (u8)(16 + k * 3), 25, 2, pal, q->choix[k]);
+    }
+}
+
+/* Le quiz du pays pid : trois des cinq questions, chacune répondue en tirant au fer sur l'une
+   des trois boules-cibles. Deux bonnes réponses : la tenue du pays est gagnée.
+   Renvoie 1 si la tenue est gagnée (ou déjà gagnée), 0 sinon ou si le joueur passe. */
+static u8 wt_quiz(const OptionsJeu *base_opt, u8 pid, u32 graine)
+{
+    const WtPays *p = &WT_PAYS[pid];
+    u8 ordre_q[QUIZ_PAR_PAYS], i, k, bonnes = 0, gagne = 0;
+    char buf[44], entete[20], *q;
+
+    for (i = 0; i < QUIZ_PAR_PAYS; i++) ordre_q[i] = i;
+    for (i = QUIZ_PAR_PAYS - 1; i > 0; i--) {           /* trois questions au hasard */
+        u8 j, tmp;
+        graine = graine * 1103515245u + 12345u;
+        j = (u8)((graine >> 16) % (i + 1));
+        tmp = ordre_q[i]; ordre_q[i] = ordre_q[j]; ordre_q[j] = tmp;
+    }
+
+    web_wt_set((int)pid, 0, (int)p->femme.archetype);
+    web_fanny_quiz((int)pid);
+
+    /* Présentation : Fanny en tenue, sa réplique sur le pays. */
+    ihm_effacer();
+    video_masquer(HW_MONDE, HW_MAX);
+    wt_quiz_fanny();
+    ihm_texte(1, 3, PAL_JAUNE, "BONUS : LE QUIZ DE FANNY");
+    q = copier(buf, p->nom);
+    q = copier(q, " (");
+    q = copier(q, p->iso);
+    copier(q, ")");
+    ihm_texte(1, 5, PAL_BLEU, buf);
+    wt_ecrire_coupe(1, 7, 27, 11, PAL_BLANC, QUIZ_REPLIQUE[pid]);
+    wt_ecrire_coupe(1, 19, 27, 3, PAL_JAUNE,
+                    "3 QUESTIONS, 3 CIBLES : TIRE SUR LA BOULE DE LA BONNE REPONSE !");
+    wt_ecrire_coupe(1, 22, 27, 3, PAL_BLANC, "2 BONNES REPONSES = LA TENUE TRADITIONNELLE DE FANNY");
+    ihm_centre(26, PAL_BLEU, "A : JOUER     B : PLUS TARD");
+    if (!wt_attendre_ab(0)) goto fin;
+
+    for (k = 0; k < 3; k++) {
+        const QuizQuestion *qq = &QUIZ_FANNY[pid][ordre_q[k]];
+        OptionsJeu o = *base_opt;
+        u8 rep, ok;
+        int res;
+
+        /* La question, lue par Fanny. */
+        son_jouer(SND_BIP);
+        ihm_effacer();
+        video_masquer(HW_MONDE, HW_MAX);
+        wt_quiz_fanny();
+        q = copier(entete, "QUESTION ");
+        q = ihm_entier(q, k + 1, 1);
+        copier(q, "/3");
+        q = copier(buf, "QUIZ DE FANNY - ");
+        copier(q, entete);
+        ihm_texte(1, 3, PAL_JAUNE, buf);
+        wt_ecrire_coupe(1, 4, 27, 11, PAL_BLANC, qq->question);
+        wt_quiz_choix(qq, -1, -1);
+        ihm_centre(26, PAL_BLEU, "A : TIRER SUR TA REPONSE  B : QUITTER");
+        wt_quiz_voix(qq, 0);
+        if (!wt_attendre_ab(0)) { web_quiz_voix(""); goto fin; }
+        web_quiz_voix("");
+
+        /* Le tir : trois boules-cibles sur le terrain du pays. */
+        ihm_effacer();
+        video_masquer(HW_MONDE, HW_MAX);
+        jeu_quiz_preparer(qq->choix, entete);
+        o.mode = MODE_BONUS;
+        o.epreuve = EPREUVE_QUIZ;
+        o.formation = FORMATION_TAT;
+        o.terrain = p->sol;
+        o.wt_pays = (u8)(pid + 1);
+        o.wt_adv_mode = 0;
+        o.demo_auto = 0;
+        o.coups_max = 0;
+        o.menes_max = 0;
+        o.challenger = 0;
+        o.compo = 0;
+        o.en_ligne = 0;
+        o.sans_chrono = 1;
+        o.jauge = 100;
+        o.graine = graine + k;
+        jeu_demarrer(&o);
+        while (!jeu_image()) attendre_image();
+        res = jeu_resultat();
+        rep = jeu_quiz_reponse();
+        if (res == RES_QUITTER) goto fin;
+        if (rep == QUIZ_TRICHE) rep = qq->bonne;
+        ok = rep == qq->bonne;
+        bonnes += ok;
+
+        /* La correction : bonne réponse en jaune, la réponse tirée en rouge si fausse. */
+        ihm_effacer();
+        video_masquer(HW_MONDE, HW_MAX);
+        wt_quiz_fanny();
+        ihm_texte(1, 3, ok ? PAL_JAUNE : PAL_ROUGE,
+                  ok ? "BONNE REPONSE !" : rep < 3 ? "RATE !" : "AUCUNE CIBLE TOUCHEE");
+        son_jouer(ok ? SND_APPLAUDISSEMENTS : SND_DECEPTION);
+        wt_ecrire_coupe(1, 4, 27, 11, PAL_BLEU, qq->explication);
+        wt_quiz_choix(qq, (s8)qq->bonne, rep < 3 && !ok ? (s8)rep : -1);
+        q = copier(buf, "BONNES REPONSES : ");
+        q = ihm_entier(q, bonnes, 1);
+        q = copier(q, "/");
+        ihm_entier(q, k + 1, 1);
+        ihm_texte(1, 25, PAL_BLANC, buf);
+        ihm_centre(26, PAL_BLEU, "A : CONTINUER");
+        wt_quiz_voix(qq, 1);
+        wt_attendre_ab(720);
+        web_quiz_voix("");
+    }
+
+    /* Bilan. */
+    gagne = bonnes >= 2;
+    ihm_effacer();
+    video_masquer(HW_MONDE, HW_MAX);
+    wt_quiz_fanny();
+    q = copier(buf, "RESULTAT : ");
+    q = ihm_entier(q, bonnes, 1);
+    copier(q, "/3");
+    ihm_texte(1, 3, PAL_JAUNE, buf);
+    if (gagne) {
+        u8 deja = (bloc_wt.vaincus[pid] & WT_TENUE) != 0;
+        bloc_wt.vaincus[pid] |= WT_TENUE;
+        wt_sauvegarder();
+        son_jouer(SND_OVATION);
+        ihm_texte(1, 7, PAL_JAUNE, deja ? "TENUE DEJA GAGNEE :" : "TENUE DEBLOQUEE :");
+        ihm_texte(1, 9, PAL_BLANC, p->nom);
+        wt_ecrire_coupe(1, 12, 27, 6, PAL_BLEU,
+                        "FANNY PEUT LA PORTER : MENU WORLD TOUR, LIGNE TENUE DE FANNY.");
+    } else {
+        son_jouer(SND_DECEPTION);
+        ihm_texte(1, 7, PAL_ROUGE, "PAS CETTE FOIS...");
+        wt_ecrire_coupe(1, 10, 27, 6, PAL_BLANC,
+                        "IL FAUT 2 BONNES REPONSES. REJOUE LE QUIZ DEPUIS LE MENU WORLD TOUR.");
+    }
+    ihm_centre(26, PAL_BLEU, "A : CONTINUER");
+    wt_attendre_ab(480);
+
+fin:
+    web_quiz_voix("");
+    web_fanny_quiz(-1);
+    video_masquer(HW_MONDE, HW_MAX);
+    ihm_effacer();
+    return gagne;
+}
+
 void world_tour_jouer(const OptionsJeu *base_opt)
 {
     u8 liste[WT_NB_PAYS];
@@ -460,8 +718,8 @@ void world_tour_jouer(const OptionsJeu *base_opt)
             son_jouer(SND_BIP);
             break;
         }
-        if (c & CNT_UP)   { ligne = ligne == 0 ? 4 : (u8)(ligne - 1); son_jouer(SND_BIP); maj = 1; }
-        if (c & CNT_DOWN) { ligne = ligne == 4 ? 0 : (u8)(ligne + 1); son_jouer(SND_BIP); maj = 1; }
+        if (c & CNT_UP)   { ligne = ligne == 0 ? 6 : (u8)(ligne - 1); son_jouer(SND_BIP); maj = 1; }
+        if (c & CNT_DOWN) { ligne = ligne == 6 ? 0 : (u8)(ligne + 1); son_jouer(SND_BIP); maj = 1; }
 
         /* Raccourcis C / D : changer de continent directement */
         if (c & (CNT_C | CNT_D)) {
@@ -496,10 +754,32 @@ void world_tour_jouer(const OptionsJeu *base_opt)
                 parcours ^= 1;
                 son_jouer(SND_BIP);
                 maj = 1;
+            } else if (ligne == 6 && (c & (CNT_LEFT | CNT_RIGHT))) {
+                /* tenue suivante / précédente parmi les gagnées (0 = classique) */
+                u8 tn = bloc_wt.tenue, n;
+                for (n = 0; n <= WT_NB_PAYS; n++) {
+                    tn = (u8)((tn + (d > 0 ? 1 : WT_NB_PAYS)) % (WT_NB_PAYS + 1));
+                    if (!tn || (bloc_wt.vaincus[tn - 1] & WT_TENUE)) break;
+                }
+                bloc_wt.tenue = tn;
+                wt_sauvegarder();
+                web_fanny_tenue((int)tn - 1);
+                son_jouer(SND_BIP);
+                maj = 1;
             }
         }
 
-        if (((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) && !world_tour_pays_ouvert(liste[pos])) {
+        if ((c & CNT_A) && ligne == 6) {
+            son_jouer(SND_BIP);
+        } else if ((c & CNT_A) && ligne == 5) {
+            if (!bloc_wt.vaincus[liste[pos]]) son_jouer(SND_DECEPTION);
+            else {
+                son_jouer(SND_VALIDE);
+                wt_quiz(base_opt, liste[pos], t * 2654435761u + 99u);
+                son_jouer(SND_MUSIQUE_TITRE);
+                maj = 1;
+            }
+        } else if (((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) && !world_tour_pays_ouvert(liste[pos])) {
             son_jouer(SND_DECEPTION);
         } else if ((c & CNT_A) || (st & (CNT_START1 | CNT_START2))) {
             son_jouer(SND_VALIDE);
@@ -518,6 +798,9 @@ void world_tour_jouer(const OptionsJeu *base_opt)
                     bloc_wt.dernier_pays = pid;
                     wt_sauvegarder();
                     if (nouveau) wt_annoncer_deblocage(pid);
+                    /* Bonus : le quiz du pays, tant que sa tenue n'est pas gagnée (B : plus tard). */
+                    if (!(bloc_wt.vaincus[pid] & WT_TENUE))
+                        wt_quiz(base_opt, pid, t * 2654435761u + (u32)pid * 31u + 5u);
                     if (parcours == 0 && pos + 1 < nb && world_tour_pays_ouvert(liste[pos + 1])) {
                         pos++;
                         bloc_wt.dernier_pays = liste[pos];

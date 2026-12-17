@@ -527,6 +527,105 @@
     req: 0,
   };
   const glCompoIdx = new Array(COMPO_SLOTS).fill(-1);
+
+  // Quiz de Fanny (bonus World Tour) : tenue du pays affichée en grand (sprite portrait de Fanny
+  // tagué angle 6) et tenue portée par Fanny dans tout le jeu (portrait recadré sur le buste).
+  // Images assets/wt/fanny/NNN.webp (512x704), voix assets/wt/quiz/voix/<clé>.mp3.
+  let FANNY_PORTRAIT_DEF = -1;
+  const FANNY_BUSTE = [0.28, 0.005, 0.72, 0.325];    // u0, v0, u1, v1 du portrait recadré
+  const fannyImg = {
+    quiz: { pays: -1, img: null, ready: false, tex: -1, req: 0 },
+    tenue: { pays: -1, img: null, ready: false, tex: -1, req: 0 },
+  };
+  // Buste pour l'écran VS : 64 % de la largeur de l'image, hauteur au format du sprite.
+  function fannyBusteVs(dw, dh) {
+    const cw = 0.64, ch = Math.min(0.6, cw * (512 / 704) * (dh / Math.max(1, dw)));
+    return [(1 - cw) / 2, 0, (1 + cw) / 2, ch];
+  }
+  function fannyCharger(slot, pays) {
+    const st = fannyImg[slot];
+    if (st.pays === pays && (st.ready || pays < 0)) return;
+    st.pays = pays;
+    st.ready = false;
+    st.img = null;
+    const req = ++st.req;
+    if (pays < 0) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      if (st.req !== req) return;
+      st.img = img;
+      if (useWebGL) glUpdateDynamicTex(st.tex, img);
+      st.ready = true;
+    };
+    img.src = `assets/wt/fanny/${String(pays + 1).padStart(3, '0')}.webp?v=${MUSIC_VER}`;
+  }
+  // Mode triche, seulement en local (localhost, 127.0.0.1, *.localhost) : un bouton « Gagner »
+  // termine la partie, l'épreuve ou la question du quiz en cours sur une victoire du joueur.
+  // Absent du site publié : le bouton n'est jamais créé hors d'un hôte local.
+  function installerTricheLocale() {
+    const h = location.hostname;
+    const local = h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h.endsWith('.localhost');
+    if (!local || document.getElementById('triche-gagner') || typeof Module._web_triche_gagner !== 'function') return;
+    const b = document.createElement('button');
+    b.id = 'triche-gagner';
+    b.type = 'button';
+    b.textContent = '🏆 Gagner';
+    b.title = 'Mode triche (local) : gagner la partie ou le quiz en cours';
+    b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:6px 12px;border-radius:999px;' +
+      'border:1px solid #f5c352;background:rgba(120,20,20,.85);color:#fde68a;font:800 13px system-ui,sans-serif;cursor:pointer';
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      b.blur();
+      Module._web_triche_gagner();
+    });
+    document.body.appendChild(b);
+  }
+
+  window.__neoFannyQuiz = (pays) => fannyCharger('quiz', pays);
+  window.__neoFannyTenue = (pays) => fannyCharger('tenue', pays);
+
+  // Voix du quiz : clés séparées par des virgules, lues l'une après l'autre ; '' coupe.
+  let quizVoixReq = 0;
+  let quizVoixSrc = null;
+  const quizVoixCache = new Map();
+  window.__neoQuizVoix = (liste) => {
+    const req = ++quizVoixReq;
+    if (quizVoixSrc) { try { quizVoixSrc.stop(); } catch {} quizVoixSrc = null; }
+    const cles = (liste || '').split(',').filter(Boolean);
+    const charger = (k) => {
+      if (quizVoixCache.has(k)) return quizVoixCache.get(k);
+      const pr = fetch(`assets/wt/quiz/voix/${k}.mp3`).then((r) => r.arrayBuffer())
+        .then((b) => audioCtx.decodeAudioData(b)).catch(() => null);
+      quizVoixCache.set(k, pr);
+      while (quizVoixCache.size > 12) quizVoixCache.delete(quizVoixCache.keys().next().value);
+      return pr;
+    };
+    const suivante = async (i) => {
+      if (i >= cles.length || req !== quizVoixReq) return;
+      if (!audioCtx || audioCtx.state !== 'running' || audioMuted || !masterGain) return;
+      cles.slice(i + 1, i + 3).forEach(charger);
+      const buf = await charger(cles[i]);
+      if (req !== quizVoixReq) return;
+      if (!buf) { suivante(i + 1); return; }
+      try {
+        const src = audioCtx.createBufferSource();
+        const g = audioCtx.createGain();
+        g.gain.value = 1.0;
+        src.buffer = buf;
+        src.connect(g);
+        g.connect(masterGain);
+        quizVoixSrc = src;
+        src.onended = () => {
+          try { src.disconnect(); g.disconnect(); } catch {}
+          if (quizVoixSrc === src) quizVoixSrc = null;
+          if (req === quizVoixReq) setTimeout(() => suivante(i + 1), 350);
+        };
+        src.start();
+      } catch {}
+    };
+    if (cles.length && audioCtx) suivante(0);
+  };
   let wtPortraitCanvas = null;
   const wtImgCache = new Map();       // LRU max 8 entrées (4 pays decor+abords)
   const wtAnthemCache = new Map();    // LRU max 4 hymnes décodés
@@ -1588,6 +1687,28 @@
           }
         }
 
+        if (angle === 7 && def >= WT_INTRO_BASES[0] && def < WT_INTRO_BASES[0] + 7) {
+          // écran VS : buste de Fanny dans la tenue choisie (recadré au format du sprite)
+          const ft = fannyImg.tenue;
+          if (ft.ready) {
+            const b = fannyBusteVs(dw, dh);
+            glPushQuad(ft.tex, dx, dy, dx + dw, dy + dh, b[0], b[1], b[2], b[3]);
+          }
+          continue;
+        }
+        if (def === FANNY_PORTRAIT_DEF) {
+          if (angle === 6) {                // quiz : Fanny en tenue, image entière
+            const fq = fannyImg.quiz;
+            if (fq.ready) glPushQuad(fq.tex, dx, dy, dx + dw, dy + ((dw * 704 / 512) | 0), 0, 0, 1, 1);
+            continue;
+          }
+          const ft = fannyImg.tenue;
+          if (ft.ready && (angle <= 4)) {
+            glPushQuad(ft.tex, dx, dy, dx + dw, dy + dh, FANNY_BUSTE[0], FANNY_BUSTE[1], FANNY_BUSTE[2], FANNY_BUSTE[3]);
+            continue;
+          }
+        }
+
         const rotInfo = hdRot[def];
         if (rotInfo) {
           const ti = rotInfo[0];
@@ -1759,6 +1880,29 @@
                 continue;
               }
             }
+          }
+        }
+
+        if (angle === 7 && def >= WT_INTRO_BASES[0] && def < WT_INTRO_BASES[0] + 7) {
+          const ft = fannyImg.tenue;
+          if (ft.ready) {
+            const b = fannyBusteVs(dw, dh), iw = ft.img.naturalWidth, ih = ft.img.naturalHeight;
+            ctx.drawImage(ft.img, b[0] * iw, b[1] * ih, (b[2] - b[0]) * iw, (b[3] - b[1]) * ih, dx, dy, dw, dh);
+          }
+          continue;
+        }
+        if (def === FANNY_PORTRAIT_DEF) {
+          if (angle === 6) {
+            const fq = fannyImg.quiz;
+            if (fq.ready) ctx.drawImage(fq.img, dx, dy, dw, (dw * 704 / 512) | 0);
+            continue;
+          }
+          const ft = fannyImg.tenue;
+          if (ft.ready && angle <= 4) {
+            const iw = ft.img.naturalWidth, ih = ft.img.naturalHeight;
+            ctx.drawImage(ft.img, FANNY_BUSTE[0] * iw, FANNY_BUSTE[1] * ih, (FANNY_BUSTE[2] - FANNY_BUSTE[0]) * iw,
+                          (FANNY_BUSTE[3] - FANNY_BUSTE[1]) * ih, dx, dy, dw, dh);
+            continue;
           }
         }
 
@@ -2340,6 +2484,7 @@
       wideSet = new Set(manifest.wide || []);
       tileWideSet = new Set(manifest.tileWide || []);
       portraitSet = new Set(manifest.portraits || []);
+      FANNY_PORTRAIT_DEF = (manifest.portraits || [])[0] ?? -1;   // même ordre que PORTRAITS_ARCH (Fanny d'abord)
       const assetVer = manifest.v || String(Date.now());
 
       // Charger les atlas WebP par lots de 3 max sur TV (évite la saturation de sockets webOS) + retry anti-cache
@@ -2382,6 +2527,11 @@
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
         glWtSheetMIdx = glTextures.length;
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        for (const st of [fannyImg.quiz, fannyImg.tenue]) {
+          st.tex = glTextures.length;
+          glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+          if (st.ready && st.img) glUpdateDynamicTex(st.tex, st.img);
+        }
         for (let ci = 0; ci < COMPO_SLOTS; ci++) {
           glCompoIdx[ci] = glTextures.length;
           glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
@@ -2420,6 +2570,7 @@
       setStatus(statusLabel(), 'running');
 
       requestAnimationFrame(rafLoop);
+      installerTricheLocale();
       Module._web_start_game();
     } catch (err) {
       console.error(err);

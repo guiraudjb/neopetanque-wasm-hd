@@ -170,7 +170,11 @@ static struct {
     fx demo_x0, demo_y0;
     fx demo_jauge_cible;
     u8 coups_joues;         /* coups terminés (pour limiter la durée de la démo) */
-    u8 demo_quitte;         /* 1 : fin de démo courte (coups_max atteint) */
+    u8 demo_quitte;         /* 1 : fin de démo courte (coups_max atteint), ou quiz répondu */
+    int8_t quiz_obj[3];     /* quiz : objets du monde portant les réponses 1, 2, 3 */
+    u8 quiz_rep;            /* quiz : réponse touchée (0..2), 255 : aucune, QUIZ_TRICHE */
+    u8 quiz_vise;           /* quiz : cible où le bouton D a posé le viseur */
+    u8 quiz_lab[3][2];      /* quiz : cases (colonne, ligne) des numéros écrits au-dessus des cibles */
     /* Menu Pause en jeu (E_PAUSE). */
     u8 etat_pause;          /* état sauvegardé avant la pause */
     u8 pause_sous;          /* 0: menu, 1: commandes, 2: options rapides, 3: confirm recommencer, 4: confirm quitter */
@@ -185,6 +189,19 @@ static struct {
 } J;
 
 #define MODE_EPREUVE (J.opt.mode == MODE_BONUS)
+#define MODE_QUIZ (MODE_EPREUVE && J.opt.epreuve == EPREUVE_QUIZ)
+/* Le quiz se joue comme le tir de précision (boules posées au sol), avec trois cibles. */
+#define EPREUVE_AU_SOL (J.opt.epreuve == EPREUVE_PRECISION || J.opt.epreuve == EPREUVE_QUIZ)
+static const char *const *quiz_choix;
+static const char *quiz_entete;
+
+void jeu_quiz_preparer(const char *const choix[3], const char *entete)
+{
+    quiz_choix = choix;
+    quiz_entete = entete;
+}
+
+u8 jeu_quiz_reponse(void) { return J.quiz_rep; }
 static void maj_score(void);
 static int retro_possible(u8 lancer);
 
@@ -421,7 +438,7 @@ static void preparer_tour(void)
     ihm_texte(1, 7, PAL_BLANC, style_courant());
     if (MODE_EPREUVE) {                       /* épreuve : tir au fer imposé */
         J.lancer = LANCER_FER;
-        ihm_ligne(7, PAL_BLANC, "D : VISER LA CIBLE");
+        ihm_ligne(7, PAL_BLANC, MODE_QUIZ ? "D : CIBLE SUIVANTE" : "D : VISER LA CIBLE");
     }
     if (est_demo())
         ihm_texte(24, 6, PAL_JAUNE, "DEMO  A:TITRE");
@@ -474,6 +491,8 @@ void jeu_demarrer(const OptionsJeu *o)
     J.quitter_partie = 0;
     J.coups_joues = 0;
     J.demo_quitte = 0;
+    J.quiz_rep = 255;
+    { u8 k; for (k = 0; k < 3; k++) J.quiz_lab[k][0] = J.quiz_lab[k][1] = 255; }
     J.net_turn_seq = 0;
     J.net_aim_tick = 0;
     J.net_end_sent = 0;
@@ -1010,7 +1029,13 @@ static void etat_visee(void)
         lat = J.maintien < 20 ? FX(0.002) : J.maintien < 50 ? FX(0.006) : FX(0.015);
         if (J.mene.sens < 0) { avance = -avance; lat = -lat; }
         if (a & CNT_D) {
-            if (MODE_EPREUVE) { J.vx = J.tx; J.vy = J.ty; son_jouer(SND_BIP); }
+            if (MODE_QUIZ) {            /* D : d'une cible-réponse à la suivante */
+                const Objet *c;
+                J.quiz_vise = (u8)((J.quiz_vise + 1) % 3);
+                c = &J.mene.monde.obj[J.quiz_obj[J.quiz_vise]];
+                J.vx = c->x; J.vy = c->y;
+                son_jouer(SND_BIP);
+            } else if (MODE_EPREUVE) { J.vx = J.tx; J.vy = J.ty; son_jouer(SND_BIP); }
             else viseur_suivant();
             J.calme = 0;                    /* changer de cible remue la main : elle repart de zéro */
             aim_changed = 1;
@@ -1393,7 +1418,7 @@ static const char *const NOMS_EPREUVE[NB_EPREUVES] = { "TIR DE PRECISION", "TIR 
    souche, +24 cm pour l'œuf. Recherche par dichotomie (14 pas, précision 0,2 mm). */
 static fx hauteur_cible(void)
 {
-    if (!MODE_EPREUVE || J.opt.epreuve == EPREUVE_PRECISION) return 0;
+    if (!MODE_EPREUVE || EPREUVE_AU_SOL) return 0;
     if (J.opt.epreuve == EPREUVE_SOUCHE) return J.oz;               /* centre contre centre */
     return J.oz + R_OEUF - RAYON_BOULE;                             /* la boule frôle l'œuf */
 }
@@ -1426,6 +1451,26 @@ static void sol_pour_cible(fx x0, fx y0, fx *wx, fx *wy)
 
 static void maj_score(void)
 {
+    if (MODE_QUIZ) {
+        char buf[40], *q = buf;
+        u8 k, n;
+        ihm_effacer_ligne(3);
+        ihm_effacer_ligne(4);
+        q = copier_txt(q, quiz_entete ? quiz_entete : "QUIZ DE FANNY");
+        q = copier_txt(q, "  BOULE ");
+        q = ihm_entier(q, J.essai + 1, 1);
+        copier_txt(q, "/3");
+        ihm_centre(3, PAL_JAUNE, buf);
+        for (k = 0; k < 3; k++) {          /* les réponses, une par ligne, sous le score */
+            const char *t = quiz_choix ? quiz_choix[k] : "";
+            q = buf;
+            *q++ = (char)('1' + k); *q++ = ' ';
+            for (n = 0; t[n] && n < 36; n++) *q++ = t[n];
+            *q = 0;
+            ihm_ligne((u8)(8 + k), PAL_BLANC, buf);
+        }
+        return;
+    }
     if (MODE_EPREUVE) {
         char buf[40], *q = buf;
         ihm_effacer_ligne(3);
@@ -1444,14 +1489,29 @@ static void maj_score(void)
 static void epreuve_essai(void)
 {
     J.mene.monde = J.modele;
-    J.mene.en_main[0] = (u8)(BOULES_EPREUVE - J.essai);
+    J.mene.en_main[0] = (u8)((MODE_QUIZ ? BOULES_QUIZ : BOULES_EPREUVE) - J.essai);
     J.mene.en_main[1] = 0;
     J.tx = X_EPREUVE[J.essai];
     J.ty = J.mene.cercle_y + (J.mene.sens > 0 ? DIST_EPREUVE[J.essai] : -DIST_EPREUVE[J.essai]);
     J.touche_cible = 0;
     J.obj_cible = -1;
     J.ovx = J.ovy = J.ovz = 0;
-    if (J.opt.epreuve == EPREUVE_PRECISION) {
+    if (MODE_QUIZ) {                /* trois boules en travers du terrain, à 7 m, 1,3 m d'écart */
+        u8 k;
+        J.tx = 0;
+        J.ty = J.mene.cercle_y + (J.mene.sens > 0 ? FX(7.0) : -FX(7.0));
+        for (k = 0; k < 3; k++) {
+            int i = monde_ajouter(&J.mene.monde, OBJ_BOULE, 1);
+            Objet *c = &J.mene.monde.obj[i];
+            /* réponse 1 à gauche de l'écran : la caméra regarde dans le sens du jeu */
+            c->x = (J.mene.sens > 0 ? FX(1.3) : -FX(1.3)) * ((int)k - 1);
+            c->y = J.ty; c->z = 0;
+            c->etat = ETAT_ARRET;
+            J.quiz_obj[k] = (int8_t)i;
+        }
+        J.quiz_vise = 1;
+        J.tz = 0;
+    } else if (J.opt.epreuve == EPREUVE_PRECISION) {
         int i = monde_ajouter(&J.mene.monde, OBJ_BOULE, 1);
         Objet *c = &J.mene.monde.obj[i];
         c->x = J.tx; c->y = J.ty; c->z = 0;
@@ -1486,8 +1546,8 @@ static void epreuve_debut(void)
         J.minuteur = 70;
         ihm_bandeau(PAL_JAUNE, BANDEAUX[J.opt.epreuve % NB_EPREUVES]);
     } else {
-        J.minuteur = 120;
-        ihm_bandeau(PAL_JAUNE, "EPREUVE BONUS : 5 BOULES");
+        J.minuteur = MODE_QUIZ ? 60 : 120;
+        ihm_bandeau(PAL_JAUNE, MODE_QUIZ ? "TIRE SUR TA REPONSE !" : "EPREUVE BONUS : 5 BOULES");
     }
 }
 
@@ -1495,7 +1555,7 @@ static void epreuve_debut(void)
 static void epreuve_vol(Objet *o)
 {
     fx dx, dy, dz, r;
-    if (J.opt.epreuve == EPREUVE_PRECISION || J.touche_cible || o->etat == ETAT_NULLE) return;
+    if (EPREUVE_AU_SOL || J.touche_cible || o->etat == ETAT_NULLE) return;
     dx = o->x - J.ox;
     dy = o->y - J.oy;
     if (J.opt.epreuve == EPREUVE_SOUCHE) { dz = o->z - J.oz; r = 2 * RAYON_BOULE + FX(0.03); }
@@ -1538,6 +1598,24 @@ static void epreuve_resultat(void)
     u16 gain = 0;
     const char *t = "RATE";
     char buf[32], *q = buf;
+    if (MODE_QUIZ) {
+        J.reac_perso = FANNY;
+        J.reac_t = 0;
+        if (J.quiz_rep < 3) {
+            q = copier_txt(q, "REPONSE ");
+            *q++ = (char)('1' + J.quiz_rep);
+            copier_txt(q, " !");
+            ihm_bandeau(PAL_JAUNE, buf);
+            son_jouer(SND_CHOC);
+            J.reac = NB_POSES;
+        } else {
+            ihm_bandeau(PAL_ROUGE, J.essai + 1 < BOULES_QUIZ ? "AUCUNE CIBLE : ENCORE !" : "AUCUNE CIBLE TOUCHEE");
+            son_jouer(SND_DECEPTION);
+            J.reac = POSE_DECEPTION;
+        }
+        maj_score();
+        return;
+    }
     if (J.opt.epreuve == EPREUVE_PRECISION) {
         const Objet *c = &J.mene.monde.obj[J.obj_cible], *o = &J.mene.monde.obj[J.obj];
         if (c->touche) {
@@ -1593,6 +1671,29 @@ static void dessiner_epreuve(void)
 {
     s16 sx, sy;
     fx d;
+    if (MODE_QUIZ) {                /* cercle sous chaque cible + son numéro au-dessus */
+        u8 k;
+        for (k = 0; k < 3; k++) {
+            const Objet *c = &J.mene.monde.obj[J.quiz_obj[k]];
+            u8 col = 255, lig = 255;
+            if ((d = camera_projeter(&J.cam, c->x, c->y, 0, &sx, &sy))) {
+                scene_ajouter(SPR_CERCLE, sx, (s16)(sy + 4), camera_zoom(FX(0.55), d, 64), d + FX(0.05));
+                if (sx >= 8 && sx < 312 && sy >= 40 && sy < 216 && J.etat != E_VOL && J.etat != E_RALENTI) {
+                    col = (u8)(sx >> 3);
+                    lig = (u8)((sy >> 3) - 1);
+                }
+            }
+            if ((J.quiz_lab[k][0] != col || J.quiz_lab[k][1] != lig) && J.quiz_lab[k][0] < 40)
+                ihm_texte(J.quiz_lab[k][0], J.quiz_lab[k][1], PAL_BLANC, " ");
+            if (col < 40) {             /* réécrit à chaque image : les bandeaux effacent des lignes */
+                char t[2] = { (char)('1' + k), 0 };
+                ihm_texte(col, lig, PAL_JAUNE, t);
+            }
+            J.quiz_lab[k][0] = col;
+            J.quiz_lab[k][1] = lig;
+        }
+        return;
+    }
     if (J.opt.epreuve == EPREUVE_PRECISION) {
         if ((d = camera_projeter(&J.cam, J.tx, J.ty, 0, &sx, &sy)))
             scene_ajouter(SPR_CERCLE, sx, (s16)(sy + 4), camera_zoom(FX(0.55), d, 64), d + FX(0.05));
@@ -1657,7 +1758,14 @@ static void etat_vol(void)
     if (MODE_EPREUVE) epreuve_vol(&J.mene.monde.obj[J.obj]);
     /* Bruitages : choc entre objets, chute au sol, début du roulement de l'objet lancé. */
     for (i = 0; i < n; i++)
-        if (J.mene.monde.obj[i].touche && !touche[i]) { son_jouer(SND_CHOC); break; }
+        if (J.mene.monde.obj[i].touche && !touche[i]) {
+            if (MODE_QUIZ && J.quiz_rep == 255) {       /* quiz : la première cible touchée répond */
+                u8 k;
+                for (k = 0; k < 3; k++) if (J.quiz_obj[k] == i) J.quiz_rep = k;
+            }
+            son_jouer(SND_CHOC);
+            break;
+        }
     if (i == n) {
         for (i = 0; i < n; i++)
             if (J.mene.monde.obj[i].rebonds > rebonds[i]) { son_jouer(SND_CHUTE); break; }
@@ -1771,6 +1879,12 @@ static void etat_arret(void)
     }
     if (J.opt.coups_max && ++J.coups_joues >= J.opt.coups_max) {
         J.demo_quitte = 1;
+        return;
+    }
+    if (MODE_QUIZ) {
+        if (J.quiz_rep != 255 || J.essai + 1 >= BOULES_QUIZ) { J.demo_quitte = 1; return; }
+        J.essai++;
+        epreuve_essai();
         return;
     }
     if (MODE_EPREUVE) {
@@ -2139,7 +2253,7 @@ static void pause_reprendre(void)
         ihm_ligne(6, J.equipe == 0 ? PAL_BLEU : PAL_ROUGE, nom_joueur(J.equipe));
         ihm_texte(8, 6, PAL_BLANC, J.lance_but ? "LANCE LE BUT" : "JOUE");
         ihm_texte(1, 7, PAL_BLANC, style_courant());
-        if (MODE_EPREUVE) ihm_ligne(7, PAL_BLANC, "D : VISER LA CIBLE");
+        if (MODE_EPREUVE) ihm_ligne(7, PAL_BLANC, MODE_QUIZ ? "D : CIBLE SUIVANTE" : "D : VISER LA CIBLE");
         if (J.etat == E_JAUGE) {
             ihm_jauge(J.jauge);
             ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER");
@@ -2298,6 +2412,19 @@ int jeu_image(void)
     if ((J.opt.en_ligne && web_net_abort_requested()) || (!J.opt.en_ligne && web_net_match_pending())) {
         if (J.opt.en_ligne) web_net_clear_abort();
         J.resultat = RES_QUITTER;
+        scene_vider();
+        ihm_carte_cacher();
+        ihm_jauge_cacher();
+        ihm_icone_cacher();
+        ihm_effacer();
+        return 1;
+    }
+    /* Mode triche (bouton « Gagner », seulement en local) : victoire immédiate du joueur 1. */
+    if (web_triche_prendre() && !J.opt.en_ligne && !est_demo() && J.etat != E_FIN_PARTIE) {
+        if (MODE_QUIZ) J.quiz_rep = QUIZ_TRICHE;
+        J.partie.score[0] = (u8)(J.partie.cible ? J.partie.cible : 13);
+        J.partie.score[1] = 0;
+        J.resultat = 0;
         scene_vider();
         ihm_carte_cacher();
         ihm_jauge_cacher();
