@@ -598,7 +598,8 @@ void *web_online_get_name_buf(void)
 
 EMSCRIPTEN_KEEPALIVE
 void web_online_launch(unsigned int graine, int terrain, int formation, int distribution,
-                       int cible, int mon_equipe, int wt_pays, int wt_adv_mode)
+                       int cible, int mon_equipe, int wt_pays, int wt_adv_mode,
+                       int perso_j1, int perso_j2, int wt_j1, int wt_j2)
 {
     memset(&net_pending_opt, 0, sizeof(net_pending_opt));
     net_pending_opt.mode = MODE_2J;
@@ -614,6 +615,10 @@ void web_online_launch(unsigned int graine, int terrain, int formation, int dist
     net_pending_opt.wt_adv_mode = (u8)(wt_adv_mode % 3);
     net_pending_opt.en_ligne = 1;
     net_pending_opt.mon_equipe = (u8)(mon_equipe ? 1 : 0);
+    net_pending_opt.perso_j1 = (u8)((perso_j1 >= 0 && perso_j1 < NB_PERSOS) ? perso_j1 : FANNY);
+    net_pending_opt.perso_j2 = (u8)((perso_j2 >= 0 && perso_j2 < NB_PERSOS) ? perso_j2 : MARIUS);
+    net_pending_opt.wt_j1 = (u8)((wt_j1 >= 0 && wt_j1 <= 230) ? wt_j1 : 0);
+    net_pending_opt.wt_j2 = (u8)((wt_j2 >= 0 && wt_j2 <= 230) ? wt_j2 : 0);
     memcpy(net_pending_opt.nom_j1, net_name_buf, 15);
     net_pending_opt.nom_j1[15] = 0;
     memcpy(net_pending_opt.nom_j2, net_name_buf + 16, 15);

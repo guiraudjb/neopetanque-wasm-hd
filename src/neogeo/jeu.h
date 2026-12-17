@@ -56,6 +56,10 @@ typedef struct {
     u8 wt_adv_mode;     /* 0 : joueuse (F), 1 : joueur (H), 2 : duo mixte (F+H, doublette) */
     u8 en_ligne;        /* 1 : match multijoueur en ligne (WebSocket) */
     u8 mon_equipe;      /* 0 : équipe Bleue (hôte), 1 : équipe Rouge (invité) */
+    u8 perso_j1;        /* 0..5 : archétype/légende équipe 0 en ligne */
+    u8 perso_j2;        /* 0..5 : archétype/légende équipe 1 en ligne */
+    u8 wt_j1;           /* 0 : canon, 1..230 : (paysId*2 + sex) + 1 pour équipe 0 */
+    u8 wt_j2;           /* 0 : canon, 1..230 : (paysId*2 + sex) + 1 pour équipe 1 */
     char nom_j1[16];    /* pseudo équipe 0 en ligne (ASCII majuscules) */
     char nom_j2[16];    /* pseudo équipe 1 en ligne (ASCII majuscules) */
 } OptionsJeu;

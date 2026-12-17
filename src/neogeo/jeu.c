@@ -287,6 +287,25 @@ static int perso_courant(int e)
     return EQUIPIERS[e][joueur_courant(&J.mene, (Formation)J.opt.formation, e)];
 }
 
+/* Style affiché sous le nom : celui du joueur World Tour choisi en ligne, sinon celui de
+   l'archétype. Libellés de même longueur (11) pour effacer le précédent. */
+static const char *style_courant(void)
+{
+    static const char *const STYLES_WT_F[3] = { "POINTEUSE  ", "TIREUSE    ", "POLYVALENTE" };
+    static const char *const STYLES_WT_M[3] = { "POINTEUR   ", "TIREUR     ", "POLYVALENT " };
+    static const char *const STYLES_CARAC[NB_PERSOS] = {
+        "TIREUSE    ", "POINTEUR   ", "TIREUR     ", "POINTEUR   ", "TIREUSE    ", "CHAMPIONNE "
+    };
+    if (J.opt.en_ligne) {
+        u8 wtid = J.equipe == 0 ? J.opt.wt_j1 : J.opt.wt_j2;
+        if (wtid >= 1 && wtid <= WT_NB_PAYS * 2) {
+            const WtPays *p = &WT_PAYS[(wtid - 1) >> 1];
+            return ((wtid - 1) & 1) ? STYLES_WT_M[p->homme.style % 3] : STYLES_WT_F[p->femme.style % 3];
+        }
+    }
+    return STYLES_CARAC[perso_courant(J.equipe)];
+}
+
 static const char *nom_joueur(int e)
 {
     if (J.opt.en_ligne) {
@@ -379,7 +398,7 @@ static void preparer_tour(void)
     /* Qui joue : en haut, sous le score, pour ne pas couvrir le personnage. */
     ihm_ligne(6, J.equipe == 0 ? PAL_BLEU : PAL_ROUGE, nom_joueur(J.equipe));
     ihm_texte(8, 6, PAL_BLANC, J.lance_but ? "LANCE LE BUT" : "JOUE");
-    ihm_texte(1, 7, PAL_BLANC, CARAC[perso_courant(J.equipe)].style);
+    ihm_texte(1, 7, PAL_BLANC, style_courant());
     if (MODE_EPREUVE) {                       /* épreuve : tir au fer imposé */
         J.lancer = LANCER_FER;
         ihm_ligne(7, PAL_BLANC, "D : VISER LA CIBLE");
@@ -452,7 +471,21 @@ void jeu_demarrer(const OptionsJeu *o)
             J.equipes[0][0] = FANNY;
             J.equipes[1][0] = o->adversaire;
         }
-        if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {
+        if (o->en_ligne) {
+            u8 p0 = (u8)(o->perso_j1 % NB_PERSOS);
+            u8 p1 = (u8)(o->perso_j2 % NB_PERSOS);
+            J.equipes[0][0] = p0;
+            J.equipes[0][1] = (u8)((p0 + 1) % NB_PERSOS);
+            J.equipes[0][2] = (u8)((p0 + 2) % NB_PERSOS);
+            J.equipes[1][0] = p1;
+            J.equipes[1][1] = (u8)((p1 + 1) % NB_PERSOS);
+            J.equipes[1][2] = (u8)((p1 + 2) % NB_PERSOS);
+            if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {
+                web_wt_set((int)(o->wt_pays - 1), (int)o->wt_adv_mode, (int)p1);
+            } else {
+                web_wt_set(-1, 0, 0);
+            }
+        } else if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {
             const WtPays *p = &WT_PAYS[o->wt_pays - 1];
             J.equipes[0][0] = FANNY;
             J.equipes[0][1] = MARIUS;
@@ -697,16 +730,27 @@ static void lancer(fx puissance, fx ecart)
     /* Le talent du personnage réduit ou grossit l'erreur de puissance et d'écart. */
     {
         fx m;
-        if (J.opt.wt_pays >= 1 && J.opt.wt_pays <= WT_NB_PAYS && J.equipe == 1) {
+        u8 is_tir = (u8)(c.lancer == LANCER_FER || c.lancer == LANCER_RAFLE);
+        if (J.opt.en_ligne) {
+            u8 wtid = J.equipe == 0 ? J.opt.wt_j1 : J.opt.wt_j2;
+            if (wtid >= 1 && wtid <= WT_NB_PAYS * 2) {
+                const WtPays *p = &WT_PAYS[(wtid - 1) >> 1];
+                const WtJoueur *wj = ((wtid - 1) & 1) ? &p->homme : &p->femme;
+                m = (fx)(((int32_t)(is_tir ? wj->tr : wj->pt) * FX_UN) / 100);
+            } else {
+                const Carac *k = &CARAC[perso_courant(J.equipe)];
+                m = is_tir ? k->tir : k->point;
+            }
+        } else if (J.opt.wt_pays >= 1 && J.opt.wt_pays <= WT_NB_PAYS && J.equipe == 1) {
             const WtPays *p = &WT_PAYS[J.opt.wt_pays - 1];
             const WtJoueur *wj;
             if (J.opt.wt_adv_mode == 0) wj = &p->femme;
             else if (J.opt.wt_adv_mode == 1) wj = &p->homme;
             else wj = joueur_courant(&J.mene, (Formation)J.opt.formation, 1) == 0 ? &p->femme : &p->homme;
-            m = (fx)(((int32_t)((c.lancer == LANCER_FER || c.lancer == LANCER_RAFLE) ? wj->tr : wj->pt) * FX_UN) / 100);
+            m = (fx)(((int32_t)(is_tir ? wj->tr : wj->pt) * FX_UN) / 100);
         } else {
             const Carac *k = &CARAC[perso_courant(J.equipe)];
-            m = (c.lancer == LANCER_FER || c.lancer == LANCER_RAFLE) ? k->tir : k->point;
+            m = is_tir ? k->tir : k->point;
         }
         puissance = FX_UN + fx_mul(puissance - FX_UN, m);
         ecart = fx_mul(ecart, m);
@@ -1875,7 +1919,10 @@ static void dessiner(void)
                    : EQUIPIERS[e][joueur_courant(&J.mene, (Formation)J.opt.formation, e)];
         u8 pose = (J.etat == E_VOL || J.etat == E_ARRET || J.etat == E_RALENTI) ? J.pose : POSE_ATTENTE;
         u8 wt_tag = 0;
-        if (J.opt.wt_pays >= 1 && e == 1) {
+        if (J.opt.en_ligne) {
+            if (e == 0 && J.opt.wt_j1 > 0) wt_tag = 128;
+            else if (e == 1 && J.opt.wt_j2 > 0) wt_tag = 144;
+        } else if (J.opt.wt_pays >= 1 && e == 1) {
             u8 slot = J.opt.wt_adv_mode == 1 ? 1
                       : (J.opt.wt_adv_mode == 2
                          ? ((J.etat == E_VOL || J.etat == E_ARRET || J.etat == E_RALENTI)
@@ -1903,7 +1950,12 @@ static void dessiner(void)
             dy = t < 12 ? (s16)(t / 3) : 4;
             af = t < 20 ? (u8)(t / 4) : (u8)((((t - 20) / 18) & 1) ? 4 : 5);
         }
-        if (J.opt.wt_pays >= 1) {
+        if (J.opt.en_ligne) {
+            if (J.reac_eq == 0 && J.opt.wt_j1 > 0) wt_off1 = 128;
+            else if (J.reac_eq == 1 && J.opt.wt_j2 > 0) wt_off1 = 144;
+            if (J.reac2_eq == 0 && J.opt.wt_j1 > 0) wt_off2 = 128;
+            else if (J.reac2_eq == 1 && J.opt.wt_j2 > 0) wt_off2 = 144;
+        } else if (J.opt.wt_pays >= 1) {
             u8 slot_wt = J.opt.wt_adv_mode == 1 ? 1 : (J.opt.wt_adv_mode == 2 ? (J.reac_slot ? 1 : 0) : 0);
             if (J.reac_eq == 1) wt_off1 = slot_wt ? 144 : 128;
             if (J.reac2_eq == 1) wt_off2 = J.opt.wt_adv_mode == 1 ? 144 : 128;
@@ -2067,7 +2119,7 @@ static void pause_reprendre(void)
     if (J.etat == E_VISEE || J.etat == E_JAUGE) {
         ihm_ligne(6, J.equipe == 0 ? PAL_BLEU : PAL_ROUGE, nom_joueur(J.equipe));
         ihm_texte(8, 6, PAL_BLANC, J.lance_but ? "LANCE LE BUT" : "JOUE");
-        ihm_texte(1, 7, PAL_BLANC, CARAC[perso_courant(J.equipe)].style);
+        ihm_texte(1, 7, PAL_BLANC, style_courant());
         if (MODE_EPREUVE) ihm_ligne(7, PAL_BLANC, "D : VISER LA CIBLE");
         if (J.etat == E_JAUGE) {
             ihm_jauge(J.jauge);

@@ -17,6 +17,12 @@ function cleanName(raw, fallback = 'JOUEUR') {
   return s || fallback;
 }
 
+function cleanPlayer(p = {}) {
+  const canon = Math.max(0, Math.min(5, Number(p && p.canon) | 0));
+  const wt = Math.max(0, Math.min(230, Number(p && p.wt) | 0));
+  return { canon, wt };
+}
+
 function cleanConfig(cfg = {}) {
   const wtPays = Math.max(0, Math.min(115, Number(cfg.wtPays) | 0));
   const terrain = Math.max(0, Math.min(4, Number(cfg.terrain) | 0));
@@ -109,8 +115,8 @@ export class OnlineHub {
       state: room.state,
       config: room.config,
       players: [
-        p0 ? { name: p0.name, team: 0 } : null,
-        p1 ? { name: p1.name, team: 1 } : null,
+        p0 ? { name: p0.name, team: 0, player: p0.player } : null,
+        p1 ? { name: p1.name, team: 1, player: p1.player } : null,
       ],
       rematch: room.rematch,
     };
@@ -132,6 +138,7 @@ export class OnlineHub {
     const info = {
       id: this.nextClientId++,
       name: 'JOUEUR',
+      player: { canon: 0, wt: 0 },
       roomCode: null,
       team: -1,
       inQueue: false,
@@ -227,8 +234,8 @@ export class OnlineHub {
       graine: room.graine,
       config: room.config,
       players: [
-        { name: p0 ? p0.name : 'BLEU', team: 0 },
-        { name: p1 ? p1.name : 'ROUGE', team: 1 },
+        { name: p0 ? p0.name : 'BLEU', team: 0, player: p0 ? p0.player : { canon: 0, wt: 0 } },
+        { name: p1 ? p1.name : 'ROUGE', team: 1, player: p1 ? p1.player : { canon: 1, wt: 0 } },
       ],
     };
     this.send(room.players[0], { ...payload, myTeam: 0 });
@@ -244,6 +251,19 @@ export class OnlineHub {
 
       case 'set_name':
         info.name = cleanName(msg.name);
+        if (msg.player) info.player = cleanPlayer(msg.player);
+        if (info.roomCode) {
+          const room = this.rooms.get(info.roomCode);
+          if (room) {
+            const snap = this.roomSnapshot(room);
+            this.send(room.players[0], { type: 'room_update', room: snap });
+            this.send(room.players[1], { type: 'room_update', room: snap });
+          }
+        }
+        return;
+
+      case 'set_player':
+        info.player = cleanPlayer(msg.player);
         if (info.roomCode) {
           const room = this.rooms.get(info.roomCode);
           if (room) {
@@ -267,6 +287,7 @@ export class OnlineHub {
         this.removeFromQueue(ws, info);
         this.leaveRoom(ws, info, true);
         if (msg.name) info.name = cleanName(msg.name);
+        if (msg.player) info.player = cleanPlayer(msg.player);
         const code = this.genRoomCode();
         const room = {
           code,
@@ -304,6 +325,7 @@ export class OnlineHub {
         }
         this.leaveRoom(ws, info, true);
         if (msg.name) info.name = cleanName(msg.name);
+        if (msg.player) info.player = cleanPlayer(msg.player);
         room.players[1] = ws;
         info.roomCode = code;
         info.team = 1;
@@ -341,6 +363,7 @@ export class OnlineHub {
       case 'quick_match': {
         this.leaveRoom(ws, info, true);
         if (msg.name) info.name = cleanName(msg.name);
+        if (msg.player) info.player = cleanPlayer(msg.player);
         // Nettoie d'éventuelles sockets fermées dans la file
         this.queue = this.queue.filter((s) => s !== ws && s.readyState === 1 && this.clients.has(s));
         if (this.queue.length > 0) {

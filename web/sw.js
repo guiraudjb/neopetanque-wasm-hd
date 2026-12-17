@@ -4,26 +4,33 @@
  */
 'use strict';
 
-const SHELL_CACHE  = 'neopetanque-shell-v37';
-const ASSETS_CACHE = 'neopetanque-assets-v37';
+const SHELL_CACHE  = 'neopetanque-shell-v38';
+const ASSETS_CACHE = 'neopetanque-assets-v38';
 
 const SHELL_FILES = [
   './',
   './index.html',
-  './style.css?v=37',
-  './app.js?v=37',
-  './online.js?v=37',
-  './pwa.js?v=37',
-  './manifest.json?v=37',
-  './core/neopetanque.js?v=37',
+  './style.css?v=38',
+  './app.js?v=38',
+  './online.js?v=38',
+  './pwa.js?v=38',
+  './manifest.json?v=38',
+  './core/neopetanque.js?v=38',
   './core/neopetanque.wasm',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  './assets/portraits/canon_0.webp',
+  './assets/portraits/canon_1.webp',
+  './assets/portraits/canon_2.webp',
+  './assets/portraits/canon_3.webp',
+  './assets/portraits/canon_4.webp',
+  './assets/portraits/canon_5.webp',
   './assets/musiques.json',
   './assets/hd/manifest.json',
   './assets/wt/manifest.json',
+  './assets/wt/stats.json',
 ];
 
 self.addEventListener('install', (event) => {

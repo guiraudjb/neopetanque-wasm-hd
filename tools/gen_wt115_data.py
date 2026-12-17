@@ -4,6 +4,7 @@ prompts de décors 16:9 HD) pour Neo Pétanque HD :
   - assets/world_tour_115.json         (base maîtresse complète + prompts GPU)
   - src/gen/world_tour_data.h / .c     (tables C compactes compilées en WASM)
   - web/assets/wt/manifest.json        (métadonnées JS pour lazy-loading, drapeaux, avatars)
+  - web/assets/wt/stats.json           (multiplicateurs pt/tr réels du moteur, fiches joueurs en ligne)
 """
 import json
 import os
@@ -15,6 +16,7 @@ OUT_JSON = os.path.join(REPO, "assets/world_tour_115.json")
 OUT_H = os.path.join(REPO, "src/gen/world_tour_data.h")
 OUT_C = os.path.join(REPO, "src/gen/world_tour_data.c")
 OUT_WEB = os.path.join(REPO, "web/assets/wt/manifest.json")
+OUT_STATS = os.path.join(REPO, "web/assets/wt/stats.json")
 
 # Continents (0..4)
 CONT_EUROPE = 0
@@ -528,6 +530,13 @@ def main():
         })
     with open(OUT_WEB, "w", encoding="utf-8") as f:
         json.dump({"v": 32, "countries": web_countries}, f, ensure_ascii=False, separators=(",", ":"))
+
+    # 2b. Multiplicateurs d'erreur réels (pt, tr ×100 ; plus bas = plus précis), lus par web/online.js
+    #     pour que les fiches joueurs affichent les valeurs utilisées par jeu.c. Fichier séparé :
+    #     gen_wt115_persos_wan.py réécrit manifest.json pendant la génération des persos.
+    with open(OUT_STATS, "w", encoding="utf-8") as f:
+        json.dump({"v": 1, "pttr": [[c["joueuse"]["pt"], c["joueuse"]["tr"], c["joueur"]["pt"], c["joueur"]["tr"]]
+                                    for c in countries]}, f, separators=(",", ":"))
 
     # 3. C header + source (src/gen/world_tour_data.h & .c)
     os.makedirs(os.path.dirname(OUT_H), exist_ok=True)

@@ -125,11 +125,15 @@ int intro_perso(u8 perso, const char *l1, const char *l2)
 #define VS_HORS_G (-190)
 #define VS_HORS_D 330
 #endif
-static int intro_versus_core(u8 joueur, u8 adv, const char *nom_adv_custom, const char *l1, const char *l2, int wt_pays)
+/* tag_g / tag_d : 0 = sprite de l'archétype ; 128 / 144 = planche World Tour F / M
+   (en ligne : 128 = joueur de l'équipe bleue, 144 = joueur de l'équipe rouge). */
+static int intro_versus_core(u8 joueur, u8 adv, const char *nom_g_custom, const char *nom_adv_custom,
+                             const char *l1, const char *l2, int wt_pays, u8 tag_g, u8 tag_d)
 {
     u16 t, hw, k;
     s16 xg, xd, dec;
     int abrege = 0;
+    const char *nom_g = nom_g_custom ? nom_g_custom : NOMS_ESPACES[joueur];
     const char *nom_d = nom_adv_custom ? nom_adv_custom : NOMS_ESPACES[adv];
     video_fondu_sortie();                   /* le menu s'éteint, le face-à-face apparaît en fondu */
     ihm_effacer();
@@ -158,13 +162,15 @@ static int intro_versus_core(u8 joueur, u8 adv, const char *nom_adv_custom, cons
             xg = (s16)(VS_XG - (r * r * (VS_XG - VS_HORS_G)) / (24 * 24));
             xd = (s16)(VS_XD + (r * r * (VS_HORS_D - VS_XD)) / (24 * 24));
         } else { xg = VS_XG; xd = VS_XD; }
+        if (tag_g) video_angle(tag_g);
         hw = video_sprite(hw, IMAGES[joueur] + image_perso(joueur, t), xg, VS_Y, ZOOM_PLEIN);
+        if (tag_g) video_angle(0);
         if (xd < VS_HORS_D) {
-            if (wt_pays >= 0) video_angle(128);
+            if (tag_d) video_angle(tag_d);
             hw = video_sprite(hw, IMAGES[adv] + image_perso(adv, t), xd, VS_Y, ZOOM_PLEIN);
-            if (wt_pays >= 0) video_angle(0);
+            if (tag_d) video_angle(0);
         }
-        if (joueur == FANNY && t >= 124 && t < 172) {    /* étincelle du clin d'œil */
+        if (joueur == FANNY && !tag_g && t >= 124 && t < 172) {    /* étincelle du clin d'œil */
             u16 p = (u16)((t - 124) / 4) & 1;
             hw = video_sprite(hw, p ? SPR_ETINCELLE_2 : SPR_ETINCELLE_1, VS_XG + 46, VS_Y + 60, ZOOM_PLEIN);
             hw = video_sprite(hw, p ? SPR_ETINCELLE_1 : SPR_ETINCELLE_2, VS_XG + 34, VS_Y + 50, ZOOM_PLEIN);
@@ -186,7 +192,7 @@ static int intro_versus_core(u8 joueur, u8 adv, const char *nom_adv_custom, cons
         if (t == 60) {
             u8 len_d = longueur(nom_d);
             u8 xd_txt = len_d < 36 ? (u8)(38 - len_d) : 2;
-            ihm_texte(2, 5, PAL_NOM[joueur], NOMS_ESPACES[joueur]);
+            ihm_texte(2, 5, PAL_NOM[joueur], nom_g);
             ihm_texte(xd_txt, 5, PAL_NOM[adv], nom_d);
         }
         if (t == 70 && l2) {
@@ -215,12 +221,18 @@ static int intro_versus_core(u8 joueur, u8 adv, const char *nom_adv_custom, cons
 
 int intro_versus(u8 joueur, u8 adv, const char *l1, const char *l2)
 {
-    return intro_versus_core(joueur, adv, 0, l1, l2, -1);
+    return intro_versus_core(joueur, adv, 0, 0, l1, l2, -1, 0, 0);
 }
 
 int intro_versus_wt(u8 joueur, u8 adv_arch, const char *nom_adv, const char *l1, const char *l2, int wt_pays)
 {
-    return intro_versus_core(joueur, adv_arch, nom_adv, l1, l2, wt_pays);
+    return intro_versus_core(joueur, adv_arch, 0, nom_adv, l1, l2, wt_pays, 0, wt_pays >= 0 ? 128 : 0);
+}
+
+int intro_versus_en_ligne(u8 joueur, u8 adv, const char *nom_g, const char *nom_d, u8 tag_g, u8 tag_d,
+                          const char *l1, const char *l2, int wt_pays)
+{
+    return intro_versus_core(joueur, adv, nom_g, nom_d, l1, l2, wt_pays, tag_g, tag_d);
 }
 
 void intro_fanny(void)

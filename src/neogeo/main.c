@@ -23,6 +23,7 @@
 #include "prefs.h"
 #include "menu.h"
 #include "world_tour.h"
+#include "world_tour_data.h"
 #include "net.h"
 #include <ngdevkit/bios-calls.h>
 
@@ -707,7 +708,8 @@ static void match_en_ligne(void)
     u8 c0, c1;
     char l2[40], *q = l2;
     if (!web_net_consume_match(&o)) return;
-    jeu_capitaines(o.distribution, &c0, &c1);
+    c0 = (u8)(o.perso_j1 % NB_PERSOS);
+    c1 = (u8)(o.perso_j2 % NB_PERSOS);
     copier(&q, o.nom_j1);
     copier(&q, "  VS  ");
     copier(&q, o.nom_j2);
@@ -717,7 +719,19 @@ static void match_en_ligne(void)
     } else {
         web_wt_set(-1, 0, 0);
     }
-    intro_versus(c0, c1, "MATCH EN LIGNE", l2);
+    {
+        /* Joueur World Tour choisi dans le lobby : son prénom et sa planche (128 bleu, 144 rouge). */
+        const char *n0 = 0, *n1 = 0;
+        if (o.wt_j1 >= 1 && o.wt_j1 <= WT_NB_PAYS * 2) {
+            const WtPays *p = &WT_PAYS[(o.wt_j1 - 1) >> 1];
+            n0 = ((o.wt_j1 - 1) & 1) ? p->homme.nom : p->femme.nom;
+        }
+        if (o.wt_j2 >= 1 && o.wt_j2 <= WT_NB_PAYS * 2) {
+            const WtPays *p = &WT_PAYS[(o.wt_j2 - 1) >> 1];
+            n1 = ((o.wt_j2 - 1) & 1) ? p->homme.nom : p->femme.nom;
+        }
+        intro_versus_en_ligne(c0, c1, n0, n1, n0 ? 128 : 0, n1 ? 144 : 0, "MATCH EN LIGNE", l2, -1);
+    }
     if (!web_net_abort_requested()) {
         jouer(&o);
     } else {

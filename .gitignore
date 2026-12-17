@@ -15,3 +15,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Cache local de wrangler (identifiant de compte Cloudflare)
+server/cloudflare/.wrangler/

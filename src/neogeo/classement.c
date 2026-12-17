@@ -14,6 +14,7 @@
 #include "son.h"
 #include "ambiance.h"
 #include "classement.h"
+#include "net.h"
 
 #define SIGNATURE 0x4E504554u          /* « NPET » */
 #define TEMPS_SAISIE (30 * 60)         /* 30 s pour les initiales */
@@ -192,8 +193,9 @@ int classement_afficher(u16 duree, int surligne, u8 interruptible)
         classement_fond_animer(t, HW_MONDE);
         if (surligne >= 0 && t % 30 == 0)    /* la ligne du joueur clignote */
             ihm_texte(7, (u8)(7 + surligne * 2), PAL_JAUNE, (t / 30) & 1 ? " " : ">");
-        if (interruptible && t > 20 &&
-            (((bios_p1change | bios_p2change) & (CNT_A | CNT_B)) || (bios_statchange & (CNT_START1 | CNT_START2)))) {
+        if (interruptible && (web_net_match_pending() ||   /* match en ligne lancé */
+            (t > 20 &&
+             (((bios_p1change | bios_p2change) & (CNT_A | CNT_B)) || (bios_statchange & (CNT_START1 | CNT_START2)))))) {
             scene_vider();
             ihm_effacer();
             return 1;

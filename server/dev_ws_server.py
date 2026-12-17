@@ -28,6 +28,14 @@ def clean_name(raw, fallback="JOUEUR"):
     return s or fallback
 
 
+def clean_player(p):
+    p = p if isinstance(p, dict) else {}
+    return {
+        "canon": max(0, min(5, int(p.get("canon", 0) or 0))),
+        "wt": max(0, min(230, int(p.get("wt", 0) or 0))),
+    }
+
+
 def clean_config(cfg):
     cfg = cfg if isinstance(cfg, dict) else {}
     return {
@@ -132,8 +140,8 @@ class OnlineHub:
             "state": room["state"],
             "config": room["config"],
             "players": [
-                {"name": p0["name"], "team": 0} if p0 else None,
-                {"name": p1["name"], "team": 1} if p1 else None,
+                {"name": p0["name"], "team": 0, "player": p0["player"]} if p0 else None,
+                {"name": p1["name"], "team": 1, "player": p1["player"]} if p1 else None,
             ],
             "rematch": list(room["rematch"]),
         }
@@ -203,8 +211,8 @@ class OnlineHub:
             "graine": room["graine"],
             "config": room["config"],
             "players": [
-                {"name": p0["name"] if p0 else "BLEU", "team": 0},
-                {"name": p1["name"] if p1 else "ROUGE", "team": 1},
+                {"name": p0["name"] if p0 else "BLEU", "team": 0, "player": p0["player"] if p0 else {"canon": 0, "wt": 0}},
+                {"name": p1["name"] if p1 else "ROUGE", "team": 1, "player": p1["player"] if p1 else {"canon": 1, "wt": 0}},
             ],
         }
         room["players"][0].send_json({**base, "myTeam": 0})
@@ -217,6 +225,16 @@ class OnlineHub:
             ws.send_json({"type": "pong", "t": msg.get("t", 0), "online": len(self.clients)})
         elif t == "set_name":
             info["name"] = clean_name(msg.get("name"))
+            if "player" in msg:
+                info["player"] = clean_player(msg.get("player"))
+            if info["roomCode"] and info["roomCode"] in self.rooms:
+                room = self.rooms[info["roomCode"]]
+                snap = self.room_snap(room)
+                for p in room["players"]:
+                    if p:
+                        p.send_json({"type": "room_update", "room": snap})
+        elif t == "set_player":
+            info["player"] = clean_player(msg.get("player"))
             if info["roomCode"] and info["roomCode"] in self.rooms:
                 room = self.rooms[info["roomCode"]]
                 snap = self.room_snap(room)
@@ -235,6 +253,8 @@ class OnlineHub:
             self.leave_room(ws, info, silent=True)
             if msg.get("name"):
                 info["name"] = clean_name(msg.get("name"))
+            if "player" in msg:
+                info["player"] = clean_player(msg.get("player"))
             code = self.gen_code()
             room = {
                 "code": code,
@@ -267,6 +287,8 @@ class OnlineHub:
             self.leave_room(ws, info, silent=True)
             if msg.get("name"):
                 info["name"] = clean_name(msg.get("name"))
+            if "player" in msg:
+                info["player"] = clean_player(msg.get("player"))
             room["players"][1] = ws
             info["roomCode"] = code
             info["team"] = 1
@@ -301,6 +323,8 @@ class OnlineHub:
             self.leave_room(ws, info, silent=True)
             if msg.get("name"):
                 info["name"] = clean_name(msg.get("name"))
+            if "player" in msg:
+                info["player"] = clean_player(msg.get("player"))
             self.queue = [s for s in self.queue if s is not ws and not s.closed and s in self.clients]
             if self.queue:
                 opp = self.queue.pop(0)
@@ -451,7 +475,7 @@ class OnlineHub:
         await writer.drain()
 
         ws = WsConn(reader, writer)
-        info = {"id": self.next_id, "name": "JOUEUR", "roomCode": None, "team": -1, "inQueue": False}
+        info = {"id": self.next_id, "name": "JOUEUR", "player": {"canon": 0, "wt": 0}, "roomCode": None, "team": -1, "inQueue": False}
         self.next_id += 1
         self.clients[ws] = info
         ws.send_json({

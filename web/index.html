@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.json?v=37" />
+  <link rel="manifest" href="manifest.json?v=38" />
   <title>Neo Pétanque HD — 1080p 60 FPS</title>
-  <link rel="stylesheet" href="style.css?v=37" />
+  <link rel="stylesheet" href="style.css?v=38" />
 </head>
 <body>
   <div id="arcade-stage" class="arcade-root">
@@ -157,6 +157,21 @@
 
       <!-- Vue Accueil Lobby -->
       <div id="online-view-home">
+        <!-- Carte récapitulative du joueur sélectionné -->
+        <div class="my-player-banner" id="my-player-banner">
+          <canvas id="my-player-photo" class="player-avatar-md" width="120" height="120"></canvas>
+          <div class="my-player-info">
+            <div class="my-player-top">
+              <strong id="my-player-name">Fanny</strong>
+              <span class="player-ovr-pill" id="my-player-ovr">OVR 83</span>
+            </div>
+            <div class="my-player-sub" id="my-player-sub">France · Tireuse polyvalente</div>
+            <div class="my-player-bio" id="my-player-bio">Équilibrée, à l’aise au tir au fer.</div>
+          </div>
+          <div id="my-player-mini-radar" class="mini-radar-wrap" aria-hidden="true"></div>
+          <button id="btn-open-picker" class="online-btn primary" type="button">🎭 Choisir mon joueur</button>
+        </div>
+
         <div class="online-grid">
           <div class="online-box">
             <h4>⚡ Matchmaking Rapide</h4>
@@ -188,6 +203,56 @@
         </div>
       </div>
 
+      <!-- Vue Sélecteur de Joueur (Photo + Fiche + Graphique Radar) -->
+      <div id="online-view-picker" class="hidden">
+        <div class="picker-toolbar">
+          <div class="online-row">
+            <button id="btn-picker-canon" class="online-btn primary" type="button">⭐ 6 Légendes</button>
+            <button id="btn-picker-wt" class="online-btn" type="button">🌍 World Tour</button>
+          </div>
+          <div class="online-row" id="picker-wt-filters" style="display:none;flex:1;">
+            <input id="picker-search" class="online-input" type="search" placeholder="Rechercher joueur ou pays…" style="max-width:200px;padding:5px 8px;" />
+            <select id="picker-sex" class="online-select" style="max-width:110px;padding:5px 7px;">
+              <option value="all">♀ + ♂</option>
+              <option value="f">♀ Femmes</option>
+              <option value="m">♂ Hommes</option>
+            </select>
+          </div>
+          <button id="btn-picker-back" class="online-btn" type="button">← Retour</button>
+        </div>
+
+        <div class="picker-layout">
+          <div id="picker-list" class="picker-list"></div>
+
+          <div class="player-sheet-card" id="player-sheet-card">
+            <div class="sheet-head">
+              <div class="sheet-photo-wrap">
+                <canvas id="sheet-photo" class="player-avatar-lg" width="220" height="220"></canvas>
+                <span class="sheet-flag-badge" id="sheet-flag"></span>
+              </div>
+              <div class="sheet-ident">
+                <div class="sheet-name-row">
+                  <h4 id="sheet-name">Fanny</h4>
+                  <span class="player-ovr-pill big" id="sheet-ovr">83</span>
+                </div>
+                <div class="sheet-role" id="sheet-role">Tireuse polyvalente</div>
+                <div class="sheet-meta" id="sheet-meta">France · Terrain : Terre ocre</div>
+                <p class="sheet-bio" id="sheet-bio">Équilibrée, à l’aise au tir au fer.</p>
+              </div>
+            </div>
+
+            <div class="sheet-radar-section">
+              <div id="sheet-radar" class="radar-svg-wrap"></div>
+              <div id="sheet-stat-pills" class="stat-pills-grid"></div>
+            </div>
+
+            <div class="online-row" style="justify-content:flex-end;margin-top:8px;">
+              <button id="btn-picker-confirm" class="online-btn primary" type="button" style="width:100%;">✓ Choisir ce joueur</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Vue Salle d'attente du Salon -->
       <div id="online-view-room" class="hidden">
         <div class="online-box" style="margin-bottom:12px;">
@@ -197,19 +262,25 @@
               <span id="room-code-display" class="online-code-big">----</span>
             </div>
             <div class="online-row">
-              <button id="btn-copy-invite" class="online-btn" type="button">📋 Copier lien d'invitation</button>
+              <button id="btn-room-change-player" class="online-btn" type="button">🎭 Mon joueur</button>
+              <button id="btn-copy-invite" class="online-btn" type="button">📋 Copier lien</button>
               <button id="btn-leave-room" class="online-btn danger" type="button">Quitter</button>
             </div>
           </div>
 
-          <div class="online-players">
+          <div class="online-players-vs">
             <div class="online-player-card blue">
-              <span style="font-size:11px;color:#7dd3fc;">ÉQUIPE BLEUE (HÔTE)</span>
+              <canvas id="room-p0-photo" class="player-avatar-sm" width="110" height="110"></canvas>
+              <span style="font-size:10px;color:#7dd3fc;">ÉQUIPE BLEUE (HÔTE)</span>
               <strong id="room-p0">---</strong>
+              <span class="room-p-sub" id="room-p0-sub">---</span>
             </div>
+            <div id="room-vs-radar" class="vs-radar-wrap" title="Comparatif Bleu vs Rouge"></div>
             <div class="online-player-card red">
-              <span style="font-size:11px;color:#fca5a5;">ÉQUIPE ROUGE (INVITÉ)</span>
+              <canvas id="room-p1-photo" class="player-avatar-sm" width="110" height="110"></canvas>
+              <span style="font-size:10px;color:#fca5a5;">ÉQUIPE ROUGE (INVITÉ)</span>
               <strong id="room-p1">En attente…</strong>
+              <span class="room-p-sub" id="room-p1-sub">---</span>
             </div>
           </div>
 
@@ -261,9 +332,9 @@
   </div> <!-- /#arcade-stage -->
 
   <video id="keep-awake" src="assets/keepawake.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:0.01;pointer-events:none;bottom:0;right:0;"></video>
-  <script src="core/neopetanque.js?v=37"></script>
-  <script src="app.js?v=37"></script>
-  <script src="online.js?v=37"></script>
-  <script src="pwa.js?v=37"></script>
+  <script src="core/neopetanque.js?v=38"></script>
+  <script src="app.js?v=38"></script>
+  <script src="online.js?v=38"></script>
+  <script src="pwa.js?v=38"></script>
 </body>
 </html>

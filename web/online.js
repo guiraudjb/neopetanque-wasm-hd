@@ -1,8 +1,7 @@
 /*
  * Neo Pétanque HD — Client Multijoueur en ligne (WebSocket wss://)
- * Compatible PC, Mobile, Xbox Edge et LG Smart TV webOS.
- * Se connecte soit au Cloudflare Worker déployé (server/cloudflare),
- * soit automatiquement au serveur local (server/dev_ws_server.py) en localhost.
+ * Inclut le sélecteur de joueur (6 Légendes + joueurs World Tour) avec photo HD,
+ * fiche détaillée et graphique radar 5 axes (individuel + comparatif Bleu vs Rouge).
  */
 (() => {
   'use strict';
@@ -25,8 +24,73 @@
     { label: '⛩️ Bangkok — Asie (Temple)',   terrain: 4, wtPays: 0 },
   ];
 
-  const STORAGE_NAME = 'neopetanque_online_name';
-  const STORAGE_WS   = 'neopetanque_online_ws';
+  const SOL_NAMES = ['Terre ocre', 'Gravier', 'Sable', 'Latérite', 'Temple'];
+  const WT_STYLE_NAMES = ['Pointeur', 'Tireur', 'Polyvalent'];
+  const WT_STYLE_NAMES_F = ['Pointeuse', 'Tireuse', 'Polyvalente'];
+  const RADAR_AXES = ['Point', 'Tir', 'Précision', 'Effet', 'Sang-froid'];
+
+  // Note affichée (sur 100) à partir du multiplicateur d'erreur du moteur (×100, 68..132,
+  // plus bas = plus précis) : 0,70 -> 98, 1,00 -> 80, 1,30 -> 62.
+  function noteDepuisMult(m100) {
+    return Math.max(40, Math.min(99, Math.round(140 - 0.6 * m100)));
+  }
+
+  // 6 Légendes Canon : Point et Tir viennent de CARAC[] (src/neogeo/jeu.c) via noteDepuisMult ;
+  // Précision, Effet et Sang-froid sont des repères de fiche sans effet sur le moteur.
+  const CANON_PLAYERS = [
+    {
+      canon: 0, wt: 0, name: 'Fanny', country: 'France', iso: 'FRA',
+      fl: 'v3', fc: ['#002395', '#ffffff', '#ed2939'],
+      role: 'Tireuse polyvalente', sol: 0,
+      bio: 'Équilibrée, à l’aise au tir au fer comme au point d’appoint.',
+      stats: [74, 86, 83, 84, 86],
+      photoUrl: 'assets/portraits/canon_0.webp', isSheet: false,
+    },
+    {
+      canon: 1, wt: 0, name: 'Marius', country: 'France', iso: 'FRA',
+      fl: 'v3', fc: ['#002395', '#ffffff', '#ed2939'],
+      role: 'Pointeur de précision', sol: 0,
+      bio: 'Redoutable au point près du but, maître du rétro sur terre battue.',
+      stats: [98, 62, 92, 91, 88],
+      photoUrl: 'assets/portraits/canon_1.webp', isSheet: false,
+    },
+    {
+      canon: 2, wt: 0, name: 'Kader', country: 'France', iso: 'FRA',
+      fl: 'v3', fc: ['#002395', '#ffffff', '#ed2939'],
+      role: 'Tireur d’élite', sol: 1,
+      bio: 'Frappe sèche et puissante pour enchaîner les carreaux et doublés.',
+      stats: [62, 98, 86, 74, 82],
+      photoUrl: 'assets/portraits/canon_2.webp', isSheet: false,
+    },
+    {
+      canon: 3, wt: 0, name: 'Lucien', country: 'France', iso: 'FRA',
+      fl: 'v3', fc: ['#002395', '#ffffff', '#ed2939'],
+      role: 'Pointeur régulier', sol: 2,
+      bio: 'Méthodique et imperturbable sur gravier comme sur sable mou.',
+      stats: [92, 68, 86, 88, 95],
+      photoUrl: 'assets/portraits/canon_3.webp', isSheet: false,
+    },
+    {
+      canon: 4, wt: 0, name: 'Amina', country: 'Sénégal', iso: 'SEN',
+      fl: 'v3', fc: ['#00853f', '#fdef42', '#e31b23'],
+      role: 'Championne de Dakar', sol: 3,
+      bio: 'Tir puissant et audacieux sur la latérite rapide de Dakar.',
+      stats: [71, 95, 86, 82, 89],
+      photoUrl: 'assets/portraits/canon_4.webp', isSheet: false,
+    },
+    {
+      canon: 5, wt: 0, name: 'Mei', country: 'Thaïlande', iso: 'THA',
+      fl: 'h3', fc: ['#a51931', '#f4f5f8', '#2d2a4a'],
+      role: 'Maîtresse de Bangkok', sol: 4,
+      bio: 'Précision chirurgicale au point et au tir au temple de Bangkok.',
+      stats: [95, 92, 95, 92, 93],
+      photoUrl: 'assets/portraits/canon_5.webp', isSheet: false,
+    },
+  ];
+
+  const STORAGE_NAME   = 'neopetanque_online_name';
+  const STORAGE_WS     = 'neopetanque_online_ws';
+  const STORAGE_PLAYER = 'neopetanque_online_player';
 
   const urlParams = new URLSearchParams(window.location.search || '');
   const inviteRoomParam = (urlParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -54,44 +118,223 @@
     return s || fallback;
   }
 
+  function flagCss(fl, fc) {
+    const [a, b, d] = fc || ['#334155', '#ffffff', '#ef4444'];
+    if (fl === 'v3') return `background:linear-gradient(90deg,${a} 33.3%,${b} 33.3% 66.6%,${d} 66.6%);`;
+    if (fl === 'h2') return `background:linear-gradient(180deg,${a} 50%,${b} 50%);`;
+    if (fl === 'cross') return `background:linear-gradient(90deg,transparent 38%,${b} 38% 54%,transparent 54%),linear-gradient(180deg,transparent 40%,${b} 40% 60%,transparent 60%),${a};`;
+    if (fl === 'saltire') return `background:linear-gradient(33deg,transparent 43%,${b} 43% 57%,transparent 57%),linear-gradient(-33deg,transparent 43%,${b} 43% 57%,transparent 57%),${a};`;
+    if (fl === 'circle') return `background:radial-gradient(circle at 50% 50%,${b} 28%,${a} 30%);`;
+    if (fl === 'canton') return `background:linear-gradient(90deg,${d} 42%,transparent 42%),repeating-linear-gradient(180deg,${a} 0 25%,${b} 25% 50%);`;
+    return `background:linear-gradient(180deg,${a} 33.3%,${b} 33.3% 66.6%,${d} 66.6%);`;
+  }
+
+  function avgOvr(stats) {
+    return Math.round(stats.reduce((a, b) => a + b, 0) / stats.length);
+  }
+
+  // ---- Graphique Radar SVG 5 axes (net à toute résolution + mode comparatif 2 joueurs) ----
+  function renderRadarSVG(statsA, opts = {}) {
+    const compact = !!opts.compact;
+    const statsB = opts.statsB || null;
+    const size = compact ? 100 : 220;
+    const cx = size / 2;
+    const cy = size / 2 + (compact ? 2 : 4);
+    const R = compact ? 38 : 66;
+    const n = 5;
+
+    const ptAt = (idx, frac) => {
+      const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+      return [cx + Math.cos(ang) * R * frac, cy + Math.sin(ang) * R * frac];
+    };
+    const polyPts = (vals) =>
+      vals.map((v, i) => {
+        const [x, y] = ptAt(i, Math.max(0.12, Math.min(1, v / 100)));
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+    let svg = `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Graphique radar des statistiques">`;
+    // Grilles concentriques
+    const rings = compact ? [0.5, 1.0] : [0.25, 0.5, 0.75, 1.0];
+    for (const r of rings) {
+      const pts = Array.from({ length: n }, (_, i) => ptAt(i, r).map((v) => v.toFixed(1)).join(',')).join(' ');
+      svg += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,${r === 1 ? 0.24 : 0.12})" stroke-width="${r === 1 ? 1.2 : 0.8}"/>`;
+    }
+    // Axes radiaux
+    for (let i = 0; i < n; i++) {
+      const [x, y] = ptAt(i, 1);
+      svg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.14)" stroke-width="0.8"/>`;
+    }
+
+    // Polygone Joueur A (Or en fiche solo, Bleu en comparatif VS)
+    const colorA = statsB ? '#38bdf8' : '#f5c352';
+    const fillA  = statsB ? 'rgba(56,189,248,0.28)' : 'rgba(245,195,82,0.32)';
+    svg += `<polygon points="${polyPts(statsA)}" fill="${fillA}" stroke="${colorA}" stroke-width="${compact ? 1.8 : 2.2}" stroke-linejoin="round"/>`;
+    if (!compact) {
+      statsA.forEach((v, i) => {
+        const [x, y] = ptAt(i, Math.max(0.12, Math.min(1, v / 100)));
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${colorA}" stroke="#090d16" stroke-width="1"/>`;
+      });
+    }
+
+    // Polygone Joueur B (Rouge en comparatif VS)
+    if (statsB) {
+      svg += `<polygon points="${polyPts(statsB)}" fill="rgba(248,113,113,0.25)" stroke="#f87171" stroke-width="2" stroke-linejoin="round"/>`;
+      if (!compact) {
+        statsB.forEach((v, i) => {
+          const [x, y] = ptAt(i, Math.max(0.12, Math.min(1, v / 100)));
+          svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="#f87171" stroke="#090d16" stroke-width="1"/>`;
+        });
+      }
+    }
+
+    // Libellés des 5 axes
+    if (!compact) {
+      for (let i = 0; i < n; i++) {
+        const [lx, ly] = ptAt(i, 1.24);
+        const anchor = lx < cx - 10 ? 'end' : (lx > cx + 10 ? 'start' : 'middle');
+        const dy = i === 0 ? -2 : (ly > cy + 20 ? 10 : 4);
+        const shortLbl = statsB ? RADAR_AXES[i].slice(0, 5).toUpperCase() : RADAR_AXES[i].toUpperCase();
+        svg += `<text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anchor}" fill="#cbd5e1" font-size="${statsB ? 9.5 : 10}" font-weight="800" font-family="system-ui,sans-serif">${shortLbl}</text>`;
+        if (!statsB) {
+          svg += `<text x="${lx.toFixed(1)}" y="${(ly + dy + 11).toFixed(1)}" text-anchor="${anchor}" fill="#f5c352" font-size="10" font-weight="900" font-family="ui-monospace,monospace">${statsA[i]}</text>`;
+        }
+      }
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  // ---- Cache d'images portrait ----
+  const avatarImgCache = new Map();
+  function loadAvatarImg(url) {
+    if (avatarImgCache.has(url)) return avatarImgCache.get(url);
+    const entry = { img: new Image(), ready: false };
+    entry.promise = new Promise((resolve) => {
+      entry.img.onload = () => { entry.ready = true; resolve(entry); };
+      entry.img.onerror = () => resolve(entry);
+    });
+    entry.img.src = url;
+    avatarImgCache.set(url, entry);
+    return entry;
+  }
+
+  function drawPlayerAvatar(canvas, profile) {
+    if (!canvas || !profile) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const drawPlaceholder = () => {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1e3a5f');
+      g.addColorStop(1, '#0d1629');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#f5c352';
+      ctx.font = `900 ${Math.round(H * 0.42)}px system-ui,sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((profile.name || '?')[0].toUpperCase(), W / 2, H / 2 + 2);
+    };
+    const renderLoaded = (img) => {
+      ctx.clearRect(0, 0, W, H);
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#325a8c');
+      g.addColorStop(1, '#12213c');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      if (profile.isSheet) {
+        ctx.drawImage(img, 0, 0, 240, 240, 0, 0, W, H);
+      } else {
+        ctx.drawImage(img, 0, 0, W, H);
+      }
+    };
+    drawPlaceholder();
+    if (!profile.photoUrl) return;
+    const entry = loadAvatarImg(profile.photoUrl);
+    if (entry.ready) renderLoaded(entry.img);
+    else entry.promise.then((e) => { if (e.ready) renderLoaded(e.img); });
+  }
+
   // DOM
-  const btnOnline       = document.getElementById('btn-online');
-  const modal           = document.getElementById('online-modal');
-  const btnClose        = document.getElementById('btn-online-close');
-  const dotEl           = document.getElementById('online-dot');
-  const connTextEl      = document.getElementById('online-conn-text');
-  const pingTextEl      = document.getElementById('online-ping-text');
-  const nameInput       = document.getElementById('online-name');
-  const errorBox        = document.getElementById('online-error');
-  const viewHome        = document.getElementById('online-view-home');
-  const viewRoom        = document.getElementById('online-view-room');
-  const btnQuick        = document.getElementById('btn-quick-match');
-  const btnCancelQ      = document.getElementById('btn-cancel-queue');
-  const btnCreatePriv   = document.getElementById('btn-create-private');
-  const btnCreatePub    = document.getElementById('btn-create-public');
-  const joinCodeInput   = document.getElementById('online-join-code');
-  const btnJoinRoom     = document.getElementById('btn-join-room');
-  const btnRefreshRooms = document.getElementById('btn-refresh-rooms');
-  const roomsListEl     = document.getElementById('online-rooms-list');
-  const roomCodeDisp    = document.getElementById('room-code-display');
-  const btnCopyInvite   = document.getElementById('btn-copy-invite');
-  const btnLeaveRoom    = document.getElementById('btn-leave-room');
-  const roomP0El        = document.getElementById('room-p0');
-  const roomP1El        = document.getElementById('room-p1');
-  const roomTerrainSel  = document.getElementById('room-terrain');
-  const roomFormSel     = document.getElementById('room-formation');
-  const roomCibleSel    = document.getElementById('room-cible');
-  const roomWaitHint    = document.getElementById('room-wait-hint');
-  const btnStartMatch   = document.getElementById('btn-start-match');
-  const wsUrlInput      = document.getElementById('online-ws-url');
-  const btnWsSave       = document.getElementById('btn-ws-save');
-  const onlineHud       = document.getElementById('online-hud');
-  const onlineHudInfo   = document.getElementById('online-hud-info');
-  const btnRematch      = document.getElementById('btn-online-rematch');
-  const btnLeaveHud     = document.getElementById('btn-online-leave-hud');
-  const toastEl         = document.getElementById('online-toast');
+  const btnOnline         = document.getElementById('btn-online');
+  const modal             = document.getElementById('online-modal');
+  const btnClose          = document.getElementById('btn-online-close');
+  const dotEl             = document.getElementById('online-dot');
+  const connTextEl        = document.getElementById('online-conn-text');
+  const pingTextEl        = document.getElementById('online-ping-text');
+  const nameInput         = document.getElementById('online-name');
+  const errorBox          = document.getElementById('online-error');
+  const viewHome          = document.getElementById('online-view-home');
+  const viewPicker        = document.getElementById('online-view-picker');
+  const viewRoom          = document.getElementById('online-view-room');
+  const myPlayerPhoto     = document.getElementById('my-player-photo');
+  const myPlayerName      = document.getElementById('my-player-name');
+  const myPlayerOvr       = document.getElementById('my-player-ovr');
+  const myPlayerSub       = document.getElementById('my-player-sub');
+  const myPlayerBio       = document.getElementById('my-player-bio');
+  const myPlayerMiniRadar = document.getElementById('my-player-mini-radar');
+  const btnOpenPicker     = document.getElementById('btn-open-picker');
+  const btnPickerCanon    = document.getElementById('btn-picker-canon');
+  const btnPickerWt       = document.getElementById('btn-picker-wt');
+  const pickerWtFilters   = document.getElementById('picker-wt-filters');
+  const pickerSearch      = document.getElementById('picker-search');
+  const pickerSex         = document.getElementById('picker-sex');
+  const btnPickerBack     = document.getElementById('btn-picker-back');
+  const pickerList        = document.getElementById('picker-list');
+  const sheetPhoto        = document.getElementById('sheet-photo');
+  const sheetFlag         = document.getElementById('sheet-flag');
+  const sheetName         = document.getElementById('sheet-name');
+  const sheetOvr          = document.getElementById('sheet-ovr');
+  const sheetRole         = document.getElementById('sheet-role');
+  const sheetMeta         = document.getElementById('sheet-meta');
+  const sheetBio          = document.getElementById('sheet-bio');
+  const sheetRadar        = document.getElementById('sheet-radar');
+  const sheetStatPills    = document.getElementById('sheet-stat-pills');
+  const btnPickerConfirm  = document.getElementById('btn-picker-confirm');
+  const btnQuick          = document.getElementById('btn-quick-match');
+  const btnCancelQ        = document.getElementById('btn-cancel-queue');
+  const btnCreatePriv     = document.getElementById('btn-create-private');
+  const btnCreatePub      = document.getElementById('btn-create-public');
+  const joinCodeInput     = document.getElementById('online-join-code');
+  const btnJoinRoom       = document.getElementById('btn-join-room');
+  const btnRefreshRooms   = document.getElementById('btn-refresh-rooms');
+  const roomsListEl       = document.getElementById('online-rooms-list');
+  const roomCodeDisp      = document.getElementById('room-code-display');
+  const btnRoomChangePl   = document.getElementById('btn-room-change-player');
+  const btnCopyInvite     = document.getElementById('btn-copy-invite');
+  const btnLeaveRoom      = document.getElementById('btn-leave-room');
+  const roomP0El          = document.getElementById('room-p0');
+  const roomP1El          = document.getElementById('room-p1');
+  const roomP0Sub         = document.getElementById('room-p0-sub');
+  const roomP1Sub         = document.getElementById('room-p1-sub');
+  const roomP0Photo       = document.getElementById('room-p0-photo');
+  const roomP1Photo       = document.getElementById('room-p1-photo');
+  const roomVsRadar       = document.getElementById('room-vs-radar');
+  const roomTerrainSel    = document.getElementById('room-terrain');
+  const roomFormSel       = document.getElementById('room-formation');
+  const roomCibleSel      = document.getElementById('room-cible');
+  const roomWaitHint      = document.getElementById('room-wait-hint');
+  const btnStartMatch     = document.getElementById('btn-start-match');
+  const wsUrlInput        = document.getElementById('online-ws-url');
+  const btnWsSave         = document.getElementById('btn-ws-save');
+  const onlineHud         = document.getElementById('online-hud');
+  const onlineHudInfo     = document.getElementById('online-hud-info');
+  const btnRematch        = document.getElementById('btn-online-rematch');
+  const btnLeaveHud       = document.getElementById('btn-online-leave-hud');
+  const toastEl           = document.getElementById('online-toast');
 
   if (!btnOnline || !modal) return;
+
+  function loadSavedPlayer() {
+    try {
+      const p = JSON.parse(localStorage.getItem(STORAGE_PLAYER) || 'null');
+      if (p && typeof p.canon === 'number') {
+        return { canon: Math.max(0, Math.min(5, p.canon | 0)), wt: Math.max(0, Math.min(230, (p.wt || 0) | 0)) };
+      }
+    } catch {}
+    return { canon: 0, wt: 0 };
+  }
 
   const net = {
     ws: null,
@@ -110,16 +353,90 @@
     pendingQuickMatch: false,
     pendingStartMsg: null,
     wtCountries: [],
+    wtPlayers: [],
+    wtStats: [],
+    myPlayer: loadSavedPlayer(),
+    pickerOpen: false,
+    pickerTab: 'canon', // 'canon' | 'wt'
+    pickerPreview: loadSavedPlayer(),
     toastTimer: null,
     curTurnTeam: 0,
   };
+
+  // Construit les profils World Tour prêts (avec spritesheet généré dans assets/wt/persos/)
+  function buildWtProfiles(countries) {
+    const out = [];
+    for (const c of countries) {
+      const ps = c.ps || 0;
+      const num = String(c.id + 1).padStart(3, '0');
+      const pair = [
+        { bit: 1, sex: 0, sexTag: 'f', info: c.f },
+        { bit: 2, sex: 1, sexTag: 'm', info: c.m },
+      ];
+      for (const it of pair) {
+        if (!(ps & it.bit)) continue;
+        const [pName, style, arch] = it.info;
+        const wtId = c.id * 2 + it.sex + 1;
+        const baseCanon = CANON_PLAYERS[arch % CANON_PLAYERS.length];
+        // Stats cohérentes avec style (0=Pointeur, 1=Tireur, 2=Polyvalent) + pays
+        const seed = (c.id * 17 + it.sex * 31) % 13;
+        let pt, tr, prec, eff, calm;
+        const vrai = net.wtStats[c.id];
+        if (style === 0) {
+          pt = 86 + (seed % 10); tr = 66 + (seed % 12); prec = 84 + (seed % 10); eff = 85 + (seed % 9); calm = 82 + (seed % 11);
+        } else if (style === 1) {
+          pt = 68 + (seed % 12); tr = 87 + (seed % 10); prec = 82 + (seed % 10); eff = 76 + (seed % 11); calm = 80 + (seed % 12);
+        } else {
+          pt = 79 + (seed % 10); tr = 80 + (seed % 10); prec = 83 + (seed % 10); eff = 82 + (seed % 10); calm = 83 + (seed % 10);
+        }
+        // Point et Tir : multiplicateurs réels de world_tour_data.c (web/assets/wt/stats.json)
+        if (vrai) {
+          pt = noteDepuisMult(vrai[it.sex * 2]);
+          tr = noteDepuisMult(vrai[it.sex * 2 + 1]);
+        }
+        const role = it.sex === 0 ? WT_STYLE_NAMES_F[style % 3] : WT_STYLE_NAMES[style % 3];
+        out.push({
+          canon: arch % 6,
+          wt: wtId,
+          sex: it.sexTag,
+          name: pName,
+          country: c.n,
+          iso: c.iso,
+          fl: c.fl,
+          fc: c.fc,
+          role: `${role} · ${c.n}`,
+          sol: c.sol,
+          bio: `Représentant${it.sex === 0 ? 'e' : ''} de ${c.n} (World Tour), spécialiste sur ${(SOL_NAMES[c.sol] || 'terre').toLowerCase()}.`,
+          stats: [pt, tr, prec, eff, calm],
+          photoUrl: `assets/wt/persos/${num}_${c.s}_${it.sexTag}.webp`,
+          isSheet: true,
+          fallbackCanon: baseCanon,
+        });
+      }
+    }
+    return out;
+  }
+
+  function resolveProfile(sel) {
+    const s = sel || { canon: 0, wt: 0 };
+    if (s.wt > 0) {
+      const found = net.wtPlayers.find((p) => p.wt === s.wt);
+      if (found) return found;
+    }
+    return CANON_PLAYERS[(s.canon || 0) % CANON_PLAYERS.length];
+  }
+
+  function wtSheetUrlFromId(wtId) {
+    if (!wtId || wtId <= 0) return '';
+    const found = net.wtPlayers.find((p) => p.wt === wtId);
+    return found ? found.photoUrl : '';
+  }
 
   // Init pseudo + URL serveur
   const savedName = localStorage.getItem(STORAGE_NAME) || 'FANNY';
   nameInput.value = cleanAsciiName(savedName, 'FANNY');
   wsUrlInput.value = net.url;
 
-  // Remplit la liste des terrains (5 Histoire + 115 pays World Tour)
   function populateTerrains() {
     roomTerrainSel.innerHTML = '';
     const gStory = document.createElement('optgroup');
@@ -145,13 +462,144 @@
     }
   }
   populateTerrains();
-  fetch('assets/wt/manifest.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+
+  const fetchJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  Promise.all([fetchJson('assets/wt/manifest.json'), fetchJson('assets/wt/stats.json')]).then(([d, st]) => {
+    if (st && Array.isArray(st.pttr)) net.wtStats = st.pttr;
     if (d && Array.isArray(d.countries)) {
       net.wtCountries = d.countries;
+      net.wtPlayers = buildWtProfiles(d.countries);
+      btnPickerWt.textContent = `🌍 World Tour (${net.wtPlayers.length})`;
       populateTerrains();
+      renderMyPlayerBanner();
+      if (net.pickerOpen) renderPicker();
       if (net.room) syncRoomUI();
     }
   }).catch(() => {});
+
+  // ---- Rendu Fiche Joueur + Radar ----
+  function renderMyPlayerBanner() {
+    const prof = resolveProfile(net.myPlayer);
+    drawPlayerAvatar(myPlayerPhoto, prof);
+    myPlayerName.textContent = prof.name;
+    myPlayerOvr.textContent = `OVR ${avgOvr(prof.stats)}`;
+    myPlayerSub.textContent = `${prof.country} · ${prof.role}`;
+    myPlayerBio.textContent = prof.bio;
+    myPlayerMiniRadar.innerHTML = renderRadarSVG(prof.stats, { compact: true });
+  }
+
+  function renderPlayerSheet(sel) {
+    const prof = resolveProfile(sel);
+    drawPlayerAvatar(sheetPhoto, prof);
+    sheetFlag.style.cssText = flagCss(prof.fl, prof.fc);
+    sheetName.textContent = prof.name;
+    sheetOvr.textContent = `OVR ${avgOvr(prof.stats)}`;
+    sheetRole.textContent = prof.role;
+    sheetMeta.textContent = `${prof.country} (${prof.iso}) · Terrain favori : ${SOL_NAMES[prof.sol] || 'Terre'}`;
+    sheetBio.textContent = prof.bio;
+    sheetRadar.innerHTML = renderRadarSVG(prof.stats, { compact: false });
+
+    sheetStatPills.innerHTML = RADAR_AXES.map((lbl, i) => `
+      <div class="stat-bar-row">
+        <span class="stat-bar-lbl">${lbl}</span>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${prof.stats[i]}%"></div></div>
+        <span class="stat-bar-val">${prof.stats[i]}</span>
+      </div>
+    `).join('');
+
+    const isSame = net.myPlayer.canon === prof.canon && net.myPlayer.wt === prof.wt;
+    btnPickerConfirm.textContent = isSame ? `✓ Garder ${prof.name}` : `✓ Choisir ${prof.name}`;
+  }
+
+  function renderPicker() {
+    btnPickerCanon.classList.toggle('primary', net.pickerTab === 'canon');
+    btnPickerWt.classList.toggle('primary', net.pickerTab === 'wt');
+    pickerWtFilters.style.display = net.pickerTab === 'wt' ? 'flex' : 'none';
+
+    let items = CANON_PLAYERS;
+    if (net.pickerTab === 'wt') {
+      const q = (pickerSearch.value || '').trim().toLowerCase();
+      const sx = pickerSex.value || 'all';
+      items = net.wtPlayers.filter((p) => {
+        if (sx !== 'all' && p.sex !== sx) return false;
+        if (q) {
+          const hay = `${p.name} ${p.country} ${p.iso}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    pickerList.innerHTML = '';
+    if (!items.length) {
+      pickerList.innerHTML = '<div style="grid-column:1/-1;padding:16px;text-align:center;color:var(--muted);font-size:12px;">Aucun joueur trouvé.</div>';
+    } else {
+      const frag = document.createDocumentFragment();
+      for (const p of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSel = net.pickerPreview.canon === p.canon && net.pickerPreview.wt === p.wt;
+        btn.className = 'picker-item' + (isSel ? ' selected' : '');
+        const cv = document.createElement('canvas');
+        cv.width = 96;
+        cv.height = 96;
+        drawPlayerAvatar(cv, p);
+        const nm = document.createElement('span');
+        nm.className = 'pi-name';
+        nm.textContent = p.name;
+        const sb = document.createElement('span');
+        sb.className = 'pi-sub';
+        sb.textContent = `${p.iso} · ${avgOvr(p.stats)}`;
+        btn.appendChild(cv);
+        btn.appendChild(nm);
+        btn.appendChild(sb);
+        btn.addEventListener('click', () => {
+          net.pickerPreview = { canon: p.canon, wt: p.wt };
+          pickerList.querySelectorAll('.picker-item').forEach((x) => x.classList.remove('selected'));
+          btn.classList.add('selected');
+          renderPlayerSheet(net.pickerPreview);
+        });
+        frag.appendChild(btn);
+      }
+      pickerList.appendChild(frag);
+    }
+    renderPlayerSheet(net.pickerPreview);
+  }
+
+  function openPicker() {
+    net.pickerOpen = true;
+    net.pickerPreview = { ...net.myPlayer };
+    net.pickerTab = net.myPlayer.wt > 0 && net.wtPlayers.length ? 'wt' : 'canon';
+    syncViewVisibility();
+    renderPicker();
+  }
+
+  function closePicker() {
+    net.pickerOpen = false;
+    syncViewVisibility();
+  }
+
+  function confirmPickedPlayer() {
+    net.myPlayer = { ...net.pickerPreview };
+    try { localStorage.setItem(STORAGE_PLAYER, JSON.stringify(net.myPlayer)); } catch {}
+    renderMyPlayerBanner();
+    wsSend({ type: 'set_player', player: net.myPlayer });
+    closePicker();
+    if (net.room) syncRoomUI();
+  }
+
+  function syncViewVisibility() {
+    if (net.pickerOpen) {
+      viewHome.classList.add('hidden');
+      viewRoom.classList.add('hidden');
+      viewPicker.classList.remove('hidden');
+    } else {
+      viewPicker.classList.add('hidden');
+      const inRoom = !!net.room;
+      viewHome.classList.toggle('hidden', inRoom);
+      viewRoom.classList.toggle('hidden', !inRoom);
+    }
+  }
 
   function showError(msg) {
     if (!msg) {
@@ -175,8 +623,12 @@
     window.__neoOnlineModalOpen = !!open;
     if (open) {
       showError('');
+      renderMyPlayerBanner();
+      syncViewVisibility();
       if (!net.connected && net.url) connectWS();
       else if (net.connected) wsSend({ type: 'list_rooms' });
+    } else {
+      net.pickerOpen = false;
     }
   }
 
@@ -228,26 +680,45 @@
         <button class="online-btn" type="button" style="padding:4px 10px;font-size:12px;">Rejoindre</button>
       `;
       div.querySelector('button').addEventListener('click', () => {
-        wsSend({ type: 'join_room', code: r.code, name: getMyName() });
+        wsSend({ type: 'join_room', code: r.code, name: getMyName(), player: net.myPlayer });
       });
       roomsListEl.appendChild(div);
     }
   }
 
   function syncRoomUI() {
-    const inRoom = !!net.room;
-    viewHome.classList.toggle('hidden', inRoom);
-    viewRoom.classList.toggle('hidden', !inRoom);
+    syncViewVisibility();
     btnQuick.classList.toggle('hidden', net.inQueue);
     btnCancelQ.classList.toggle('hidden', !net.inQueue);
     if (!net.inQueue && !net.pendingQuickMatch) btnQuick.textContent = '⚡ Trouver un adversaire';
-    if (!inRoom) return;
+    if (!net.room) return;
 
     const r = net.room;
     const isHost = net.myTeam === 0;
     roomCodeDisp.textContent = r.code;
-    roomP0El.textContent = r.players[0] ? r.players[0].name + (net.myTeam === 0 ? ' (Toi)' : '') : '---';
-    roomP1El.textContent = r.players[1] ? r.players[1].name + (net.myTeam === 1 ? ' (Toi)' : '') : 'En attente…';
+
+    const p0 = r.players[0];
+    const p1 = r.players[1];
+    const prof0 = resolveProfile(p0 && p0.player);
+    const prof1 = p1 ? resolveProfile(p1.player) : null;
+
+    roomP0El.textContent = p0 ? p0.name + (net.myTeam === 0 ? ' (Toi)' : '') : '---';
+    roomP0Sub.textContent = p0 ? `${prof0.name} · ${prof0.iso} (OVR ${avgOvr(prof0.stats)})` : '---';
+    drawPlayerAvatar(roomP0Photo, prof0);
+
+    roomP1El.textContent = p1 ? p1.name + (net.myTeam === 1 ? ' (Toi)' : '') : 'En attente…';
+    roomP1Sub.textContent = prof1 ? `${prof1.name} · ${prof1.iso} (OVR ${avgOvr(prof1.stats)})` : '---';
+    if (prof1) {
+      drawPlayerAvatar(roomP1Photo, prof1);
+    } else {
+      drawPlayerAvatar(roomP1Photo, { name: '?' });
+    }
+
+    // Graphique radar comparatif Bleu vs Rouge !
+    roomVsRadar.innerHTML = renderRadarSVG(prof0.stats, {
+      compact: false,
+      statsB: prof1 ? prof1.stats : null,
+    });
 
     const cfg = r.config || {};
     const val = `${cfg.terrain || 0}:${cfg.wtPays || 0}`;
@@ -259,7 +730,7 @@
     roomFormSel.disabled = !isHost;
     roomCibleSel.disabled = !isHost;
 
-    const bothHere = !!(r.players[0] && r.players[1]);
+    const bothHere = !!(p0 && p1);
     btnStartMatch.disabled = !(isHost && bothHere);
     btnStartMatch.classList.toggle('hidden', !isHost);
     if (!bothHere) {
@@ -270,7 +741,6 @@
       roomWaitHint.textContent = 'En attente que l’hôte lance la partie…';
     }
 
-    // Bouton revanche en fin de match
     if (net.matchEnded && r.rematch) {
       const readyCount = (r.rematch[0] ? 1 : 0) + (r.rematch[1] ? 1 : 0);
       btnRematch.textContent = readyCount > 0 ? `🔄 Revanche (${readyCount}/2)` : '🔄 Revanche';
@@ -318,11 +788,19 @@
     net.myTeam = msg.myTeam;
     net.curTurnTeam = 0;
 
-    const p0 = (msg.players && msg.players[0] && msg.players[0].name) || 'BLEU';
-    const p1 = (msg.players && msg.players[1] && msg.players[1].name) || 'ROUGE';
+    const p0Info = (msg.players && msg.players[0]) || { name: 'BLEU', player: { canon: 0, wt: 0 } };
+    const p1Info = (msg.players && msg.players[1]) || { name: 'ROUGE', player: { canon: 1, wt: 0 } };
+    const pl0 = p0Info.player || { canon: 0, wt: 0 };
+    const pl1 = p1Info.player || { canon: 1, wt: 0 };
+
     const buf = Mod._web_online_get_name_buf();
-    writeNameToWasm(Mod, buf, 0, p0);
-    writeNameToWasm(Mod, buf, 1, p1);
+    writeNameToWasm(Mod, buf, 0, p0Info.name || 'BLEU');
+    writeNameToWasm(Mod, buf, 1, p1Info.name || 'ROUGE');
+
+    // Charge les spritesheets World Tour personnalisés de J1 et/ou J2 si sélectionnés
+    if (typeof window.__neoSetOnlineSheets === 'function') {
+      window.__neoSetOnlineSheets(wtSheetUrlFromId(pl0.wt), wtSheetUrlFromId(pl1.wt));
+    }
 
     const cfg = msg.config || {};
     Mod._web_online_launch(
@@ -333,20 +811,27 @@
       cfg.cible === 11 ? 11 : 13,
       msg.myTeam ? 1 : 0,
       cfg.wtPays | 0,
-      cfg.wtAdvMode | 0
+      cfg.wtAdvMode | 0,
+      pl0.canon | 0,
+      pl1.canon | 0,
+      pl0.wt | 0,
+      pl1.wt | 0
     );
 
     setModalOpen(false);
     onlineHud.classList.remove('hidden');
     btnRematch.classList.add('hidden');
     updateStatusUI();
-    showToast(`🌐 Match lancé : ${p0} vs ${p1} !`, 2800);
+    showToast(`🌐 Match lancé : ${p0Info.name} vs ${p1Info.name} !`, 2800);
   }
 
   function abortWasmMatch(reason) {
     const Mod = window.__neoModule;
     if (Mod && typeof Mod._web_online_abort === 'function') {
       Mod._web_online_abort();
+    }
+    if (typeof window.__neoSetOnlineSheets === 'function') {
+      window.__neoSetOnlineSheets('', '');
     }
     net.inMatch = false;
     net.matchEnded = false;
@@ -371,7 +856,7 @@
     if (!net.inMatch) return;
     wsSend({ type: 'shot', seq, vx, vy, wx, wy, lancer, effet, jauge, puissance, ecart, alea });
   };
-  window.__neoNetNotifyTurn = (seq, equipe, lanceBut, s0, s1) => {
+  window.__neoNetNotifyTurn = (seq, equipe, lanceBut) => {
     net.curTurnTeam = equipe;
     updateHudInfo();
     if (equipe === net.myTeam) {
@@ -410,7 +895,7 @@
     disconnectWS();
     if (!net.url) {
       updateStatusUI();
-      showError('Renseigne l’URL de ton serveur WebSocket (Cloudflare Worker ou serveur local) dans « ⚙ Serveur WebSocket » ci-dessous.');
+      showError('Renseigne l’URL de ton serveur WebSocket dans « ⚙ Serveur WebSocket » ci-dessous.');
       return;
     }
     showError('');
@@ -427,17 +912,17 @@
     ws.onopen = () => {
       net.connected = true;
       showError('');
-      wsSend({ type: 'set_name', name: getMyName() });
+      wsSend({ type: 'set_name', name: getMyName(), player: net.myPlayer });
       wsSend({ type: 'ping', t: Date.now() });
       net.pingTimer = setInterval(() => wsSend({ type: 'ping', t: Date.now() }), 4000);
       updateStatusUI();
       if (net.pendingInvite) {
         const code = net.pendingInvite;
         net.pendingInvite = '';
-        wsSend({ type: 'join_room', code, name: getMyName() });
+        wsSend({ type: 'join_room', code, name: getMyName(), player: net.myPlayer });
       } else if (net.pendingQuickMatch) {
         net.pendingQuickMatch = false;
-        wsSend({ type: 'quick_match', name: getMyName(), config: { terrain: Math.floor(Math.random() * 5), cible: 13 } });
+        wsSend({ type: 'quick_match', name: getMyName(), player: net.myPlayer, config: { terrain: Math.floor(Math.random() * 5), cible: 13 } });
       }
     };
 
@@ -565,12 +1050,24 @@
   btnClose.addEventListener('click', () => setModalOpen(false));
   modal.addEventListener('click', (e) => { if (e.target === modal) setModalOpen(false); });
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && !modal.classList.contains('hidden')) setModalOpen(false);
+    if (e.code === 'Escape' && !modal.classList.contains('hidden')) {
+      if (net.pickerOpen) closePicker();
+      else setModalOpen(false);
+    }
   });
 
   nameInput.addEventListener('change', () => {
-    wsSend({ type: 'set_name', name: getMyName() });
+    wsSend({ type: 'set_name', name: getMyName(), player: net.myPlayer });
   });
+
+  btnOpenPicker.addEventListener('click', openPicker);
+  btnRoomChangePl.addEventListener('click', openPicker);
+  btnPickerBack.addEventListener('click', closePicker);
+  btnPickerConfirm.addEventListener('click', confirmPickedPlayer);
+  btnPickerCanon.addEventListener('click', () => { net.pickerTab = 'canon'; renderPicker(); });
+  btnPickerWt.addEventListener('click', () => { net.pickerTab = 'wt'; renderPicker(); });
+  pickerSearch.addEventListener('input', () => renderPicker());
+  pickerSex.addEventListener('change', () => renderPicker());
 
   btnQuick.addEventListener('click', () => {
     showError('');
@@ -582,7 +1079,7 @@
     }
     net.inQueue = true;
     syncRoomUI();
-    wsSend({ type: 'quick_match', name: getMyName(), config: { terrain: Math.floor(Math.random() * 5), cible: 13 } });
+    wsSend({ type: 'quick_match', name: getMyName(), player: net.myPlayer, config: { terrain: Math.floor(Math.random() * 5), cible: 13 } });
   });
   btnCancelQ.addEventListener('click', () => {
     net.pendingQuickMatch = false;
@@ -595,12 +1092,12 @@
   btnCreatePriv.addEventListener('click', () => {
     if (!net.connected) { connectWS(); return; }
     showError('');
-    wsSend({ type: 'create_room', isPublic: false, name: getMyName(), config: readRoomConfigFromUI() });
+    wsSend({ type: 'create_room', isPublic: false, name: getMyName(), player: net.myPlayer, config: readRoomConfigFromUI() });
   });
   btnCreatePub.addEventListener('click', () => {
     if (!net.connected) { connectWS(); return; }
     showError('');
-    wsSend({ type: 'create_room', isPublic: true, name: getMyName(), config: readRoomConfigFromUI() });
+    wsSend({ type: 'create_room', isPublic: true, name: getMyName(), player: net.myPlayer, config: readRoomConfigFromUI() });
   });
 
   btnJoinRoom.addEventListener('click', () => {
@@ -608,7 +1105,7 @@
     if (!code) { showError('Entre un code salon (ex: ABCD).'); return; }
     if (!net.connected) { net.pendingInvite = code; connectWS(); return; }
     showError('');
-    wsSend({ type: 'join_room', code, name: getMyName() });
+    wsSend({ type: 'join_room', code, name: getMyName(), player: net.myPlayer });
   });
   joinCodeInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') btnJoinRoom.click();
@@ -632,7 +1129,7 @@
     try {
       await navigator.clipboard.writeText(u.toString());
       btnCopyInvite.textContent = '✓ Lien copié !';
-      setTimeout(() => { btnCopyInvite.textContent = '📋 Copier lien d’invitation'; }, 1800);
+      setTimeout(() => { btnCopyInvite.textContent = '📋 Copier lien'; }, 1800);
     } catch {
       prompt('Copie ce lien d’invitation :', u.toString());
     }
@@ -661,11 +1158,12 @@
     abortWasmMatch('Match en ligne quitté.');
   });
 
+  renderMyPlayerBanner();
+
   // Si un lien d'invitation ?room=XXXX ou le raccourci PWA ?online=1 est ouvert, ouvre le lobby
   if (inviteRoomParam || urlParams.get('online') === '1') {
     setModalOpen(true);
   } else if (net.url) {
-    // Connexion discrète en arrière-plan pour afficher le compteur de joueurs en ligne
     connectWS();
   }
 })();

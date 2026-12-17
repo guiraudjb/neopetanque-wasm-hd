@@ -10,6 +10,7 @@
 #include "scene.h"
 #include "ihm.h"
 #include "aide.h"
+#include "net.h"
 
 #define HW_AIDE      HW_MONDE           /* stick, 4 boutons, carte, points, viseur, joueur */
 #define HW_AIDE_FIN  (HW_MONDE + 40)
@@ -206,7 +207,8 @@ int aide_jouer(u8 interruptible, u8 interactif)
         hw = manette(hw, direction, presses);
         video_masquer(hw, HW_AIDE_FIN);
         if (!interactif && interruptible &&
-            (((bios_p1change | bios_p2change) & (CNT_A | CNT_B)) || (bios_statchange & (CNT_START1 | CNT_START2)))) {
+            (web_net_match_pending() ||   /* match en ligne lancé : quitter la démo tout de suite */
+             ((bios_p1change | bios_p2change) & (CNT_A | CNT_B)) || (bios_statchange & (CNT_START1 | CNT_START2)))) {
             fini = 1;
             break;
         }

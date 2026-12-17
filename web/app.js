@@ -412,6 +412,9 @@
     portraitReady: false,
     sheetFReady: false,
     sheetMReady: false,
+    onlineCustom: false,
+    onlineUrl0: '',
+    onlineUrl1: '',
   };
 
   function isIntroDef(def) {
@@ -660,6 +663,30 @@
     }
   }
 
+  window.__neoSetOnlineSheets = (url0, url1) => {
+    wtState.onlineUrl0 = url0 || '';
+    wtState.onlineUrl1 = url1 || '';
+    wtState.onlineCustom = !!(wtState.onlineUrl0 || wtState.onlineUrl1);
+    wtState.sheetFReady = false;
+    wtState.sheetMReady = false;
+    if (wtState.onlineUrl0) {
+      loadImage(wtState.onlineUrl0, 0).then((img) => {
+        if (wtState.onlineUrl0 !== url0) return;
+        wtSheetFImg = img;
+        glUpdateDynamicTex(glWtSheetFIdx, img);
+        wtState.sheetFReady = true;
+      }).catch(() => {});
+    }
+    if (wtState.onlineUrl1) {
+      loadImage(wtState.onlineUrl1, 0).then((img) => {
+        if (wtState.onlineUrl1 !== url1) return;
+        wtSheetMImg = img;
+        glUpdateDynamicTex(glWtSheetMIdx, img);
+        wtState.sheetMReady = true;
+      }).catch(() => {});
+    }
+  };
+
   window.__neoSetWorldTour = (pays, advMode, advArch) => {
     wtReqId++;
     const req = wtReqId;
@@ -668,8 +695,10 @@
       wtState.decorReady = false;
       wtState.abordsReady = false;
       wtState.portraitReady = false;
-      wtState.sheetFReady = false;
-      wtState.sheetMReady = false;
+      if (!wtState.onlineCustom) {
+        wtState.sheetFReady = false;
+        wtState.sheetMReady = false;
+      }
       return;
     }
     const c = wtManifest.countries[pays];
@@ -677,13 +706,15 @@
     wtState.pays = pays;
     wtState.advMode = advMode;
     wtState.advArch = advArch;
-    renderWtPortraitCard(c, advMode);
+    if (!wtState.onlineCustom) renderWtPortraitCard(c, advMode);
 
     if (!sameCountry) {
       wtState.decorReady = false;
       wtState.abordsReady = false;
-      wtState.sheetFReady = false;
-      wtState.sheetMReady = false;
+      if (!wtState.onlineCustom) {
+        wtState.sheetFReady = false;
+        wtState.sheetMReady = false;
+      }
     }
 
     const num = String(pays + 1).padStart(3, '0');
@@ -727,13 +758,13 @@
     }
 
     const psMask = c.ps || 0;
-    if ((psMask & 1) && !wtState.sheetFReady) {
+    if (!wtState.onlineCustom && (psMask & 1) && !wtState.sheetFReady) {
       const sfKey = `pf_${num}_${c.s}`;
       const sfUrl = `assets/wt/persos/${num}_${c.s}_f.webp?v=${MUSIC_VER}`;
       if (wtImgCache.has(sfKey)) applySheetF(wtImgCache.get(sfKey));
       else loadImage(sfUrl, 0).then((img) => { wtCachePut(sfKey, img); applySheetF(img); }).catch(() => {});
     }
-    if ((psMask & 2) && !wtState.sheetMReady && advMode >= 1) {
+    if (!wtState.onlineCustom && (psMask & 2) && !wtState.sheetMReady && advMode >= 1) {
       const smKey = `pm_${num}_${c.s}`;
       const smUrl = `assets/wt/persos/${num}_${c.s}_m.webp?v=${MUSIC_VER}`;
       if (wtImgCache.has(smKey)) applySheetM(wtImgCache.get(smKey));
@@ -1296,17 +1327,26 @@
                      slot * 0.25, 0, (slot + 1) * 0.25, 1);
         }
 
-        // Surcharges dynamiques World Tour (décor 16:9, abords sans couture, spritesheet perso Wan 2.2 / avatar)
-        if (wtState.pays >= 0) {
-          if (WT_DECOR_SET.has(def) && wtState.decorReady && glWtDecorIdx >= 0) {
+        // Surcharges dynamiques World Tour & En Ligne (décor 16:9, abords, spritesheets Wan 2.2)
+        if (wtState.pays >= 0 || wtState.onlineCustom) {
+          if (wtState.pays >= 0 && WT_DECOR_SET.has(def) && wtState.decorReady && glWtDecorIdx >= 0) {
             glPushQuad(glWtDecorIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
             continue;
           }
-          if (WT_ABORDS_SET.has(def) && wtState.abordsReady && glWtAbordsIdx >= 0) {
+          if (wtState.pays >= 0 && WT_ABORDS_SET.has(def) && wtState.abordsReady && glWtAbordsIdx >= 0) {
             glPushQuad(glWtAbordsIdx, 0, dy, CANVAS_W, dy + dh, 0, 0, 1, 1);
             continue;
           }
-          if (portraitSet.has(def) && (angle === 3 || angle === 4)) {
+          if (wtState.onlineCustom && portraitSet.has(def) && angle >= 1 && angle <= 4) {
+            const isT1 = angle >= 3;
+            const shReady = isT1 ? wtState.sheetMReady : wtState.sheetFReady;
+            const shTex = isT1 ? glWtSheetMIdx : glWtSheetFIdx;
+            if (shReady && shTex >= 0) {
+              glPushQuad(shTex, dx, dy, dx + dw, dy + dh, 0, 0, 240 / WT_SHEET_W, 240 / WT_SHEET_H);
+              continue;
+            }
+          }
+          if (!wtState.onlineCustom && portraitSet.has(def) && (angle === 3 || angle === 4)) {
             const slotIdx = wtPortSlot++;
             const useMale = (wtState.advMode === 1) || (wtState.advMode === 2 && slotIdx === 1);
             const shReady = useMale ? wtState.sheetMReady : wtState.sheetFReady;
@@ -1323,7 +1363,7 @@
           if (angle >= 128) {
             const cell = wtSheetCell(def, angle);
             if (cell) {
-              const useMale = (angle >= 144) || (angle === 128 && wtState.advMode === 1 && isIntroDef(def));
+              const useMale = (angle >= 144) || (!wtState.onlineCustom && angle === 128 && wtState.advMode === 1 && isIntroDef(def));
               const shReady = useMale ? wtState.sheetMReady : wtState.sheetFReady;
               const shTex = useMale ? glWtSheetMIdx : glWtSheetFIdx;
               if (shReady && shTex >= 0) {
@@ -1444,16 +1484,24 @@
           ctx.drawImage(fc, slot * 128, 0, 128, 128, dx - padF, dy - padF, dw + padF * 2, dh + padF * 2);
         }
 
-        if (wtState.pays >= 0) {
-          if (WT_DECOR_SET.has(def) && wtState.decorReady && wtDecorImg) {
+        if (wtState.pays >= 0 || wtState.onlineCustom) {
+          if (wtState.pays >= 0 && WT_DECOR_SET.has(def) && wtState.decorReady && wtDecorImg) {
             ctx.drawImage(wtDecorImg, 0, dy, CANVAS_W, dh);
             continue;
           }
-          if (WT_ABORDS_SET.has(def) && wtState.abordsReady && wtAbordsImg) {
+          if (wtState.pays >= 0 && WT_ABORDS_SET.has(def) && wtState.abordsReady && wtAbordsImg) {
             ctx.drawImage(wtAbordsImg, 0, dy, CANVAS_W, dh);
             continue;
           }
-          if (portraitSet.has(def) && (angle === 3 || angle === 4)) {
+          if (wtState.onlineCustom && portraitSet.has(def) && angle >= 1 && angle <= 4) {
+            const isT1 = angle >= 3;
+            const shImg = isT1 ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
+            if (shImg) {
+              ctx.drawImage(shImg, 0, 0, 240, 240, dx, dy, dw, dh);
+              continue;
+            }
+          }
+          if (!wtState.onlineCustom && portraitSet.has(def) && (angle === 3 || angle === 4)) {
             const slotIdx = wtPortSlot++;
             const useMale = (wtState.advMode === 1) || (wtState.advMode === 2 && slotIdx === 1);
             const shImg = useMale ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
@@ -1469,7 +1517,7 @@
           if (angle >= 128) {
             const cell = wtSheetCell(def, angle);
             if (cell) {
-              const useMale = (angle >= 144) || (angle === 128 && wtState.advMode === 1 && isIntroDef(def));
+              const useMale = (angle >= 144) || (!wtState.onlineCustom && angle === 128 && wtState.advMode === 1 && isIntroDef(def));
               const shImg = useMale ? (wtState.sheetMReady ? wtSheetMImg : null) : (wtState.sheetFReady ? wtSheetFImg : null);
               if (shImg) {
                 if (miroir) {
