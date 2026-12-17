@@ -1,0 +1,807 @@
+{
+ "p001": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Bavarian beer-garden oompah polka, accordion lead playing the melody, tuba oom-pah bass, brass band, snare, jolly and bouncy, Bb major, 129 BPM",
+  "lyrics": "[Verse]\n[accordion melody]\n\n[Chorus]\n[accordion melody]",
+  "famille": "oompah",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p002": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Pyrenean mountain folk waltz, accordion lead playing the melody, acoustic guitar, double bass, cowbells, fresh alpine air, G major, 180 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[accordion melody]\n\n[Chorus]\n[accordion melody]",
+  "famille": "valse",
+  "q": 180,
+  "duree_s": 32.0
+ },
+ "p003": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, English village brass band march, cornet lead playing the melody, tuba, euphonium, snare drum, proud and cheerful, D major, 112 BPM",
+  "lyrics": "[Verse]\n[cornet melody]\n\n[Chorus]\n[cornet melody]",
+  "famille": "brass",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p004": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Armenian folk melody, duduk lead playing the melody, dhol drum, kanun, drone, warm and nostalgic, D minor, 90 BPM",
+  "lyrics": "[Verse]\n[duduk melody]\n\n[Chorus]\n[duduk melody]",
+  "famille": "levant",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p005": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, elegant Viennese waltz, violin lead playing the melody, string orchestra, harp, light timpani, graceful ballroom, D major, 180 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[violin melody]\n\n[Chorus]\n[violin melody]",
+  "famille": "valse",
+  "q": 180,
+  "duree_s": 32.0
+ },
+ "p006": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Belgian kermesse fanfare, trumpet lead playing the melody, accordion, tuba, snare, festive street fair, F major, 129 BPM",
+  "lyrics": "[Verse]\n[trumpet melody]\n\n[Chorus]\n[trumpet melody]",
+  "famille": "brass",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p007": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Bulgarian folk dance horo, kaval flute lead playing the melody, gadulka fiddle, tapan drum, tambura, lively village dance, A minor, 129 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "balkan",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p008": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Danish hygge folk song, nyckelharpa lead playing the melody, acoustic guitar, upright bass, soft piano, cosy and bright, D major, 90 BPM",
+  "lyrics": "[Verse]\n[nyckelharpa melody]\n\n[Chorus]\n[nyckelharpa melody]",
+  "famille": "ballade",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p009": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Scottish Highland jig, bagpipes lead playing the melody, snare drums, fiddle, bodhran, proud highland spirit, D major, 150 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[bagpipes melody]\n\n[Chorus]\n[bagpipes melody]",
+  "famille": "jig",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p010": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Spanish flamenco rumba, flamenco guitar lead playing the melody, palmas hand claps, cajon, castanets, fiery and sunny, A minor, 112 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "flamenco",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p011": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Estonian runic folk song, kannel zither lead playing the melody, bagpipe drone, frame drum, misty forest, E minor, 150 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[zither melody]\n\n[Chorus]\n[zither melody]",
+  "famille": "nordique",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p012": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Finnish humppa folk dance, accordion lead playing the melody, kantele, upright bass, brushed drums, brisk and merry, A minor, 150 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[accordion melody]\n\n[Chorus]\n[accordion melody]",
+  "famille": "nordique",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p013": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Parisian bal musette waltz, accordion lead playing the melody, manouche guitar, upright bass, romantic guinguette, A minor, 150 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[accordion melody]\n\n[Chorus]\n[accordion melody]",
+  "famille": "musette",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p014": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Channel island sea shanty, concertina lead playing the melody, fiddle, bodhran, acoustic guitar, salty sea breeze, G major, 150 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[concertina melody]\n\n[Chorus]\n[concertina melody]",
+  "famille": "jig",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p015": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Hungarian csardas, violin lead playing the melody, cimbalom, upright bass, gypsy band, passionate and fiery, A minor, 129 BPM",
+  "lyrics": "[Verse]\n[violin melody]\n\n[Chorus]\n[violin melody]",
+  "famille": "son_min",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p016": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Irish pub reel, tin whistle lead playing the melody, fiddle, bodhran, bouzouki, joyful pub session, E minor, 150 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[whistle melody]\n\n[Chorus]\n[whistle melody]",
+  "famille": "jig_dor",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p017": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Southern Italian tarantella, mandolin lead playing the melody, tambourine, accordion, guitar, spinning festive dance, D minor, 150 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[mandolin melody]\n\n[Chorus]\n[mandolin melody]",
+  "famille": "tarentelle",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p018": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Jersey folk dance, fiddle lead playing the melody, accordion, acoustic guitar, bodhran, seaside village fete, A major, 150 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[fiddle melody]\n\n[Chorus]\n[fiddle melody]",
+  "famille": "jig",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p019": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Latvian folk song, kokle zither lead playing the melody, bagpipe drone, frame drum, midsummer bonfire, D minor, 129 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[zither melody]\n\n[Chorus]\n[zither melody]",
+  "famille": "nordique",
+  "q": 129,
+  "duree_s": 44.8
+ },
+ "p020": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Lithuanian folk dance, kankles zither lead playing the melody, birbyne reed pipe, drum, lively harvest dance, G minor, 150 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[zither melody]\n\n[Chorus]\n[zither melody]",
+  "famille": "mazurka",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p021": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Luxembourg village fanfare, clarinet lead playing the melody, tuba, accordion, snare, friendly and lively, F major, 129 BPM",
+  "lyrics": "[Verse]\n[clarinet melody]\n\n[Chorus]\n[clarinet melody]",
+  "famille": "oompah",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p022": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Riviera casino waltz, piano lead playing the melody, strings, harp, mandolin, glamorous seaside, C major, 180 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[piano melody]\n\n[Chorus]\n[piano melody]",
+  "famille": "valse",
+  "q": 180,
+  "duree_s": 32.0
+ },
+ "p023": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Norwegian folk tune, hardanger fiddle lead playing the melody, acoustic guitar, langeleik, soft drums, fjords and mountains, D minor, 90 BPM",
+  "lyrics": "[Verse]\n[fiddle melody]\n\n[Chorus]\n[fiddle melody]",
+  "famille": "ballade",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p024": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Dutch street organ waltz, barrel organ lead playing the melody, glockenspiel, tuba, snare, cheerful canal town, F major, 180 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[organ melody]\n\n[Chorus]\n[organ melody]",
+  "famille": "valse",
+  "q": 180,
+  "duree_s": 32.0
+ },
+ "p025": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Welsh folk tune, Welsh triple harp lead playing the melody, strings, acoustic guitar, soft drums, green valleys, G major, 100 BPM",
+  "lyrics": "[Verse]\n[harp melody]\n\n[Chorus]\n[harp melody]",
+  "famille": "ballade",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p026": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Polish mazurka, violin lead playing the melody, accordion, double bass, drum, spirited village dance, D minor, 150 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[violin melody]\n\n[Chorus]\n[violin melody]",
+  "famille": "mazurka",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p027": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Portuguese fado, Portuguese guitar lead playing the melody, classical guitar, acoustic bass, saudade, warm evening, A minor, 90 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "fado",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p028": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Romanian lautari folk dance, pan flute lead playing the melody, cimbalom, violin, accordion, festive wedding, A minor, 129 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "son_min",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p029": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Russian folk dance kalinka style, balalaika lead playing the melody, bayan accordion, domra, drum, accelerating and joyful, A minor, 150 BPM",
+  "lyrics": "[Verse]\n[balalaika melody]\n\n[Chorus]\n[balalaika melody]",
+  "famille": "slave",
+  "q": 150,
+  "duree_s": 51.2
+ },
+ "p030": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Italian hill-town saltarello, mandolin lead playing the melody, accordion, tambourine, guitar, medieval town square, G minor, 129 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[mandolin melody]\n\n[Chorus]\n[mandolin melody]",
+  "famille": "tarentelle",
+  "q": 129,
+  "duree_s": 44.8
+ },
+ "p031": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Serbian brass band kolo, trumpet lead playing the melody, tuba, snare, tapan drum, wild festive brass, D minor, 129 BPM",
+  "lyrics": "[Verse]\n[trumpet melody]\n\n[Chorus]\n[trumpet melody]",
+  "famille": "balkan",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p032": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Slovak polka, fujara flute lead playing the melody, accordion, double bass, violin, mountain village dance, G major, 129 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "oompah",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p033": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Slovenian alpine polka, accordion lead playing the melody, clarinet, trumpet, tuba, sunny alpine festival, C major, 129 BPM",
+  "lyrics": "[Verse]\n[accordion melody]\n\n[Chorus]\n[accordion melody]",
+  "famille": "oompah",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p034": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Swedish polska, nyckelharpa lead playing the melody, fiddle, acoustic guitar, drum, midsummer dance, G minor, 150 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[nyckelharpa melody]\n\n[Chorus]\n[nyckelharpa melody]",
+  "famille": "nordique",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p035": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Swiss alpine landler, accordion lead playing the melody, alphorn, clarinet, double bass, pastoral alpine meadows, A major, 180 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[accordion melody]\n\n[Chorus]\n[accordion melody]",
+  "famille": "valse",
+  "q": 180,
+  "duree_s": 32.0
+ },
+ "p036": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Czech polka, clarinet lead playing the melody, brass band, tuba, snare, lively beer hall, Eb major, 129 BPM",
+  "lyrics": "[Verse]\n[clarinet melody]\n\n[Chorus]\n[clarinet melody]",
+  "famille": "oompah",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p037": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Turkish folk dance, baglama saz lead playing the melody, darbuka, ney, kanun, Bosphorus bazaar, D minor, 112 BPM",
+  "lyrics": "[Verse]\n[saz melody]\n\n[Chorus]\n[saz melody]",
+  "famille": "maghreb",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p038": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Ukrainian hopak folk dance, bandura lead playing the melody, violin, tsymbaly, drum, energetic and proud, G minor, 129 BPM",
+  "lyrics": "[Verse]\n[bandura melody]\n\n[Chorus]\n[bandura melody]",
+  "famille": "slave",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p039": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Algerian chaabi, mandole lead playing the melody, darbuka, banjo, violin, joyful Algiers street, A minor, 112 BPM",
+  "lyrics": "[Verse]\n[mandole melody]\n\n[Chorus]\n[mandole melody]",
+  "famille": "maghreb",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p040": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Beninese agbadja groove, brass section lead playing the melody, gankogui bell, talking drum, guitar, sunny celebration, C major, 112 BPM",
+  "lyrics": "[Verse]\n[section melody]\n\n[Chorus]\n[section melody]",
+  "famille": "highlife",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p041": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Burkinabe balafon groove, balafon lead playing the melody, djembe, ngoni, shakers, warm savanna, E minor, 112 BPM",
+  "lyrics": "[Verse]\n[balafon melody]\n\n[Chorus]\n[balafon melody]",
+  "famille": "sahel",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p042": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Cameroonian makossa, electric guitar lead playing the melody, bass guitar, horns, drums, danceable city groove, D major, 129 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "soukous",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p043": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Comorian twarab, gabusi lute lead playing the melody, violin, darbuka, hand claps, island breeze, G major, 129 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[lute melody]\n\n[Chorus]\n[lute melody]",
+  "famille": "sega",
+  "q": 129,
+  "duree_s": 44.8
+ },
+ "p044": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Congolese rumba, sebene electric guitar lead playing the melody, bass guitar, congas, horns, graceful dance, A major, 129 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "soukous",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p045": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Ivorian coupe-decale, balafon lead playing the melody, talking drums, synth bass, guitar, festive Abidjan night, D major, 129 BPM",
+  "lyrics": "[Verse]\n[balafon melody]\n\n[Chorus]\n[balafon melody]",
+  "famille": "highlife",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p046": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Djiboutian Somali folk, oud lead playing the melody, kaban, frame drum, hand claps, hot Red Sea coast, E minor, 100 BPM",
+  "lyrics": "[Verse]\n[oud melody]\n\n[Chorus]\n[oud melody]",
+  "famille": "maghreb",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p047": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Egyptian baladi, ney flute lead playing the melody, darbuka, riq, oud, Nile golden sunset, D minor, 100 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "levant",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p048": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Gabonese folk dance, mvet harp lead playing the melody, guitar, drums, shakers, equatorial forest, C major, 129 BPM",
+  "lyrics": "[Verse]\n[harp melody]\n\n[Chorus]\n[harp melody]",
+  "famille": "soukous",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p049": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Guinean mandingue, kora lead playing the melody, balafon, djembe, dundun, griot storytelling, A minor, 112 BPM",
+  "lyrics": "[Verse]\n[kora melody]\n\n[Chorus]\n[kora melody]",
+  "famille": "sahel",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p050": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Libyan malouf, oud lead playing the melody, darbuka, violin, qanun, desert oasis, G minor, 100 BPM",
+  "lyrics": "[Verse]\n[oud melody]\n\n[Chorus]\n[oud melody]",
+  "famille": "maghreb",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p051": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Malagasy salegy, valiha tube zither lead playing the melody, accordion, guitar, hand drums, joyful island dance, D major, 150 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[zither melody]\n\n[Chorus]\n[zither melody]",
+  "famille": "sega",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p052": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Malian desert blues, ngoni lead playing the melody, calabash percussion, electric guitar, hypnotic Sahara, D minor, 100 BPM",
+  "lyrics": "[Verse]\n[ngoni melody]\n\n[Chorus]\n[ngoni melody]",
+  "famille": "sahel",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p053": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Mauritian sega, ravanne frame drum and guitar lead playing the melody, triangle, maravanne shaker, bass, tropical beach party, A major, 129 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "sega",
+  "q": 129,
+  "duree_s": 44.8
+ },
+ "p054": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Mauritanian Moorish music, tidinit lute lead playing the melody, ardin harp, tbal drum, vast dunes, G minor, 100 BPM",
+  "lyrics": "[Verse]\n[lute melody]\n\n[Chorus]\n[lute melody]",
+  "famille": "sahel",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p055": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Moroccan gnawa groove, guembri lead playing the melody, qraqeb castanets, oud, frame drum, Marrakech medina, A minor, 100 BPM",
+  "lyrics": "[Verse]\n[guembri melody]\n\n[Chorus]\n[guembri melody]",
+  "famille": "maghreb",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p056": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Nigerien Tuareg guitar, electric desert guitar lead playing the melody, tende drum, hand claps, Saharan caravan, E minor, 100 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "sahel",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p057": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Ugandan kadongo kamu, adungu harp lead playing the melody, acoustic guitar, drums, shakers, lush green hills, G major, 112 BPM",
+  "lyrics": "[Verse]\n[harp melody]\n\n[Chorus]\n[harp melody]",
+  "famille": "highlife",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p058": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Central African folk dance, sanza thumb piano lead playing the melody, guitar, drums, shakers, rainforest village, F major, 129 BPM",
+  "lyrics": "[Verse]\n[piano melody]\n\n[Chorus]\n[piano melody]",
+  "famille": "soukous",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p059": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Congolese soukous, electric guitar lead playing the melody, bass guitar, drums, horns, Kinshasa dance floor, D major, 150 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "soukous",
+  "q": 150,
+  "duree_s": 51.2
+ },
+ "p060": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Senegalese mbalax, kora lead playing the melody, sabar drums, guitar, bass, Dakar street festival, C major, 112 BPM",
+  "lyrics": "[Verse]\n[kora melody]\n\n[Chorus]\n[kora melody]",
+  "famille": "highlife",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p061": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Seychellois moutya, acoustic guitar lead playing the melody, goatskin drums, bass, shakers, turquoise lagoon, E major, 129 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "sega",
+  "q": 129,
+  "duree_s": 44.8
+ },
+ "p062": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Chadian Sahelian folk, kinde harp lead playing the melody, calabash, drums, sunset over lake Chad, A minor, 112 BPM",
+  "lyrics": "[Verse]\n[harp melody]\n\n[Chorus]\n[harp melody]",
+  "famille": "sahel",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p063": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Togolese highlife, guitar lead playing the melody, horns, bells, drums, warm and friendly, F major, 112 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "highlife",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p064": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Tunisian mezoued, mezoued bagpipe lead playing the melody, darbuka, bendir, oud, festive Mediterranean, D minor, 112 BPM",
+  "lyrics": "[Verse]\n[bagpipe melody]\n\n[Chorus]\n[bagpipe melody]",
+  "famille": "maghreb",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p065": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Zambian kalindula, electric guitar lead playing the melody, kalindula bass, drums, bright copperbelt, G major, 129 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "highlife",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p066": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Afghan folk, rubab lute lead playing the melody, tabla, harmonium, mountain caravan, A minor, 100 BPM",
+  "lyrics": "[Verse]\n[lute melody]\n\n[Chorus]\n[lute melody]",
+  "famille": "levant",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p067": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Bangladeshi baul folk, ektara and bansuri flute lead playing the melody, dotara, tabla, harmonium, river delta, D major, 100 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "raga",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p068": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Bruneian Malay folk, gambus lute lead playing the melody, gongs, hand drums, golden mosque calm, D minor, 100 BPM",
+  "lyrics": "[Verse]\n[lute melody]\n\n[Chorus]\n[lute melody]",
+  "famille": "gamelan",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p069": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Cambodian pinpeat, roneat xylophone lead playing the melody, skor drums, small cymbals, Angkor temples, C major, 90 BPM",
+  "lyrics": "[Verse]\n[xylophone melody]\n\n[Chorus]\n[xylophone melody]",
+  "famille": "penta_est",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p070": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Chinese traditional, guzheng zither lead playing the melody, erhu, dizi flute, woodblock, serene and elegant, D major, 82 BPM",
+  "lyrics": "[Verse]\n[zither melody]\n\n[Chorus]\n[zither melody]",
+  "famille": "penta_est",
+  "q": 82,
+  "duree_s": 46.93
+ },
+ "p071": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Korean folk, gayageum zither lead playing the melody, daegeum flute, janggu drum, graceful and calm, G major, 90 BPM",
+  "lyrics": "[Verse]\n[zither melody]\n\n[Chorus]\n[zither melody]",
+  "famille": "penta_est",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p072": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Indian folk dance, sitar lead playing the melody, tabla, tanpura drone, bansuri, vibrant festival, C major, 112 BPM",
+  "lyrics": "[Verse]\n[sitar melody]\n\n[Chorus]\n[sitar melody]",
+  "famille": "raga",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p073": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Indonesian Balinese gamelan, gender metallophone lead playing the melody, gongs, kendang drums, reyong, tropical temple, A minor, 100 BPM",
+  "lyrics": "[Verse]\n[metallophone melody]\n\n[Chorus]\n[metallophone melody]",
+  "famille": "gamelan",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p074": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Persian classical folk, santur lead playing the melody, tombak drum, ney, kamancheh, Isfahan gardens, E minor, 90 BPM",
+  "lyrics": "[Verse]\n[santur melody]\n\n[Chorus]\n[santur melody]",
+  "famille": "levant",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p075": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Japanese traditional, shamisen lead playing the melody, koto, shakuhachi, taiko, cherry blossoms, A minor, 82 BPM",
+  "lyrics": "[Verse]\n[shamisen melody]\n\n[Chorus]\n[shamisen melody]",
+  "famille": "japon",
+  "q": 82,
+  "duree_s": 46.93
+ },
+ "p076": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Kazakh dombra kui, dombra lead playing the melody, kobyz fiddle, frame drum, galloping steppe, D minor, 129 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[dombra melody]\n\n[Chorus]\n[dombra melody]",
+  "famille": "steppe",
+  "q": 129,
+  "duree_s": 44.8
+ },
+ "p077": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Kyrgyz komuz melody, komuz lead playing the melody, kyl-kyyak fiddle, temir komuz, Tian Shan mountains, E minor, 129 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[komuz melody]\n\n[Chorus]\n[komuz melody]",
+  "famille": "steppe",
+  "q": 129,
+  "duree_s": 44.8
+ },
+ "p078": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Lao lam folk, khaen mouth organ lead playing the melody, phin lute, small drums, Mekong evening, A major, 90 BPM",
+  "lyrics": "[Verse]\n[organ melody]\n\n[Chorus]\n[organ melody]",
+  "famille": "penta_est",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p079": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Malaysian joget, violin lead playing the melody, rebana drums, gongs, accordion, spice market, G minor, 100 BPM",
+  "lyrics": "[Verse]\n[violin melody]\n\n[Chorus]\n[violin melody]",
+  "famille": "gamelan",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p080": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Mongolian folk, morin khuur horsehead fiddle lead playing the melody, throat-sing-like drone instrument, frame drum, endless steppe, A minor, 112 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[fiddle melody]\n\n[Chorus]\n[fiddle melody]",
+  "famille": "steppe",
+  "q": 112,
+  "duree_s": 51.2
+ },
+ "p081": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Burmese hsaing waing, pattala xylophone lead playing the melody, pat waing drum circle, oboe, golden pagodas, F major, 90 BPM",
+  "lyrics": "[Verse]\n[xylophone melody]\n\n[Chorus]\n[xylophone melody]",
+  "famille": "penta_est",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p082": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Nepali folk, sarangi lead playing the melody, madal drum, bansuri flute, Himalayan village, G major, 90 BPM",
+  "lyrics": "[Verse]\n[sarangi melody]\n\n[Chorus]\n[sarangi melody]",
+  "famille": "raga",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p083": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Pakistani qawwali-inspired, harmonium lead playing the melody, tabla, dholak, hand claps, spiritual and uplifting, G minor, 100 BPM",
+  "lyrics": "[Verse]\n[harmonium melody]\n\n[Chorus]\n[harmonium melody]",
+  "famille": "levant",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p084": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Filipino rondalla, bandurria lead playing the melody, octavina, guitar, bass, warm fiesta, G major, 100 BPM",
+  "lyrics": "[Verse]\n[bandurria melody]\n\n[Chorus]\n[bandurria melody]",
+  "famille": "polynesie",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p085": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Singapore Peranakan fusion, erhu lead playing the melody, guzheng, gamelan bells, light drums, modern harbour city, E major, 100 BPM",
+  "lyrics": "[Verse]\n[erhu melody]\n\n[Chorus]\n[erhu melody]",
+  "famille": "penta_est",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p086": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Taiwanese aboriginal folk, bamboo flute lead playing the melody, guzheng, hand drums, mountain mist, Bb major, 90 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "penta_est",
+  "q": 90,
+  "duree_s": 42.67
+ },
+ "p087": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Thai classical, ranat xylophone lead playing the melody, khim dulcimer, ching cymbals, gong, golden temple, D major, 75 BPM",
+  "lyrics": "[Verse]\n[xylophone melody]\n\n[Chorus]\n[xylophone melody]",
+  "famille": "penta_est",
+  "q": 75,
+  "duree_s": 51.2
+ },
+ "p088": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Turkmen bagshy music, dutar lute lead playing the melody, gyjak fiddle, frame drum, Karakum desert, G minor, 112 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[lute melody]\n\n[Chorus]\n[lute melody]",
+  "famille": "steppe",
+  "q": 112,
+  "duree_s": 51.2
+ },
+ "p089": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Vietnamese folk, dan bau monochord lead playing the melody, dan tranh zither, bamboo flute, rice paddies at dawn, C major, 82 BPM",
+  "lyrics": "[Verse]\n[monochord melody]\n\n[Chorus]\n[monochord melody]",
+  "famille": "penta_est",
+  "q": 82,
+  "duree_s": 46.93
+ },
+ "p090": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Argentine tango, bandoneon lead playing the melody, violin, piano, double bass, passionate Buenos Aires, D minor, 100 BPM",
+  "lyrics": "[Verse]\n[bandoneon melody]\n\n[Chorus]\n[bandoneon melody]",
+  "famille": "tango",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p091": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Bolivian huayno, charango lead playing the melody, quena flute, bombo drum, zampona, high Andes festival, E minor, 112 BPM",
+  "lyrics": "[Verse]\n[charango melody]\n\n[Chorus]\n[charango melody]",
+  "famille": "andes",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p092": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Quebecois fiddle reel, fiddle lead playing the melody, podorythmie foot tapping, accordion, guitar, sugar shack party, D major, 150 BPM",
+  "lyrics": "[Verse]\n[fiddle melody]\n\n[Chorus]\n[fiddle melody]",
+  "famille": "bluegrass",
+  "q": 150,
+  "duree_s": 51.2
+ },
+ "p093": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Chilean cueca, acoustic guitar lead playing the melody, harp, tambourine, hand claps, spirited fiesta, A minor, 112 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "andes",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p094": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Colombian cumbia, gaita flute lead playing the melody, tambora, guacharaca, accordion, Caribbean coast party, G major, 112 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "son",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p095": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Costa Rican tambito, marimba lead playing the melody, guitar, guitarron, light percussion, pura vida, C major, 150 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[marimba melody]\n\n[Chorus]\n[marimba melody]",
+  "famille": "ranchera",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p096": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Cuban son, tres guitar lead playing the melody, bongos, claves, trumpet, piano montuno, Havana nights, F major, 112 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "son",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p097": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Ecuadorian sanjuanito, rondador pan flute lead playing the melody, charango, bombo drum, guitar, Andean celebration, G minor, 112 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "andes",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p098": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, American bluegrass, banjo lead playing the melody, fiddle, mandolin, upright bass, sunny Appalachian picnic, G major, 150 BPM",
+  "lyrics": "[Verse]\n[banjo melody]\n\n[Chorus]\n[banjo melody]",
+  "famille": "bluegrass",
+  "q": 150,
+  "duree_s": 51.2
+ },
+ "p099": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Guatemalan marimba son, marimba lead playing the melody, double bass, drums, colourful market, F major, 150 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[marimba melody]\n\n[Chorus]\n[marimba melody]",
+  "famille": "ranchera",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p100": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Haitian kompa, electric guitar lead playing the melody, tanbou drum, keyboard, horns, Caribbean groove, D major, 129 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "son",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p101": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Mexican mariachi, trumpet lead playing the melody, vihuela, guitarron, violins, festive plaza, G major, 180 BPM, 3/4 time",
+  "lyrics": "[Verse]\n[trumpet melody]\n\n[Chorus]\n[trumpet melody]",
+  "famille": "ranchera",
+  "q": 180,
+  "duree_s": 32.0
+ },
+ "p102": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Paraguayan polca, Paraguayan harp lead playing the melody, guitar, light percussion, warm and lilting, E major, 150 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[harp melody]\n\n[Chorus]\n[harp melody]",
+  "famille": "jig",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p103": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Peruvian huayno, quena flute lead playing the melody, charango, cajon, harp, Machu Picchu morning, D minor, 112 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "andes",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p104": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Dominican merengue, accordion lead playing the melody, tambora, guira, bass, Caribbean fiesta, C major, 150 BPM",
+  "lyrics": "[Verse]\n[accordion melody]\n\n[Chorus]\n[accordion melody]",
+  "famille": "son",
+  "q": 150,
+  "duree_s": 51.2
+ },
+ "p105": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Uruguayan candombe, guitar and bandoneon lead playing the melody, candombe drums chico repique piano, Montevideo carnival, A minor, 112 BPM",
+  "lyrics": "[Verse]\n[bandoneon melody]\n\n[Chorus]\n[bandoneon melody]",
+  "famille": "tango",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p106": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Venezuelan joropo, bandola lead playing the melody, cuatro, maracas, harp, llanos plains, D major, 150 BPM, 6/8 time",
+  "lyrics": "[Verse]\n[bandola melody]\n\n[Chorus]\n[bandola melody]",
+  "famille": "jig",
+  "q": 150,
+  "duree_s": 38.4
+ },
+ "p107": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Australian bush band, fiddle lead playing the melody, lagerphone, banjo, didgeridoo drone, sunny outback, A major, 129 BPM",
+  "lyrics": "[Verse]\n[fiddle melody]\n\n[Chorus]\n[fiddle melody]",
+  "famille": "bluegrass",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p108": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, New Caledonian kaneka, ukulele lead playing the melody, bamboo stamping tubes, guitar, bass, Pacific lagoon, F major, 112 BPM",
+  "lyrics": "[Verse]\n[ukulele melody]\n\n[Chorus]\n[ukulele melody]",
+  "famille": "polynesie",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p109": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, New Zealand folk, acoustic guitar lead playing the melody, poi rhythm percussion, ukulele, bass, green islands, D major, 100 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "polynesie",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p110": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Tahitian ote'a, ukulele lead playing the melody, to'ere log drums, pahu drum, festive Polynesian dance, C major, 129 BPM",
+  "lyrics": "[Verse]\n[ukulele melody]\n\n[Chorus]\n[ukulele melody]",
+  "famille": "polynesie",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p111": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Vanuatu string band, acoustic guitar lead playing the melody, ukulele, bush bass, shakers, carefree island, G major, 112 BPM",
+  "lyrics": "[Verse]\n[guitar melody]\n\n[Chorus]\n[guitar melody]",
+  "famille": "polynesie",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p112": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Wallisian folk, ukulele lead playing the melody, slit drums, guitar, hand claps, peaceful lagoon, E major, 100 BPM",
+  "lyrics": "[Verse]\n[ukulele melody]\n\n[Chorus]\n[ukulele melody]",
+  "famille": "polynesie",
+  "q": 100,
+  "duree_s": 38.4
+ },
+ "p113": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Brazilian samba, cavaquinho lead playing the melody, surdo, pandeiro, tamborim, guitar, Rio carnival, C major, 129 BPM",
+  "lyrics": "[Verse]\n[cavaquinho melody]\n\n[Chorus]\n[cavaquinho melody]",
+  "famille": "samba",
+  "q": 129,
+  "duree_s": 29.87
+ },
+ "p114": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Israeli hora, clarinet lead playing the melody, accordion, darbuka, violin, joyful circle dance, A minor, 112 BPM",
+  "lyrics": "[Verse]\n[clarinet melody]\n\n[Chorus]\n[clarinet melody]",
+  "famille": "levant",
+  "q": 112,
+  "duree_s": 34.13
+ },
+ "p115": {
+  "style": "instrumental, no vocals, no singing, no voice, no choir, Lebanese dabke, mijwiz double flute lead playing the melody, tabl drum, oud, buzuq, festive mountain village, D minor, 100 BPM",
+  "lyrics": "[Verse]\n[flute melody]\n\n[Chorus]\n[flute melody]",
+  "famille": "levant",
+  "q": 100,
+  "duree_s": 38.4
+ }
+}

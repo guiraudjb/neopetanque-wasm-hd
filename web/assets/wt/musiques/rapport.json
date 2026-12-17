@@ -1,0 +1,26 @@
+{
+ "p016": {
+  "candidat": "build/yue2_musiques/p016/s2014577472",
+  "notes_trouvees": "147/148",
+  "score": 0.993,
+  "tempo_reel": 0.995,
+  "decalage_s": 0.02,
+  "duree_s": 38.59
+ },
+ "p075": {
+  "candidat": "build/yue2_musiques/p075/s955795431",
+  "notes_trouvees": "47/47",
+  "score": 1.0,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.06,
+  "duree_s": 46.93
+ },
+ "p113": {
+  "candidat": "build/yue2_musiques/p113/s1824929152",
+  "notes_trouvees": "64/67",
+  "score": 0.955,
+  "tempo_reel": 1.0,
+  "decalage_s": -0.04,
+  "duree_s": 29.87
+ }
+}

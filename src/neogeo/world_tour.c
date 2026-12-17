@@ -381,33 +381,46 @@ static void wt_annoncer_deblocage(u8 pid)
 {
     const WtPays *p = &WT_PAYS[pid];
     char buf[44], *q;
+    u8 wt6[6] = { 0, 0, 0, 0, 0, 0 };
     u16 t;
     ihm_effacer();
     video_masquer(HW_MONDE, HW_MAX);
     son_jouer(SND_OVATION);
-    ihm_centre(6, PAL_JAUNE, "NOUVEAUX JOUEURS DEBLOQUES !");
+
+    /* Portraits des deux joueurs : planches de composition, emplacements 0 (femme) et 1 (homme). */
+    wt6[0] = (u8)(pid * 2 + 1);
+    wt6[1] = (u8)(pid * 2 + 2);
+    web_compo_set(wt6);
+    video_angle(128);
+    video_sprite(HW_WT_PORTRAIT, PORTRAITS_ARCH[p->femme.archetype % NB_PERSOS], 66, 36, 224);
+    video_angle(128 + 16);
+    video_sprite(HW_WT_PORTRAIT + 8, PORTRAITS_ARCH[p->homme.archetype % NB_PERSOS], 170, 36, 224);
+    video_angle(0);
+
+    ihm_centre(2, PAL_JAUNE, "NOUVEAUX JOUEURS DEBLOQUES !");
     q = copier(buf, p->femme.nom);
     q = copier(q, " ET ");
     q = copier(q, p->homme.nom);
     q = copier(q, " (");
     q = copier(q, p->iso);
     copier(q, ")");
-    ihm_centre(10, PAL_BLANC, buf);
+    ihm_centre(19, PAL_BLANC, buf);
     q = copier(buf, STYLES_F[p->femme.style % 3]);
     q = copier(q, " / ");
     copier(q, STYLES_M[p->homme.style % 3]);
-    ihm_centre(12, PAL_BLEU, buf);
-    ihm_centre(16, PAL_BLANC, "A CHOISIR EN PARTIE LIBRE");
-    ihm_centre(18, PAL_BLANC, "ET EN LIGNE");
+    ihm_centre(21, PAL_BLEU, buf);
+    ihm_centre(24, PAL_BLANC, "A CHOISIR EN PARTIE LIBRE ET EN LIGNE");
     if (pid < WT_NB_PAYS && rang_de[pid] + 1 < WT_NB_PAYS && !bloc_wt.vaincus[ordre[rang_de[pid] + 1]]) {
         q = copier(buf, "PAYS SUIVANT OUVERT : ");
         copier(q, WT_PAYS[ordre[rang_de[pid] + 1]].nom);
-        ihm_centre(22, PAL_JAUNE, buf);
+        ihm_centre(26, PAL_JAUNE, buf);
     }
     for (t = 0; t < 240; t++) {
         attendre_image();
         if (t > 30 && ((bios_p1change | bios_p2change) & (CNT_A | CNT_B))) break;
     }
+    video_masquer(HW_MONDE, HW_MAX);
+    web_compo_set(0);
     ihm_effacer();
 }
 

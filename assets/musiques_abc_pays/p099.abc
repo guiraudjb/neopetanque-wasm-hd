@@ -1,0 +1,42 @@
+X:1
+T:
+M:3/4
+L:1/32
+Q:1/4=150
+V: Vocal clef=treble name="Vocal Melody" snm="Vocal"
+V: Ins clef=treble name="Ins Melody" snm="Inst."
+K:F
+% verse
+V: Vocal
+"F"z24|"F"z24|"F"z24|"F"z24|
+V: Ins
+c16F8|A8c8f8|c16F8|A8c8f8|
+V: Vocal
+"C7"z24|"C7"z24|"C7"z24|"C7"z24|
+V: Ins
+c16g8|e8c8G8|E12D4C8|G12c12|
+V: Vocal
+"F"z24|"F"z24|"Bb"z24|"Bb"z24|
+V: Ins
+c16F8|A8c8f8|B12d4B8|f12e4f8|
+V: Vocal
+"C7"z24|"C7"z24|"F"z24|"F"z24|
+V: Ins
+c16g8|e8c8G8|F12D4C8|F16F8|
+% chorus
+V: Vocal
+"Bb"z24|"Bb"z24|"F"z24|"F"z24|
+V: Ins
+D16F8|D4E4B8d8|f16c8|F4E4F8A8|
+V: Vocal
+"C7"z24|"C7"z24|"F"z24|"F"z24|
+V: Ins
+E16B8|G4F4c8e8|c16F8|C12C12|
+V: Vocal
+"F"z24|"F"z24|"Bb"z24|"Bb"z24|
+V: Ins
+c16F8|A8c8f8|B12d4B8|f12e4f8|
+V: Vocal
+"C7"z24|"C7"z24|"F"z24|"F"z24|
+V: Ins
+c16g8|e8c8G8|F12D4C8|F16F8|

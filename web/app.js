@@ -191,6 +191,124 @@
     ctx.imageSmoothingQuality = 'low';
   }
 
+  // ---- Police arcade 7x7 (dessinée pour le jeu) : traits de 2 pixels, lettres qui remplissent la case ----
+  // Une chaîne de 7 lignes de 7 colonnes par caractère ('#' = pixel allumé). Minuscules -> majuscules ;
+  // un caractère absent retombe sur la police système.
+  const ARCADE_GLYPHS = {
+    A: ['  ###  ', ' ## ## ', '##   ##', '##   ##', '#######', '##   ##', '##   ##'],
+    B: ['###### ', '##   ##', '##   ##', '###### ', '##   ##', '##   ##', '###### '],
+    C: ['  #### ', ' ##  ##', '##     ', '##     ', '##     ', ' ##  ##', '  #### '],
+    D: ['#####  ', '##  ## ', '##   ##', '##   ##', '##   ##', '##  ## ', '#####  '],
+    E: ['#######', '##     ', '##     ', '###### ', '##     ', '##     ', '#######'],
+    F: ['#######', '##     ', '##     ', '###### ', '##     ', '##     ', '##     '],
+    G: ['  #####', ' ##    ', '##     ', '##  ###', '##   ##', ' ##  ##', '  #####'],
+    H: ['##   ##', '##   ##', '##   ##', '#######', '##   ##', '##   ##', '##   ##'],
+    I: [' ######', '   ##  ', '   ##  ', '   ##  ', '   ##  ', '   ##  ', ' ######'],
+    J: ['   ####', '     ##', '     ##', '     ##', '##   ##', '##   ##', ' ##### '],
+    K: ['##   ##', '##  ## ', '## ##  ', '####   ', '#####  ', '## ### ', '##  ###'],
+    L: ['##     ', '##     ', '##     ', '##     ', '##     ', '##     ', '#######'],
+    M: ['##   ##', '### ###', '#######', '## # ##', '##   ##', '##   ##', '##   ##'],
+    N: ['##   ##', '###  ##', '#### ##', '## ####', '##  ###', '##   ##', '##   ##'],
+    O: [' ##### ', '##   ##', '##   ##', '##   ##', '##   ##', '##   ##', ' ##### '],
+    P: ['###### ', '##   ##', '##   ##', '###### ', '##     ', '##     ', '##     '],
+    Q: [' ##### ', '##   ##', '##   ##', '##   ##', '## # ##', '##  ## ', ' #### #'],
+    R: ['###### ', '##   ##', '##   ##', '###### ', '## ##  ', '##  ## ', '##   ##'],
+    S: [' ##### ', '##   ##', '##     ', ' ##### ', '     ##', '##   ##', ' ##### '],
+    T: ['#######', '  ##   ', '  ##   ', '  ##   ', '  ##   ', '  ##   ', '  ##   '],
+    U: ['##   ##', '##   ##', '##   ##', '##   ##', '##   ##', '##   ##', ' ##### '],
+    V: ['##   ##', '##   ##', '##   ##', '### ###', ' ##### ', '  ###  ', '   #   '],
+    W: ['##   ##', '##   ##', '##   ##', '## # ##', '#######', '### ###', '##   ##'],
+    X: ['##   ##', '### ###', ' ##### ', '  ###  ', ' ##### ', '### ###', '##   ##'],
+    Y: ['##   ##', '##   ##', '### ###', ' ##### ', '  ###  ', '  ###  ', '  ###  '],
+    Z: ['#######', '    ###', '   ### ', '  ###  ', ' ###   ', '###    ', '#######'],
+    0: [' ##### ', '##   ##', '##  ###', '## # ##', '###  ##', '##   ##', ' ##### '],
+    1: ['  ##   ', ' ###   ', '####   ', '  ##   ', '  ##   ', '  ##   ', '###### '],
+    2: [' ##### ', '##   ##', '     ##', '  #### ', ' ##    ', '##     ', '#######'],
+    3: [' ##### ', '##   ##', '     ##', '  #### ', '     ##', '##   ##', ' ##### '],
+    4: ['   ### ', '  #### ', ' ## ## ', '##  ## ', '#######', '    ## ', '    ## '],
+    5: ['#######', '##     ', '###### ', '     ##', '     ##', '##   ##', ' ##### '],
+    6: ['  #### ', ' ##    ', '##     ', '###### ', '##   ##', '##   ##', ' ##### '],
+    7: ['#######', '##   ##', '    ## ', '   ##  ', '  ##   ', '  ##   ', '  ##   '],
+    8: [' ##### ', '##   ##', '##   ##', ' ##### ', '##   ##', '##   ##', ' ##### '],
+    9: [' ##### ', '##   ##', '##   ##', ' ######', '     ##', '    ## ', ' ####  '],
+    '!': ['  ##   ', '  ##   ', '  ##   ', '  ##   ', '  ##   ', '       ', '  ##   '],
+    '.': ['       ', '       ', '       ', '       ', '       ', '  ##   ', '  ##   '],
+    ',': ['       ', '       ', '       ', '       ', '  ##   ', '  ##   ', ' ##    '],
+    ':': ['       ', '  ##   ', '  ##   ', '       ', '  ##   ', '  ##   ', '       '],
+    ';': ['       ', '  ##   ', '  ##   ', '       ', '  ##   ', '  ##   ', ' ##    '],
+    '-': ['       ', '       ', '       ', ' ##### ', '       ', '       ', '       '],
+    '+': ['       ', '  ##   ', '  ##   ', '###### ', '  ##   ', '  ##   ', '       '],
+    '=': ['       ', '       ', '###### ', '       ', '###### ', '       ', '       '],
+    '/': ['     ##', '    ## ', '   ##  ', '  ##   ', ' ##    ', '##     ', '#      '],
+    '<': ['    ## ', '   ##  ', '  ##   ', ' ##    ', '  ##   ', '   ##  ', '    ## '],
+    '>': [' ##    ', '  ##   ', '   ##  ', '    ## ', '   ##  ', '  ##   ', ' ##    '],
+    '?': [' ##### ', '##   ##', '    ## ', '   ##  ', '   ##  ', '       ', '   ##  '],
+    '(': ['   ##  ', '  ##   ', ' ##    ', ' ##    ', ' ##    ', '  ##   ', '   ##  '],
+    ')': ['  ##   ', '   ##  ', '    ## ', '    ## ', '    ## ', '   ##  ', '  ##   '],
+    '[': [' ####  ', ' ##    ', ' ##    ', ' ##    ', ' ##    ', ' ##    ', ' ####  '],
+    ']': ['  #### ', '    ## ', '    ## ', '    ## ', '    ## ', '    ## ', '  #### '],
+    '*': ['       ', ' ## ## ', '  ###  ', '#######', '  ###  ', ' ## ## ', '       '],
+    '%': ['##   ##', '##  ## ', '   ##  ', '  ##   ', ' ##    ', '##  ## ', '#   ## '],
+    '&': [' ####  ', '##  ## ', ' ####  ', '#### ##', '## ### ', '##  ## ', ' ### ##'],
+    '#': [' ## ## ', '#######', ' ## ## ', ' ## ## ', ' ## ## ', '#######', ' ## ## '],
+    "'": ['  ##   ', '  ##   ', ' ##    ', '       ', '       ', '       ', '       '],
+    '"': [' ## ## ', ' ## ## ', '       ', '       ', '       ', '       ', '       '],
+    '_': ['       ', '       ', '       ', '       ', '       ', '       ', '#######'],
+    '|': ['  ##   ', '  ##   ', '  ##   ', '  ##   ', '  ##   ', '  ##   ', '  ##   '],
+  };
+  let arcadeAtlas = {};          // palette -> { canvas, sw, sh, ox, oy }
+  let arcadeAtlasCell = '';
+  function arcadeGlyph(ch) {
+    let c = String.fromCharCode(ch);
+    if (c >= 'a' && c <= 'z') c = c.toUpperCase();
+    return ARCADE_GLYPHS[c] || null;
+  }
+  // Planche des 95 caractères imprimables pour une palette : contour + ombre portée (couleur d'ombre),
+  // lettre pleine dont le haut est éclairci (dégradé façon borne d'arcade).
+  function arcadeAtlasFor(pal) {
+    const key = `${CELL_W}x${CELL_H}`;
+    if (arcadeAtlasCell !== key) { arcadeAtlas = {}; arcadeAtlasCell = key; }
+    if (arcadeAtlas[pal]) return arcadeAtlas[pal];
+    const pw = Math.max(1, Math.floor(CELL_W / 8.5));
+    const ph = Math.max(1, Math.floor((CELL_H - 3) / 7));
+    const o = 1;
+    const d = Math.max(1, Math.round(ph * 0.4));
+    const gw = 7 * pw, gh = 7 * ph;
+    const sw = gw + o + Math.max(o, d), sh = gh + o + Math.max(o, d);
+    const cv = document.createElement('canvas');
+    cv.width = sw * 96; cv.height = sh;
+    const g = cv.getContext('2d');
+    const glyphCv = document.createElement('canvas');
+    glyphCv.width = gw; glyphCv.height = gh;
+    const gg = glyphCv.getContext('2d');
+    const paint = (rows, color) => {
+      gg.globalCompositeOperation = 'source-over';
+      gg.clearRect(0, 0, gw, gh);
+      gg.fillStyle = color;
+      for (let y = 0; y < 7; y++) {
+        const r = rows[y];
+        for (let x = 0; x < 7; x++) if (r.charCodeAt(x) === 35) gg.fillRect(x * pw, y * ph, pw, ph);
+      }
+    };
+    for (let ch = 33; ch < 128; ch++) {
+      const rows = arcadeGlyph(ch);
+      if (!rows) continue;
+      const x0 = (ch - 32) * sw;
+      paint(rows, palShCss[pal]);
+      for (const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, -o], [-o, o], [o, o], [d, d]]) {
+        g.drawImage(glyphCv, x0 + o + dx, o + dy);
+      }
+      paint(rows, palFgCss[pal]);
+      gg.globalCompositeOperation = 'source-atop';
+      gg.fillStyle = 'rgba(255,255,255,0.38)';
+      gg.fillRect(0, 0, gw, ph * 3);
+      gg.fillStyle = 'rgba(0,0,0,0.12)';
+      gg.fillRect(0, ph * 5, gw, ph * 2);
+      g.drawImage(glyphCv, x0 + o, o);
+    }
+    return (arcadeAtlas[pal] = { canvas: cv, sw, sh, ox: o + gw / 2, oy: o + gh / 2 });
+  }
+
   // Calque texte hors-écran mis en cache LIGNE PAR LIGNE (upload/blit uniquement des lignes non vides)
   const fixCanvas = document.createElement('canvas');
   const fixCtx = fixCanvas.getContext('2d');
@@ -754,6 +872,7 @@
     }
 
     const num = String(pays + 1).padStart(3, '0');
+    wtMusicPrepare(pays);
     const decKey = `d_${num}_${c.s}`;
     const abKey = `a_${num}_${c.s}`;
     const decUrl = `assets/wt/decors/${num}_${c.s}.webp?v=${MUSIC_VER}`;
@@ -956,6 +1075,40 @@
   const musicFmt = {};
   const musicDecoding = {};
   let musicLoopsMp3 = null;
+  // Musiques originales des pays du World Tour (assets/wt/musiques/pNNN.mp3, tools/composer_musiques_pays.py) :
+  // pendant un match sur un terrain de pays, elles remplacent la musique du terrain. Seuls les pays listés
+  // dans boucles.json ont la leur ; les partitions (pistes.json) servent de repli au synthé.
+  const TERRAIN_MUSICS = new Set(['sieste', 'parc', 'plage', 'dakar', 'bangkok']);
+  const WT_MUSIC_RE = /^p\d{3}$/;
+  let wtMusicData = null;   // promesse { pistes, boucles }
+  function wtMusicName(pays) {
+    return `p${String(pays + 1).padStart(3, '0')}`;
+  }
+  function wtMusicLoad() {
+    if (!wtMusicData) {
+      const j = (u) => fetch(`${u}?v=${MUSIC_VER}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      wtMusicData = Promise.all([j('assets/wt/musiques/pistes.json'), j('assets/wt/musiques/boucles.json')])
+        .then(([pistes, boucles]) => ({ pistes, boucles }));
+    }
+    return wtMusicData;
+  }
+  async function wtMusicPrepare(pays) {
+    const name = wtMusicName(pays);
+    const d = await wtMusicLoad();
+    if (!d.boucles[name] || !d.pistes[name] || !musiquesData) return;
+    if (!musiquesData[name]) musiquesData[name] = d.pistes[name];
+    // une seule musique de pays gardée en mémoire (~13 Mo décodée)
+    for (const k of Object.keys(musicBuffers)) if (WT_MUSIC_RE.test(k) && k !== name) delete musicBuffers[k];
+    for (const k of Object.keys(musicRaw)) if (WT_MUSIC_RE.test(k) && k !== name) delete musicRaw[k];
+    if (!musicBuffers[name] && !musicRaw[name] && !musicDecoding[name]) fetchMusic(name, 'mp3');
+    // match déjà commencé sur la musique du terrain : bascule
+    if (currentMusic && TERRAIN_MUSICS.has(currentMusic) && wtState.pays === pays) playMusic(currentMusic);
+  }
+  function musicFor(name) {
+    if (!TERRAIN_MUSICS.has(name) || wtState.pays < 0 || !musiquesData) return name;
+    const alt = wtMusicName(wtState.pays);
+    return musiquesData[alt] ? alt : name;
+  }
   const musicLazy = useTvPack;
   let musicSource = null;
   let voiceSource = null;
@@ -1092,6 +1245,7 @@
   }
 
   function playMusic(name) {
+    name = musicFor(name);
     stopMusic();
     if (!musiquesData || !musiquesData[name]) return;
     currentMusic = name;
@@ -1179,7 +1333,12 @@
         }
         musicLoopsMp3 = await musicLoopsMp3;
       }
-      const r = await fetch(`assets/musiques_yue2/${name}.${fmt}?v=${MUSIC_VER}`);
+      if (WT_MUSIC_RE.test(name)) {
+        const d = await wtMusicLoad();
+        musicLoopsMp3 = Object.assign(musicLoopsMp3 || {}, { [name]: d.boucles[name] });
+      }
+      const dir = WT_MUSIC_RE.test(name) ? 'assets/wt/musiques' : 'assets/musiques_yue2';
+      const r = await fetch(`${dir}/${name}.${fmt}?v=${MUSIC_VER}`);
       if (!r.ok) return;
       musicRaw[name] = await r.arrayBuffer();
       musicFmt[name] = fmt;
@@ -1661,6 +1820,7 @@
     const palBase = pktPtr + OFF_FIX_PAL;
     if (palDirty) {
       fixDirtyForce = false;
+      arcadeAtlas = {};               // couleurs changées : planches de la police arcade à refaire
       rowHasText.fill(0);
       fixCtx.clearRect(0, 0, fixCanvas.width, fixCanvas.height);
       if (useWebGL && glFixTex) {
@@ -1728,6 +1888,13 @@
           if (ch <= 32 || ch >= 128) continue;
           const pal = lastFixPal[idx];
           const cx = col * CELL_W + CELL_W * 0.5;
+          if (arcadeGlyph(ch)) {
+            const at = arcadeAtlasFor(pal);
+            tCtx.drawImage(at.canvas, (ch - 32) * at.sw, 0, at.sw, at.sh,
+                           Math.round(cx - at.ox), (useWebGL ? 0 : ry) + Math.max(0, (rowH - at.sh) >> 1),
+                           at.sw, at.sh);
+            continue;
+          }
           const txt = String.fromCharCode(ch);
           tCtx.fillStyle = palShCss[pal];
           tCtx.fillText(txt, cx + shOff, cy + shOff);
