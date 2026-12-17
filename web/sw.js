@@ -1,0 +1,114 @@
+/*
+ * Neo Pétanque HD — Service Worker PWA (installable + jeu hors ligne)
+ * Compatible GitHub Pages (chemins 100 % relatifs) et localhost.
+ */
+'use strict';
+
+const SHELL_CACHE  = 'neopetanque-shell-v37';
+const ASSETS_CACHE = 'neopetanque-assets-v37';
+
+const SHELL_FILES = [
+  './',
+  './index.html',
+  './style.css?v=37',
+  './app.js?v=37',
+  './online.js?v=37',
+  './pwa.js?v=37',
+  './manifest.json?v=37',
+  './core/neopetanque.js?v=37',
+  './core/neopetanque.wasm',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon-32.png',
+  './assets/musiques.json',
+  './assets/hd/manifest.json',
+  './assets/wt/manifest.json',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE).then((cache) =>
+      Promise.allSettled(SHELL_FILES.map((u) => cache.add(u)))
+    ).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  const keep = new Set([SHELL_CACHE, ASSETS_CACHE]);
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+function isHeavyAsset(pathname) {
+  return (
+    pathname.includes('/assets/hd/atlas_') ||
+    pathname.includes('/assets/hd-tv/atlas_') ||
+    pathname.includes('/assets/sons/') ||
+    pathname.includes('/assets/musiques_yue2/') ||
+    pathname.includes('/assets/wt/decors/') ||
+    pathname.includes('/assets/wt/abords/') ||
+    pathname.includes('/assets/wt/persos/') ||
+    pathname.includes('/assets/wt/hymnes/') ||
+    pathname.includes('/icons/')
+  );
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Assets médias volumineux : Cache-First (chargement instantané + hors ligne)
+  if (isHeavyAsset(url.pathname)) {
+    event.respondWith(
+      caches.open(ASSETS_CACHE).then(async (cache) => {
+        const hit = await cache.match(req, { ignoreSearch: false }) || await cache.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        try {
+          const resp = await fetch(req);
+          if (resp && resp.ok && resp.status === 200) {
+            cache.put(req, resp.clone()).catch(() => {});
+          }
+          return resp;
+        } catch (err) {
+          throw err;
+        }
+      })
+    );
+    return;
+  }
+
+  // App Shell (HTML, JS, CSS, WASM, manifestes JSON) : Network-First avec repli hors ligne
+  event.respondWith(
+    caches.open(SHELL_CACHE).then(async (cache) => {
+      try {
+        const resp = await fetch(req);
+        if (resp && resp.ok && resp.status === 200) {
+          cache.put(req, resp.clone()).catch(() => {});
+        }
+        return resp;
+      } catch {
+        const cached = await cache.match(req) || await cache.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        if (req.mode === 'navigate') {
+          const fallback = await cache.match('./index.html') || await cache.match('./');
+          if (fallback) return fallback;
+        }
+        return new Response('Hors ligne', { status: 503, statusText: 'Offline' });
+      }
+    })
+  );
+});

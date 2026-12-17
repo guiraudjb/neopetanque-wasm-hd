@@ -661,8 +661,8 @@
     abortWasmMatch('Match en ligne quitté.');
   });
 
-  // Si un lien d'invitation ?room=XXXX est ouvert, ouvre automatiquement le lobby et rejoint le salon
-  if (inviteRoomParam) {
+  // Si un lien d'invitation ?room=XXXX ou le raccourci PWA ?online=1 est ouvert, ouvre le lobby
+  if (inviteRoomParam || urlParams.get('online') === '1') {
     setModalOpen(true);
   } else if (net.url) {
     // Connexion discrète en arrière-plan pour afficher le compteur de joueurs en ligne

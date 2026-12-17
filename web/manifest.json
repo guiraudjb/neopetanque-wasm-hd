@@ -1,10 +1,49 @@
 {
-  "name": "Neo Pétanque HD 1080p",
-  "short_name": "NeoPétanque HD",
-  "description": "Neo Pétanque en WebAssembly natif HD 1080p (60 FPS) — Smart TV LG, Xbox, Mobile & PC",
-  "start_url": "./index.html",
-  "display": "fullscreen",
+  "id": "./",
+  "name": "Neo Pétanque HD",
+  "short_name": "Neo Pétanque",
+  "description": "Jeu de pétanque arcade HD 1080p 60 FPS en WebAssembly — Histoire, World Tour 115 pays & Multijoueur en ligne",
+  "lang": "fr",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "landscape",
   "background_color": "#090d16",
-  "theme_color": "#090d16"
+  "theme_color": "#090d16",
+  "categories": ["games", "sports"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Multijoueur en ligne",
+      "short_name": "En ligne",
+      "url": "./index.html?online=1",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Studio de contrôle",
+      "short_name": "Contrôle",
+      "url": "./controle.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
 }

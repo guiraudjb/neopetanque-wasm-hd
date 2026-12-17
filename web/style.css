@@ -407,7 +407,16 @@ html, body {
 .help-grid ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #dbe4f3; }
 .help-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
 
-/* ---- Multijoueur en ligne (Lobby & HUD match) ---- */
+/* ---- Multijoueur en ligne & PWA (Lobby & HUD match) ---- */
+.btn-pwa {
+  font-size: 12px;
+  font-weight: 800;
+  gap: 5px;
+  padding: 0 10px;
+  border-color: rgba(245, 195, 82, 0.55);
+  background: rgba(245, 195, 82, 0.18);
+  color: var(--gold);
+}
 .btn-online {
   font-size: 12px;
   font-weight: 800;
