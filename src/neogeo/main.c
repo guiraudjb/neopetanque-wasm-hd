@@ -23,6 +23,7 @@
 #include "prefs.h"
 #include "menu.h"
 #include "world_tour.h"
+#include "net.h"
 #include <ngdevkit/bios-calls.h>
 
 #define HW_PORTRAITS HW_MONDE           /* 6 portraits de 6 colonnes */
@@ -234,6 +235,7 @@ static int ecran_titre(u8 menu)
 
     for (;;) {
         u8 a = menu ? (u8)(bios_p1change | bios_p2change) : 0;
+        if (web_net_match_pending()) { depart = 1; break; }
         logo_animer(horloge);
         horloge++;
         if (menu && !arcade()) {                   /* AES : START ou A ouvre le Menu Principal */
@@ -698,12 +700,39 @@ static void partie_libre(void)
         match_challenger(LUCIEN);
 }
 
+/* Match multijoueur en ligne lancé par le lobby WebSocket (salons privés / matchmaking). */
+static void match_en_ligne(void)
+{
+    OptionsJeu o;
+    u8 c0, c1;
+    char l2[40], *q = l2;
+    if (!web_net_consume_match(&o)) return;
+    jeu_capitaines(o.distribution, &c0, &c1);
+    copier(&q, o.nom_j1);
+    copier(&q, "  VS  ");
+    copier(&q, o.nom_j2);
+    *q = 0;
+    if (o.wt_pays >= 1 && o.wt_pays <= 115) {
+        web_wt_set((int)(o.wt_pays - 1), (int)o.wt_adv_mode, (int)c1);
+    } else {
+        web_wt_set(-1, 0, 0);
+    }
+    intro_versus(c0, c1, "MATCH EN LIGNE", l2);
+    if (!web_net_abort_requested()) {
+        jouer(&o);
+    } else {
+        web_net_clear_abort();
+    }
+    web_wt_set(-1, 0, 0);
+}
+
 static void executer_action(MenuAction act)
 {
     if (act == MENU_HISTOIRE) histoire();
     else if (act == MENU_WORLD_TOUR) world_tour_jouer(&options);
     else if (act == MENU_PARTIE_LIBRE) partie_libre();
     else if (act == MENU_EPREUVE_BONUS) epreuve_libre();
+    else if (act == MENU_EN_LIGNE) match_en_ligne();
     liberer();
 }
 
@@ -742,8 +771,18 @@ int main(void)
 #endif
     intro_fanny();              /* AES : l'intro une fois, à l'allumage */
     for (;;) {                  /* AES : boucle sans fin */
+        if (web_net_match_pending()) {
+            executer_action(MENU_EN_LIGNE);
+            son_jouer(SND_MUSIQUE_TITRE);
+            continue;
+        }
         if (ecran_titre(1)) {
             for (;;) {
+                if (web_net_match_pending()) {
+                    executer_action(MENU_EN_LIGNE);
+                    son_jouer(SND_MUSIQUE_TITRE);
+                    continue;
+                }
                 MenuAction act = menu_principal_aes(&options, &options.graine);
                 if (act == MENU_RETOUR_TITRE) break;
                 executer_action(act);

@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Neo Pétanque HD — Studio de Contrôle (Décors &amp; Sprites Animés)</title>
+  <style>
+    :root {
+      --bg: #080c15;
+      --bg-2: #0e1524;
+      --panel: #111a2d;
+      --panel-2: #162238;
+      --border: rgba(255, 210, 120, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.10);
+      --gold: #f5c352;
+      --gold-dim: rgba(245, 195, 82, 0.16);
+      --text: #f3f6fc;
+      --muted: #93a2bc;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --err: #f43f5e;
+      --err-bg: rgba(244, 63, 94, 0.16);
+      --warn: #f59e0b;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at top, #132038 0%, #070a12 75%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    /* ---- Top Bar ---- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: rgba(11, 17, 29, 0.96);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f8d264, #e28624);
+      color: #161108;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 14px;
+      color: var(--gold);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+    }
+    .stat-pill strong { color: var(--text); }
+    .stat-pill.ok { border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
+    .stat-pill.err { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.24); }
+    .btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .btn.ok-active {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+    .btn.err-active {
+      background: var(--err-bg);
+      border-color: var(--err);
+      color: #fda4af;
+    }
+    .btn.small { padding: 4px 8px; font-size: 11px; }
+    .btn.gold {
+      background: linear-gradient(135deg, #f5c352, #d98220);
+      color: #151006;
+      border-color: #f5c352;
+      font-weight: 800;
+    }
+    .btn.gold:hover { filter: brightness(1.08); }
+
+    /* ---- Main Layout ---- */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .workspace.hidden { display: none; }
+
+    /* ---- Sidebar ---- */
+    .sidebar {
+      width: 300px;
+      min-width: 260px;
+      max-width: 340px;
+      background: rgba(11, 17, 29, 0.92);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-controls {
+      padding: 10px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-soft);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); background: rgba(255, 255, 255, 0.09); }
+    .chip.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .select-small {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+      width: 100%;
+    }
+    .select-small:focus { border-color: var(--gold); }
+
+    .country-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .country-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      margin-bottom: 3px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .country-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .country-item.selected {
+      background: var(--gold-dim);
+      border-color: rgba(245, 195, 82, 0.6);
+    }
+
+    .flag-mini {
+      width: 24px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .country-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .country-name {
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .country-sub {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badges-col {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .mini-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .mini-tag.ready { color: #86efac; border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); }
+    .mini-tag.qa-ok { color: #4ade80; border-color: #22c55e; background: rgba(34, 197, 94, 0.2); }
+    .mini-tag.qa-err { color: #fda4af; border-color: #f43f5e; background: rgba(244, 63, 94, 0.22); }
+
+    /* ---- Main Detail Panel ---- */
+    .detail {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px 40px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .toolbar-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .qa-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .note-input {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      min-width: 200px;
+      outline: none;
+    }
+    .note-input:focus { border-color: var(--gold); }
+
+    /* ---- Decor Stage ---- */
+    .decor-stage-wrap {
+      position: relative;
+      width: 100%;
+      background: #060911;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+    }
+
+    .decor-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background: #070b14;
+    }
+
+    .decor-raw-box {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .decor-raw-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+      cursor: zoom-in;
+    }
+    .abords-tile-row {
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+    }
+    .abords-tile-row img {
+      width: 50%;
+      border: none;
+      border-radius: 0;
+    }
+    .decor-caption {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ---- Sprite Inspector ---- */
+    .sprite-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+    }
+
+    .anim-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .anim-tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.14s, transform 0.14s;
+    }
+    .anim-tile:hover { border-color: var(--gold); transform: translateY(-1px); }
+
+    .anim-tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .anim-tile-head span.sub { color: var(--muted); font-weight: 600; }
+
+    .canvas-bg-checker {
+      background-image:
+        linear-gradient(45deg, #252f44 25%, transparent 25%),
+        linear-gradient(-45deg, #252f44 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252f44 75%),
+        linear-gradient(-45deg, transparent 75%, #252f44 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+      background-color: #192131;
+    }
+    .canvas-bg-dark { background: #090d16; }
+    .canvas-bg-light { background: #e8edf5; }
+    .canvas-bg-green { background: #00d24a; }
+    .canvas-bg-sand { background: linear-gradient(180deg, #98c6ea 0%, #98c6ea 34%, #d5b27c 35%, #b9935f 100%); }
+
+    .anim-tile canvas {
+      width: 100%;
+      height: 220px;
+      border-radius: 7px;
+      border: 1px solid var(--border-soft);
+      display: block;
+    }
+
+    .single-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .single-stage-row {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .single-canvas-box {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      padding: 12px;
+      position: relative;
+    }
+    .single-canvas-box canvas {
+      max-width: 100%;
+      height: 360px;
+      width: auto;
+      display: block;
+    }
+
+    .filmstrip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+    .film-frame {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .film-frame.active { border-color: var(--gold); background: var(--gold-dim); }
+    .film-frame canvas {
+      width: 82px;
+      height: 92px;
+      border-radius: 4px;
+      display: block;
+    }
+    .film-frame span { font-size: 10px; color: var(--muted); font-weight: 700; }
+
+    .sheet-full-wrap {
+      overflow: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      padding: 8px;
+    }
+    .sheet-full-wrap canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .duo-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 1050px) {
+      .duo-split { grid-template-columns: 1fr; }
+    }
+
+    .empty-banner {
+      padding: 26px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border-soft);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .empty-banner strong { color: var(--gold); display: block; margin-bottom: 6px; font-size: 14px; }
+
+    /* ---- Mode Histoire & Base ---- */
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .story-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .story-card canvas {
+      width: 100%;
+      height: 170px;
+      border-radius: 7px;
+      border: 1px solid var(--border-soft);
+      display: block;
+    }
+    .story-card.wide-card canvas {
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    /* ---- QA Report ---- */
+    .report-box {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    .report-table th, .report-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+    .report-table th { color: var(--gold); font-weight: 700; }
+    .report-pre {
+      background: #060911;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #dbeafe;
+      white-space: pre-wrap;
+      max-height: 280px;
+      overflow: auto;
+    }
+
+    /* ---- Lightbox ---- */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .lightbox.hidden { display: none; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 86vh;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .lightbox-bar {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .kbd-hint {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    kbd {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">CONTRÔLE QA</span>
+      <span class="brand-title">NEO PÉTANQUE HD — DÉCORS &amp; SPRITES ANIMÉS</span>
+    </div>
+
+    <div class="stats-bar" id="stats-bar">
+      <span class="stat-pill">Décors : <strong id="stat-decors">--</strong></span>
+      <span class="stat-pill">Persos WT : <strong id="stat-persos">--</strong></span>
+      <span class="stat-pill ok">✓ OK : <strong id="stat-ok">0</strong></span>
+      <span class="stat-pill err">⚠ À corriger : <strong id="stat-err">0</strong></span>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="btn active" id="tab-wt" type="button">🌍 World Tour (115)</button>
+      <button class="btn" id="tab-story" type="button">🏆 Histoire &amp; Base</button>
+      <button class="btn" id="tab-report" type="button">📋 Rapport QA</button>
+      <button class="btn" id="btn-refresh" type="button" title="Recharger le manifeste (persos générés en cours)">🔄 Actualiser</button>
+      <a class="btn gold" href="index.html">🎮 Jeu</a>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1 : WORLD TOUR ==================== -->
+  <section class="workspace" id="view-wt">
+    <aside class="sidebar">
+      <div class="sidebar-controls">
+        <input id="wt-search" class="search-input" type="search" placeholder="Rechercher pays, joueur, ISO..." />
+        <div class="chip-row" id="continent-chips">
+          <button class="chip active" data-c="-1" type="button">Tous</button>
+          <button class="chip" data-c="0" type="button">Europe</button>
+          <button class="chip" data-c="1" type="button">Afrique</button>
+          <button class="chip" data-c="2" type="button">Asie</button>
+          <button class="chip" data-c="3" type="button">Amér.</button>
+          <button class="chip" data-c="4" type="button">Océan.</button>
+        </div>
+        <select id="wt-status-filter" class="select-small" aria-label="Filtrer par état">
+          <option value="all">Tous les pays (115)</option>
+          <option value="ready2">Persos F + H prêts</option>
+          <option value="ready1">Au moins 1 perso prêt</option>
+          <option value="pending">Persos en attente GPU</option>
+          <option value="qa_err">⚠ Marqués À corriger</option>
+          <option value="qa_ok">✓ Marqués OK</option>
+          <option value="qa_unreviewed">Non encore contrôlés</option>
+        </select>
+      </div>
+      <div class="country-list" id="country-list"></div>
+      <div class="kbd-hint">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Pays · <kbd>Espace</kbd> Play/Pause</span>
+        <span id="sidebar-count">--</span>
+      </div>
+    </aside>
+
+    <main class="detail" id="wt-detail">
+      <!-- En-tête Pays -->
+      <div class="card">
+        <div class="card-header" style="margin-bottom:0;">
+          <div class="card-title">
+            <div class="flag-mini" id="cur-flag" style="width:34px;height:22px;"></div>
+            <span id="cur-title">Chargement...</span>
+            <span class="stat-pill" id="cur-meta">--</span>
+          </div>
+          <div class="toolbar-inline">
+            <button class="btn small" id="btn-prev-country" type="button">◀ Précédent</button>
+            <button class="btn small" id="btn-next-country" type="button">Suivant ▶</button>
+            <button class="btn small" id="btn-anthem" type="button">🎵 Hymne</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloc Décor & Abords -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏞️ Décor 16:9 Assemblé &amp; Animé</div>
+          <div class="toolbar-inline">
+            <button class="btn small active" data-dview="game" type="button">Scène assemblée</button>
+            <button class="btn small" data-dview="decor" type="button">Décor seul</button>
+            <button class="btn small" data-dview="abords" type="button">Abords (raccord ×2)</button>
+            <button class="btn small" data-dview="both" type="button">Empilé</button>
+          </div>
+          <div class="qa-strip">
+            <button class="btn small" id="qa-decor-ok" type="button">✓ Décor OK</button>
+            <button class="btn small" id="qa-decor-err" type="button">⚠ À corriger</button>
+            <input class="note-input" id="qa-decor-note" type="text" placeholder="Note décor (ex: horizon, raccord, ciel, passants...)" />
+          </div>
+        </div>
+
+        <div class="sprite-controls" id="decor-anim-bar" style="margin-bottom:8px;">
+          <div class="toolbar-inline">
+            <button class="btn small active" id="btn-scene-passants" type="button">👥 Passants &amp; animaux</button>
+            <button class="btn small active" id="btn-scene-bord" type="button">🐦 Animaux bord terrain</button>
+            <button class="btn small active" id="btn-scene-player" type="button">🧍 Joueur sur terrain</button>
+            <button class="btn small" id="btn-scene-guides" type="button">⊞ Bande horizon</button>
+          </div>
+          <div class="toolbar-inline">
+            <label style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;">
+              Biome passants :
+              <select id="scene-biome-select" class="select-small" style="width:auto;padding:4px 7px;font-size:11px;">
+                <option value="-1">Auto (sol du pays)</option>
+                <option value="0">0 — Village (baguette, panier, chat, pigeons)</option>
+                <option value="1">1 — Parc (joggeuse, promeneur+chien, poussette)</option>
+                <option value="2">2 — Plage (vacancier, ombrelle, mouettes)</option>
+                <option value="3">3 — Afrique (Dakar : dame, homme, chèvre)</option>
+                <option value="4">4 — Asie (Bangkok : moine, marchande, singe)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="decor-stage-wrap" id="decor-stage-wrap">
+          <canvas id="decor-canvas" class="decor-canvas" width="1280" height="720"></canvas>
+          <div id="decor-raw-box" class="decor-raw-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Bloc Sprites Animés des Joueurs -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏃 Sprites Animés — Joueurs du Pays</div>
+          <div class="toolbar-inline">
+            <button class="btn small active" id="btn-sex-f" type="button">♀ Joueuse</button>
+            <button class="btn small" id="btn-sex-m" type="button">♂ Joueur</button>
+            <button class="btn small" id="btn-sex-duo" type="button">♀ + ♂ Côte à côte</button>
+          </div>
+          <div class="qa-strip" id="qa-perso-strip">
+            <button class="btn small" id="qa-perso-ok" type="button">✓ Perso OK</button>
+            <button class="btn small" id="qa-perso-err" type="button">⚠ À corriger</button>
+            <input class="note-input" id="qa-perso-note" type="text" placeholder="Note perso (ex: pieds pointe, fond magenta, buste...)" />
+          </div>
+        </div>
+
+        <!-- Barre d'animation -->
+        <div class="sprite-controls">
+          <div class="toolbar-inline" id="anim-mode-btns">
+            <button class="btn small active" data-amode="all" type="button">Toutes (grille live)</button>
+            <button class="btn small" data-amode="intro" type="button">Intro VS (7f)</button>
+            <button class="btn small" data-amode="joie" type="button">Joie buste (6f)</button>
+            <button class="btn small" data-amode="deception" type="button">Déception buste (6f)</button>
+            <button class="btn small" data-amode="pointe" type="button">Pointe (1+9f)</button>
+            <button class="btn small" data-amode="tir" type="button">Tir (1+9f)</button>
+            <button class="btn small" data-amode="sheet" type="button">Planche 1960×1176</button>
+          </div>
+
+          <div class="toolbar-inline">
+            <button class="btn small" id="btn-play" type="button">⏸ Pause</button>
+            <button class="btn small" id="btn-step-prev" type="button" title="Frame précédente">◀ -1</button>
+            <button class="btn small" id="btn-step-next" type="button" title="Frame suivante">+1 ▶</button>
+            <span class="stat-pill" id="frame-badge">Frame 1</span>
+            <label style="display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;">
+              FPS <input id="fps-slider" type="range" min="2" max="20" value="8" style="width:74px;" />
+              <strong id="fps-val" style="color:var(--text);min-width:18px;">8</strong>
+            </label>
+            <button class="btn small" id="btn-flip" type="button" title="Effet miroir horizontal">⇄ Miroir</button>
+            <button class="btn small" id="btn-guides" type="button" title="Repères axe vertical & ligne des pieds">⊞ Repères</button>
+            <select id="bg-select" class="select-small" style="width:auto;padding:4px 7px;font-size:11px;" aria-label="Fond">
+              <option value="canvas-bg-checker">Fond : Damier</option>
+              <option value="canvas-bg-dark">Fond : Sombre</option>
+              <option value="canvas-bg-light">Fond : Clair</option>
+              <option value="canvas-bg-green">Fond : Vert vif (test magenta)</option>
+              <option value="canvas-bg-sand">Fond : Terrain</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="sprite-stage"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== TAB 2 : HISTOIRE & BASE ==================== -->
+  <section class="workspace hidden" id="view-story">
+    <main class="detail" style="width:100%;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏆 Mode Histoire &amp; Sprites de Base (Atlas HD)</div>
+          <div class="toolbar-inline" id="story-subtabs">
+            <button class="btn small active" data-ssub="decors" type="button">5 Décors + Passants</button>
+            <button class="btn small" data-ssub="persos" type="button">6 Personnages Canon</button>
+            <button class="btn small" data-ssub="passants" type="button">Passants &amp; Animaux (17)</button>
+            <button class="btn small" data-ssub="bannieres" type="button">Bannières Coups (18)</button>
+          </div>
+        </div>
+        <div id="story-content">
+          <div class="empty-banner"><strong>Chargement des atlas HD…</strong></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== TAB 3 : RAPPORT QA ==================== -->
+  <section class="workspace hidden" id="view-report">
+    <main class="detail" style="width:100%;">
+      <div class="report-box">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 Rapport de Contrôle QA (Sauvegardé localement)</div>
+            <div class="toolbar-inline">
+              <button class="btn small gold" id="btn-copy-report" type="button">📋 Copier les éléments à corriger</button>
+              <button class="btn small" id="btn-export-json" type="button">⬇ Exporter JSON</button>
+              <button class="btn small" id="btn-clear-qa" type="button">🗑 Réinitialiser QA</button>
+            </div>
+          </div>
+          <p style="color:var(--muted);margin:0 0 10px;">
+            Marque les décors et personnages en <strong>✓ OK</strong> ou <strong>⚠ À corriger</strong> pendant ta revue, puis clique sur <strong>Copier les éléments à corriger</strong> pour m'envoyer directement la liste exacte à régénérer.
+          </p>
+          <pre class="report-pre" id="report-text">Aucun élément marqué « À corriger » pour le moment.</pre>
+          <table class="report-table" id="report-table">
+            <thead>
+              <tr>
+                <th>Élément</th>
+                <th>Type</th>
+                <th>Statut</th>
+                <th>Note</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </section>
+</div>
+
+<!-- Lightbox zoom -->
+<div class="lightbox hidden" id="lightbox">
+  <img id="lightbox-img" alt="" />
+  <div class="lightbox-bar">
+    <span id="lightbox-caption"></span>
+    <button class="btn small" id="lightbox-close" type="button">✕ Fermer (Échap)</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CONTINENTS = ['Europe', 'Afrique', 'Asie', 'Amérique', 'Océanie'];
+  const SOL_NAMES = ['Terre ocre', 'Gravier', 'Sable', 'Latérite', 'Temple / Dallage'];
+  const SOL_COLORS = [
+    ['#d7b47c', '#b78f56'],
+    ['#c9c4b8', '#9c9689'],
+    ['#ebd39d', '#caa96e'],
+    ['#c86d44', '#9e4c2a'],
+    ['#c7bfa9', '#998e78'],
+  ];
+
+  // Cellules exactes du spritesheet 1960x1176 (identiques à web/app.js)
+  const WT_ANIMS = {
+    portrait:  { label: 'Portrait',        cells: [[0, 0, 240, 240]] },
+    intro:     { label: 'Intro VS',        cells: Array.from({ length: 7 }, (_, k) => [240 + k * 220, 0, 220, 240]) },
+    joie:      { label: 'Joie (buste)',    cells: Array.from({ length: 6 }, (_, k) => [k * 220, 240, 220, 240]) },
+    deception: { label: 'Déception buste', cells: Array.from({ length: 6 }, (_, k) => [k * 220, 480, 220, 240]) },
+    pointe:    { label: 'Pointe (1+9f)',   cells: [[0, 720, 196, 228], ...Array.from({ length: 9 }, (_, k) => [196 + k * 196, 720, 196, 228])] },
+    tir:       { label: 'Tir (1+9f)',      cells: [[0, 720, 196, 228], ...Array.from({ length: 9 }, (_, k) => [k * 196, 948, 196, 228])] },
+  };
+
+  const STORY_DECORS = [
+    { name: 'Village Provençal', decor: 113, abords: 196, sol: 0, passants: [116, 118, 120, 123], yMin: 88, yAmp: 7 },
+    { name: 'Parc Urbain',       decor: 114, abords: 197, sol: 1, passants: [125, 127, 129, 131], yMin: 92, yAmp: 4 },
+    { name: 'Plage Méditerranée',decor: 115, abords: 198, sol: 2, passants: [133, 135, 137, 141], yMin: 91, yAmp: 5 },
+    { name: 'Dakar (Afrique)',   decor: 297, abords: 299, sol: 3, passants: [391, 392, 393],      yMin: 84, yAmp: 11 },
+    { name: 'Bangkok (Asie)',    decor: 298, abords: 300, sol: 4, passants: [394, 395, 396],      yMin: 83, yAmp: 12 },
+  ];
+
+  // Fidèle à src/neogeo/ambiance.c + src/neogeo/scene.c
+  const SOLS3D_SPR = [148, 164, 180, 301, 317];
+  const SPR_POUTRE = 199;
+  const BIOME_AMBIANCE = [
+    {
+      name: 'Village', yMin: 88, yAmp: 7, birdYMin: 8, birdYAmp: 38, birdSpr: 139,
+      walkers: [
+        { spr: 116, speed: 3, pas: 5, zoom: 150, larg: 2, haut: 3 },
+        { spr: 118, speed: 4, pas: 5, zoom: 150, larg: 2, haut: 3 },
+        { spr: 120, speed: 7, pas: 4, zoom: 85,  larg: 2, haut: 2 },
+      ],
+      bord: [
+        { spr: 123, x: -16, y: 156, size: 15, peck: true,  dir: 1 },
+        { spr: 123, x: -24, y: 168, size: 17, peck: true,  dir: -1 },
+        { spr: 122, walkSpr: 120, x: 332, y: 176, size: 26, sit: true, dir: -1 },
+      ],
+    },
+    {
+      name: 'Parc', yMin: 92, yAmp: 4, birdYMin: 8, birdYAmp: 38, birdSpr: 139,
+      walkers: [
+        { spr: 125, speed: 11, pas: 6, zoom: 150, larg: 2, haut: 3 },
+        { spr: 127, speed: 4,  pas: 5, zoom: 150, larg: 2, haut: 3, follower: { spr: 129, zoom: 105, larg: 2, haut: 2, dist: 28 } },
+        { spr: 131, speed: 4,  pas: 5, zoom: 150, larg: 3, haut: 3 },
+      ],
+      bord: [
+        { spr: 123, x: -14, y: 152, size: 15, peck: true, dir: 1 },
+        { spr: 123, x: -25, y: 164, size: 17, peck: true, dir: -1 },
+        { spr: 129, x: 334, y: 174, size: 28, patrol: true, dir: -1 },
+      ],
+    },
+    {
+      name: 'Plage', yMin: 91, yAmp: 5, birdYMin: 6, birdYAmp: 28, birdSpr: 141,
+      walkers: [
+        { spr: 133, speed: 4, pas: 5, zoom: 150, larg: 2, haut: 3 },
+        { spr: 135, speed: 3, pas: 5, zoom: 150, larg: 2, haut: 3 },
+        { spr: 137, speed: 3, pas: 3, zoom: 72,  larg: 2, haut: 2 },
+      ],
+      bord: [
+        { spr: 137, x: -16, y: 154, size: 20, peck: true, dir: 1 },
+        { spr: 137, x: -27, y: 170, size: 22, peck: true, dir: -1 },
+        { spr: 137, x: 334, y: 162, size: 21, peck: true, dir: -1 },
+      ],
+    },
+    {
+      name: 'Afrique', yMin: 84, yAmp: 11, birdYMin: 8, birdYAmp: 38, birdSpr: 139,
+      walkers: [
+        { spr: 391, speed: 4, pas: 5, zoom: 155, larg: 2, haut: 3 },
+        { spr: 392, speed: 4, pas: 5, zoom: 150, larg: 2, haut: 3 },
+        { spr: 393, speed: 6, pas: 4, zoom: 110, larg: 2, haut: 2 },
+      ],
+      bord: [
+        { spr: 123, x: -16, y: 154, size: 15, peck: true, dir: 1 },
+        { spr: 393, x: 334, y: 174, size: 30, patrol: true, dir: -1 },
+      ],
+    },
+    {
+      name: 'Asie', yMin: 83, yAmp: 12, birdYMin: 8, birdYAmp: 38, birdSpr: 139,
+      walkers: [
+        { spr: 394, speed: 3, pas: 5, zoom: 150, larg: 2, haut: 3 },
+        { spr: 395, speed: 4, pas: 5, zoom: 155, larg: 3, haut: 3 },
+        { spr: 396, speed: 7, pas: 4, zoom: 105, larg: 2, haut: 2 },
+      ],
+      bord: [
+        { spr: 123, x: -16, y: 154, size: 15, peck: true, dir: 1 },
+        { spr: 396, x: 334, y: 174, size: 26, patrol: true, dir: -1 },
+      ],
+    },
+  ];
+
+  const STORY_PERSOS = [
+    { name: 'Fanny',  portrait: 101, intro: 229, base: 17 },
+    { name: 'Marius', portrait: 102, intro: 259, base: 38 },
+    { name: 'Kader',  portrait: 103, intro: 266, base: 59 },
+    { name: 'Lucien', portrait: 104, intro: 273, base: 80 },
+    { name: 'Amina',  portrait: 375, intro: 377, base: 333 },
+    { name: 'Mei',    portrait: 376, intro: 384, base: 354 },
+  ];
+
+  const STORY_PASSANTS = [
+    { name: 'Vieux baguette', id: 116 }, { name: 'Dame panier', id: 118 },
+    { name: 'Chat marche', id: 120 },    { name: 'Chat assis', id: 122 },
+    { name: 'Pigeon', id: 123 },         { name: 'Joggeuse', id: 125 },
+    { name: 'Promeneur', id: 127 },      { name: 'Chien', id: 129 },
+    { name: 'Poussette', id: 131 },      { name: 'Vacancier', id: 133 },
+    { name: 'Dame ombrelle', id: 135 },  { name: 'Mouette sol', id: 137 },
+    { name: 'Oiseau vol', id: 139 },     { name: 'Mouette vol', id: 141 },
+    { name: 'Dame Dakar', id: 391 },     { name: 'Homme Dakar', id: 392 },
+    { name: 'Chèvre Dakar', id: 393 },   { name: 'Moine Bangkok', id: 394 },
+    { name: 'Marchande Bangkok', id: 395 }, { name: 'Singe Bangkok', id: 396 },
+  ];
+
+  const STORY_BANNIERES = [
+    { name: 'Carreau', id: 257 }, { name: 'Tir', id: 258 },
+    { name: 'Challenger', id: 283 }, { name: 'Champion', id: 284 },
+    { name: 'Biberon', id: 285 }, { name: 'Parfait', id: 286 },
+    { name: 'Devant', id: 287 }, { name: 'Bonus', id: 288 },
+    { name: 'VS', id: 397 }, { name: 'Boule devant', id: 398 },
+    { name: 'Bec', id: 399 }, { name: 'Poussée', id: 400 },
+    { name: 'Palet', id: 401 }, { name: 'Casquette', id: 402 },
+    { name: 'Doublé', id: 403 }, { name: 'But noyé', id: 404 },
+    { name: 'Sautée', id: 405 }, { name: 'Mène pleine', id: 406 },
+    { name: 'Fanny !', id: 407 },
+  ];
+
+  // ---- État global ----
+  const QA_STORAGE_KEY = 'neopetanque_qa_v1';
+  let qaData = {};
+  try { qaData = JSON.parse(localStorage.getItem(QA_STORAGE_KEY) || '{}') || {}; } catch { qaData = {}; }
+
+  const state = {
+    tab: 'wt',
+    countries: [],
+    filtered: [],
+    selectedId: 0,
+    continent: -1,
+    statusFilter: 'all',
+    search: '',
+    decorView: 'game',
+    sex: 'f', // 'f' | 'm' | 'duo'
+    animMode: 'all', // 'all' | 'intro' | 'joie' | 'deception' | 'pointe' | 'tir' | 'sheet'
+    playing: true,
+    fps: 8,
+    frameTick: 0,
+    manualFrame: 0,
+    flip: false,
+    guides: false,
+    bgClass: 'canvas-bg-checker',
+    storySub: 'decors',
+    storyPersoIdx: 0,
+    storyDecorIdx: 0,
+    scenePassants: true,
+    sceneBord: true,
+    scenePlayer: true,
+    sceneGuides: false,
+    sceneBiomeOverride: -1,
+    cacheBust: Date.now(),
+  };
+
+  const imgCache = new Map();
+  let anthemAudio = null;
+  let hdManifest = null;
+  const hdAtlases = new Map();
+  let sceneTimeMs = 0;
+
+  // ---- Utilitaires ----
+  function saveQA() {
+    try { localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(qaData)); } catch {}
+    updateStats();
+    renderCountryList();
+    syncQAButtons();
+    if (state.tab === 'report') renderReport();
+  }
+
+  function getQA(key) {
+    return qaData[key] || { status: '', note: '' };
+  }
+
+  function setQA(key, status, note) {
+    const cur = getQA(key);
+    const nextStatus = status !== undefined ? status : cur.status;
+    const nextNote = note !== undefined ? note : cur.note;
+    if (!nextStatus && !nextNote) {
+      delete qaData[key];
+    } else {
+      qaData[key] = { status: nextStatus, note: nextNote };
+    }
+    saveQA();
+  }
+
+  function countryCode(c) {
+    return `${String(c.id + 1).padStart(3, '0')}_${c.s}`;
+  }
+
+  function hasSheet(c, sex) {
+    const ps = c.ps || 0;
+    return sex === 'f' ? !!(ps & 1) : !!(ps & 2);
+  }
+
+  function flagStyle(c) {
+    const [a, b, d] = c.fc || ['#334155', '#ffffff', '#ef4444'];
+    if (c.fl === 'v3') return `background:linear-gradient(90deg,${a} 33.3%,${b} 33.3% 66.6%,${d} 66.6%);`;
+    if (c.fl === 'h2') return `background:linear-gradient(180deg,${a} 50%,${b} 50%);`;
+    if (c.fl === 'cross') return `background:linear-gradient(90deg,transparent 38%,${b} 38% 54%,transparent 54%),linear-gradient(180deg,transparent 40%,${b} 40% 60%,transparent 60%),${a};`;
+    if (c.fl === 'saltire') return `background:linear-gradient(33deg,transparent 43%,${b} 43% 57%,transparent 57%),linear-gradient(-33deg,transparent 43%,${b} 43% 57%,transparent 57%),${a};`;
+    if (c.fl === 'circle') return `background:radial-gradient(circle at 50% 50%,${b} 28%,${a} 30%);`;
+    if (c.fl === 'canton') return `background:linear-gradient(90deg,${d} 42%,transparent 42%),repeating-linear-gradient(180deg,${a} 0 25%,${b} 25% 50%);`;
+    return `background:linear-gradient(180deg,${a} 33.3%,${b} 33.3% 66.6%,${d} 66.6%);`;
+  }
+
+  function loadImg(url) {
+    if (imgCache.has(url)) return imgCache.get(url);
+    const entry = { img: new Image(), ready: false, error: false };
+    entry.promise = new Promise((resolve) => {
+      entry.img.onload = () => { entry.ready = true; resolve(entry); };
+      entry.img.onerror = () => { entry.error = true; resolve(entry); };
+    });
+    entry.img.src = url;
+    imgCache.set(url, entry);
+    return entry;
+  }
+
+  function wtDecorUrl(c) { return `assets/wt/decors/${countryCode(c)}.webp`; }
+  function wtAbordsUrl(c) { return `assets/wt/abords/${countryCode(c)}.webp`; }
+  function wtHymneUrl(c) { return `assets/wt/hymnes/${countryCode(c)}.mp3`; }
+  function wtSheetUrl(c, sex) { return `assets/wt/persos/${countryCode(c)}_${sex}.webp?t=${state.cacheBust}`; }
+
+  function currentCountry() {
+    return state.countries.find((c) => c.id === state.selectedId) || state.countries[0] || null;
+  }
+
+  // ---- Chargement Manifeste WT ----
+  async function loadManifest(forceBust = false) {
+    if (forceBust) {
+      state.cacheBust = Date.now();
+      // Purge le cache des planches persos pour voir les nouvelles images fraîchement générées
+      for (const k of [...imgCache.keys()]) {
+        if (k.includes('assets/wt/persos/')) imgCache.delete(k);
+      }
+    }
+    const r = await fetch(`assets/wt/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+    const data = await r.json();
+    state.countries = data.countries || [];
+    updateStats();
+    applyFilters();
+    renderSelectedCountry();
+  }
+
+  function updateStats() {
+    const total = state.countries.length;
+    let readyPersos = 0;
+    for (const c of state.countries) {
+      if (hasSheet(c, 'f')) readyPersos++;
+      if (hasSheet(c, 'm')) readyPersos++;
+    }
+    let okCount = 0;
+    let errCount = 0;
+    for (const v of Object.values(qaData)) {
+      if (v.status === 'ok') okCount++;
+      else if (v.status === 'err') errCount++;
+    }
+    document.getElementById('stat-decors').textContent = `${total} / ${total}`;
+    document.getElementById('stat-persos').textContent = `${readyPersos} / ${total * 2}`;
+    document.getElementById('stat-ok').textContent = String(okCount);
+    document.getElementById('stat-err').textContent = String(errCount);
+  }
+
+  function countryQAState(c) {
+    const code = countryCode(c);
+    const statuses = [getQA(`decor:${code}`).status, getQA(`${code}_f`).status, getQA(`${code}_m`).status];
+    if (statuses.includes('err')) return 'err';
+    if (statuses.every((s) => s === 'ok')) return 'ok';
+    if (statuses.some((s) => s === 'ok')) return 'partial';
+    return '';
+  }
+
+  function applyFilters() {
+    const q = state.search.trim().toLowerCase();
+    state.filtered = state.countries.filter((c) => {
+      if (state.continent >= 0 && c.c !== state.continent) return false;
+      const rf = hasSheet(c, 'f');
+      const rm = hasSheet(c, 'm');
+      const qa = countryQAState(c);
+      if (state.statusFilter === 'ready2' && !(rf && rm)) return false;
+      if (state.statusFilter === 'ready1' && !(rf || rm)) return false;
+      if (state.statusFilter === 'pending' && (rf && rm)) return false;
+      if (state.statusFilter === 'qa_err' && qa !== 'err') return false;
+      if (state.statusFilter === 'qa_ok' && qa !== 'ok') return false;
+      if (state.statusFilter === 'qa_unreviewed' && qa !== '') return false;
+      if (q) {
+        const hay = `${c.id + 1} ${c.n} ${c.s} ${c.iso} ${c.f[0]} ${c.m[0]}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    renderCountryList();
+  }
+
+  function renderCountryList() {
+    const list = document.getElementById('country-list');
+    list.innerHTML = '';
+    document.getElementById('sidebar-count').textContent = `${state.filtered.length} / ${state.countries.length}`;
+
+    const frag = document.createDocumentFragment();
+    for (const c of state.filtered) {
+      const div = document.createElement('div');
+      div.className = 'country-item' + (c.id === state.selectedId ? ' selected' : '');
+      div.dataset.id = String(c.id);
+      const rf = hasSheet(c, 'f');
+      const rm = hasSheet(c, 'm');
+      const qa = countryQAState(c);
+      const num = String(c.id + 1).padStart(3, '0');
+      div.innerHTML = `
+        <div class="flag-mini" style="${flagStyle(c)}"></div>
+        <div class="country-meta">
+          <div class="country-name">#${num} ${c.n}</div>
+          <div class="country-sub">♀ ${c.f[0]} · ♂ ${c.m[0]}</div>
+        </div>
+        <div class="badges-col">
+          <span class="mini-tag ${rf ? 'ready' : ''}" title="Joueuse">F</span>
+          <span class="mini-tag ${rm ? 'ready' : ''}" title="Joueur">H</span>
+          ${qa === 'err' ? '<span class="mini-tag qa-err" title="À corriger">⚠</span>' : ''}
+          ${qa === 'ok' ? '<span class="mini-tag qa-ok" title="Validé OK">✓</span>' : ''}
+        </div>
+      `;
+      div.addEventListener('click', () => selectCountry(c.id));
+      frag.appendChild(div);
+    }
+    list.appendChild(frag);
+  }
+
+  function selectCountry(id) {
+    state.selectedId = id;
+    stopAnthem();
+    renderCountryList();
+    renderSelectedCountry();
+    const el = document.querySelector(`.country-item[data-id="${id}"]`);
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  }
+
+  function stepCountry(delta) {
+    if (!state.filtered.length) return;
+    const idx = state.filtered.findIndex((c) => c.id === state.selectedId);
+    const nextIdx = idx < 0 ? 0 : (idx + delta + state.filtered.length) % state.filtered.length;
+    selectCountry(state.filtered[nextIdx].id);
+  }
+
+  function stopAnthem() {
+    if (anthemAudio) {
+      anthemAudio.pause();
+      anthemAudio = null;
+    }
+    const btn = document.getElementById('btn-anthem');
+    if (btn) {
+      btn.textContent = '🎵 Hymne';
+      btn.classList.remove('active');
+    }
+  }
+
+  function toggleAnthem() {
+    const c = currentCountry();
+    if (!c) return;
+    if (anthemAudio) {
+      stopAnthem();
+      return;
+    }
+    const btn = document.getElementById('btn-anthem');
+    anthemAudio = new Audio(wtHymneUrl(c));
+    anthemAudio.onended = () => stopAnthem();
+    anthemAudio.onerror = () => stopAnthem();
+    anthemAudio.play().then(() => {
+      btn.textContent = '⏹ Stop hymne';
+      btn.classList.add('active');
+    }).catch(() => stopAnthem());
+  }
+
+  function syncQAButtons() {
+    const c = currentCountry();
+    if (!c) return;
+    const code = countryCode(c);
+    const dqa = getQA(`decor:${code}`);
+    const bDok = document.getElementById('qa-decor-ok');
+    const bDerr = document.getElementById('qa-decor-err');
+    const inD = document.getElementById('qa-decor-note');
+    bDok.className = 'btn small' + (dqa.status === 'ok' ? ' ok-active' : '');
+    bDerr.className = 'btn small' + (dqa.status === 'err' ? ' err-active' : '');
+    if (document.activeElement !== inD) inD.value = dqa.note || '';
+
+    const pStrip = document.getElementById('qa-perso-strip');
+    if (state.sex === 'duo') {
+      pStrip.style.display = 'none';
+    } else {
+      pStrip.style.display = 'flex';
+      const pKey = `${code}_${state.sex}`;
+      const pqa = getQA(pKey);
+      document.getElementById('qa-perso-ok').className = 'btn small' + (pqa.status === 'ok' ? ' ok-active' : '');
+      document.getElementById('qa-perso-err').className = 'btn small' + (pqa.status === 'err' ? ' err-active' : '');
+      const inP = document.getElementById('qa-perso-note');
+      if (document.activeElement !== inP) inP.value = pqa.note || '';
+    }
+  }
+
+  // ---- Rendu Pays Sélectionné ----
+  function renderSelectedCountry() {
+    const c = currentCountry();
+    if (!c) return;
+    const num = String(c.id + 1).padStart(3, '0');
+    document.getElementById('cur-flag').style.cssText = `width:34px;height:22px;${flagStyle(c)}`;
+    document.getElementById('cur-title').textContent = `#${num} ${c.n} (${c.iso})`;
+    document.getElementById('cur-meta').textContent = `${CONTINENTS[c.c] || '?'} · Sol : ${SOL_NAMES[c.sol] || '?'}`;
+
+    const rf = hasSheet(c, 'f');
+    const rm = hasSheet(c, 'm');
+    const btnF = document.getElementById('btn-sex-f');
+    const btnM = document.getElementById('btn-sex-m');
+    const btnDuo = document.getElementById('btn-sex-duo');
+    btnF.textContent = `♀ ${c.f[0]} ${rf ? '✓' : '⏳'}`;
+    btnM.textContent = `♂ ${c.m[0]} ${rm ? '✓' : '⏳'}`;
+    btnF.classList.toggle('active', state.sex === 'f');
+    btnM.classList.toggle('active', state.sex === 'm');
+    btnDuo.classList.toggle('active', state.sex === 'duo');
+
+    // Précharge images décor, abords, persos
+    const decEntry = loadImg(wtDecorUrl(c));
+    const abEntry = loadImg(wtAbordsUrl(c));
+    decEntry.promise.then(() => { if (currentCountry() === c) renderDecorArea(); });
+    abEntry.promise.then(() => { if (currentCountry() === c) renderDecorArea(); });
+    if (rf) loadImg(wtSheetUrl(c, 'f')).promise.then(() => { if (currentCountry() === c) rebuildSpriteStage(); });
+    if (rm) loadImg(wtSheetUrl(c, 'm')).promise.then(() => { if (currentCountry() === c) rebuildSpriteStage(); });
+
+    syncQAButtons();
+    renderDecorArea();
+    rebuildSpriteStage();
+  }
+
+  function renderDecorArea() {
+    const c = currentCountry();
+    if (!c) return;
+    const canvas = document.getElementById('decor-canvas');
+    const raw = document.getElementById('decor-raw-box');
+    const decUrl = wtDecorUrl(c);
+    const abUrl = wtAbordsUrl(c);
+
+    const decorBar = document.getElementById('decor-anim-bar');
+    if (decorBar) decorBar.style.display = state.decorView === 'game' ? 'flex' : 'none';
+
+    if (state.decorView === 'game') {
+      canvas.style.display = 'block';
+      raw.style.display = 'none';
+      drawDecorGamePreview(sceneTimeMs);
+    } else {
+      canvas.style.display = 'none';
+      raw.style.display = 'flex';
+      raw.innerHTML = '';
+
+      if (state.decorView === 'decor' || state.decorView === 'both') {
+        const cap = document.createElement('div');
+        cap.className = 'decor-caption';
+        cap.innerHTML = `<span><strong>Décor 16:9</strong> — ${decUrl}</span><span>Cliquer pour agrandir</span>`;
+        const img = document.createElement('img');
+        img.src = decUrl;
+        img.alt = `Décor ${c.n}`;
+        img.addEventListener('click', () => openLightbox(decUrl, `Décor — #${String(c.id + 1).padStart(3, '0')} ${c.n}`));
+        raw.appendChild(cap);
+        raw.appendChild(img);
+      }
+
+      if (state.decorView === 'abords' || state.decorView === 'both') {
+        const cap = document.createElement('div');
+        cap.className = 'decor-caption';
+        cap.innerHTML = `<span><strong>Abords sans couture (×2 côte à côte)</strong> — ${abUrl}</span><span>Vérifie la jonction centrale</span>`;
+        const row = document.createElement('div');
+        row.className = 'abords-tile-row';
+        for (let i = 0; i < 2; i++) {
+          const im = document.createElement('img');
+          im.src = abUrl;
+          im.alt = `Abords ${c.n}`;
+          im.addEventListener('click', () => openLightbox(abUrl, `Abords — #${String(c.id + 1).padStart(3, '0')} ${c.n}`));
+          row.appendChild(im);
+        }
+        raw.appendChild(cap);
+        raw.appendChild(row);
+      }
+    }
+  }
+
+  // Précharge tous les atlases HD utilisés par les 5 biomes (sols 3D, poutre, passants, oiseaux, animaux bord)
+  function preloadAmbianceAtlases() {
+    if (!hdManifest) return;
+    const ids = new Set([SPR_POUTRE, ...SOLS3D_SPR, 139, 141, 122, 123, 129, 137]);
+    for (const b of BIOME_AMBIANCE) {
+      ids.add(b.birdSpr);
+      for (const w of b.walkers) {
+        ids.add(w.spr);
+        if (w.follower) ids.add(w.follower.spr);
+      }
+      for (const a of b.bord) {
+        ids.add(a.spr);
+        if (a.walkSpr) ids.add(a.walkSpr);
+      }
+    }
+    for (const id of ids) {
+      for (const rect of getHdSpriteRects(id)) getHdAtlas(rect[0]);
+    }
+  }
+
+  // Rendu assemblé & animé 100 % fidèle au moteur (scene.c + ambiance.c)
+  function drawAssembledScene(ctx, W, H, opts, nowMs) {
+    ctx.clearRect(0, 0, W, H);
+    const scaleU = H / 224;
+    const ox = (W - 320 * scaleU) / 2;
+    const HORIZON = 96;
+    const horizonY = Math.round(HORIZON * scaleU);
+    const biomeIdx = Math.max(0, Math.min(4, opts.biomeIdx != null ? opts.biomeIdx : (opts.sol || 0)));
+    const solIdx = Math.max(0, Math.min(4, opts.sol || 0));
+    const biome = BIOME_AMBIANCE[biomeIdx];
+    const tSec = nowMs * 0.001;
+
+    // 1. Décor 16:9 (HW_DECOR : y = HORIZON - 112 = -16 .. +96, exactement comme scene.c)
+    const decTopY = Math.round((HORIZON - 112) * scaleU);
+    const decH = Math.round(112 * scaleU);
+    if (opts.wtDecorImg && opts.wtDecorImg.ready) {
+      ctx.drawImage(opts.wtDecorImg.img, 0, decTopY, W, decH);
+    } else if (opts.storyDecorId != null) {
+      const dRect = getHdSpriteRects(opts.storyDecorId)[0];
+      if (dRect) drawHdRect(ctx, dRect, 0, decTopY, W, decH);
+    } else {
+      ctx.fillStyle = '#1b2740';
+      ctx.fillRect(0, 0, W, horizonY);
+    }
+
+    // 2. Passants & oiseaux dans le décor (HW_FOND_ANIM : AU-DESSUS du décor, SOUS le sol & abords)
+    if (opts.showPassants !== false && hdManifest) {
+      const xMin = -76;
+      const xMax = 396;
+      const span = xMax - xMin;
+      const drawList = [];
+
+      // Construit tous les passants du biome avec leur vraie ligne de pieds yMin..yMin+yAmp et zoom exact
+      biome.walkers.forEach((w, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        const dy = Math.round(((idx + 0.5) / biome.walkers.length) * Math.max(1, biome.yAmp - 1));
+        const feetY = biome.yMin + dy;
+        const zoom = Math.min(255, w.zoom + dy * 4);
+        const vPixPerSec = (w.speed / 8) * 60; // exactement vitesse en 1/8 px par frame à 60 FPS
+        const rawPhase = ((tSec * vPixPerSec + idx * 145 + (opts.seed || 0) * 37) % span);
+        const px = dir > 0 ? (xMin + rawPhase) : (xMax - rawPhase);
+        drawList.push({ spr: w.spr, px, feetY, zoom, dir, pas: w.pas, larg: w.larg, haut: w.haut });
+
+        if (w.follower) {
+          const f = w.follower;
+          const fZoom = Math.min(255, f.zoom + dy * 4);
+          drawList.push({
+            spr: f.spr,
+            px: px + dir * f.dist,
+            feetY: feetY + 1,
+            zoom: fZoom,
+            dir,
+            pas: 4,
+            larg: f.larg,
+            haut: f.haut,
+          });
+        }
+      });
+
+      // Tri Z par ligne de pieds (le plus proche passe devant)
+      drawList.sort((a, b) => a.feetY - b.feetY);
+
+      for (const p of drawList) {
+        const rects = getHdSpriteRects(p.spr);
+        if (!rects.length) continue;
+        const step = p.pas > 2 ? (p.pas - 2) : 2;
+        const pas = Math.floor((Math.floor(p.px) + 640) / step) % rects.length;
+        const af = p.dir < 0 ? ((rects.length - pas) % rects.length) : pas;
+        const rect = rects[(af + rects.length) % rects.length];
+        // Formule exacte de video_sprite_ancre (src/web/hal_web.c)
+        const vW = p.larg * ((p.zoom >> 4) + 1);
+        const vH = (p.haut * 16 * (p.zoom + 1)) >> 8;
+        const dw = Math.round(vW * scaleU);
+        const dh = Math.round(vH * scaleU);
+        const dx = Math.round(ox + (p.px - vW / 2) * scaleU);
+        const dy = Math.round((p.feetY - vH) * scaleU);
+        drawHdRect(ctx, rect, dx, dy, dw, dh, p.dir < 0);
+      }
+
+      // 2 oiseaux en vol dans le ciel
+      const birdRects = getHdSpriteRects(biome.birdSpr);
+      if (birdRects.length) {
+        for (let bi = 0; bi < 2; bi++) {
+          const bDir = bi === 0 ? 1 : -1;
+          const bSpan = 440;
+          const bSpeed = (16 + bi * 5) / 8 * 60;
+          const bPhase = (tSec * bSpeed + bi * 210 + (opts.seed || 0) * 53) % bSpan;
+          const bx = bDir > 0 ? (-60 + bPhase) : (380 - bPhase);
+          const by = biome.birdYMin + Math.round(((bi + 0.35) / 2) * biome.birdYAmp) + ((Math.floor(bx * 8) >> 5) & 3);
+          const bpas = Math.floor((Math.floor(bx) + 640) / 4) % birdRects.length;
+          const baf = bDir < 0 ? ((birdRects.length - bpas) % birdRects.length) : bpas;
+          const rect = birdRects[(baf + birdRects.length) % birdRects.length];
+          const dw = Math.round(16 * scaleU);
+          const dh = Math.round(16 * scaleU);
+          drawHdRect(ctx, rect, Math.round(ox + bx * scaleU), Math.round(by * scaleU), dw, dh, bDir < 0);
+        }
+      }
+    }
+
+    // 3. Sol 3D HD réel (HW_SOL : y = HORIZON..224)
+    const solRect = hdManifest ? getHdSpriteRects(SOLS3D_SPR[solIdx])[0] : null;
+    if (solRect && getHdAtlas(solRect[0]).ready) {
+      drawHdRect(ctx, solRect, 0, horizonY, W, H - horizonY);
+    } else {
+      const [sTop, sBot] = SOL_COLORS[solIdx] || SOL_COLORS[0];
+      const grad = ctx.createLinearGradient(0, horizonY, 0, H);
+      grad.addColorStop(0, sTop); grad.addColorStop(1, sBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, horizonY, W, H - horizonY);
+    }
+
+    // 4. Abords à l'horizon (HW_ABORDS : exactement y = HORIZON..HORIZON+19, comme scene.c)
+    const abordsVirtH = 19;
+    const abordsH = Math.round(abordsVirtH * scaleU);
+    if (opts.wtAbordsImg && opts.wtAbordsImg.ready) {
+      ctx.drawImage(opts.wtAbordsImg.img, 0, horizonY, W, abordsH);
+    } else if (opts.storyAbordsId != null) {
+      const aRect = getHdSpriteRects(opts.storyAbordsId)[0];
+      if (aRect) drawHdRect(ctx, aRect, 0, horizonY, W, abordsH);
+    }
+
+    // Poutre en bois en bout de terrain + bordures latérales en perspective
+    const endY = horizonY + abordsH;
+    const poutreRect = hdManifest ? getHdSpriteRects(SPR_POUTRE)[0] : null;
+    if (poutreRect && getHdAtlas(poutreRect[0]).ready) {
+      const pw = Math.round(215 * scaleU);
+      const ph = Math.round(11 * scaleU);
+      drawHdRect(ctx, poutreRect, Math.round((W - pw) / 2), endY - Math.round(ph * 0.45), pw, ph);
+    }
+    ctx.strokeStyle = 'rgba(72, 46, 22, 0.42)';
+    ctx.lineWidth = Math.max(2, Math.round(scaleU * 0.7));
+    ctx.beginPath();
+    ctx.moveTo(W * 0.5 - 105 * scaleU, endY);
+    ctx.lineTo(W * 0.5 - 205 * scaleU, H);
+    ctx.moveTo(W * 0.5 + 105 * scaleU, endY);
+    ctx.lineTo(W * 0.5 + 205 * scaleU, H);
+    ctx.stroke();
+
+    // 5. Animaux au bord du terrain (ambiance_bord : pigeons/mouettes/chat/chien/chèvre/singe)
+    if (opts.showBord !== false && hdManifest) {
+      for (let i = 0; i < biome.bord.length; i++) {
+        const a = biome.bord[i];
+        let sprId = a.spr;
+        let xVirt = a.x;
+        let yVirt = a.y;
+        let dir = a.dir;
+        let frameIdx = 0;
+
+        if (a.patrol) {
+          const cyc = (tSec * 0.35 + i * 1.7) % 4;
+          const moving = cyc < 2.2;
+          const p = moving ? (cyc / 2.2) : 1;
+          yVirt = a.y - 16 + Math.sin(p * Math.PI) * 18;
+          dir = p < 0.5 ? -1 : 1;
+          frameIdx = moving ? Math.floor(tSec * 9) : 0;
+        } else if (a.sit) {
+          const walk = ((tSec + i * 3) % 7) > 5.2;
+          sprId = walk ? a.walkSpr : a.spr;
+          frameIdx = walk ? Math.floor(tSec * 8) : 0;
+        } else if (a.peck) {
+          frameIdx = Math.floor(tSec * 3.5 + i) % 3 === 1 ? 1 : 0;
+        }
+
+        const rects = getHdSpriteRects(sprId);
+        if (!rects.length) continue;
+        const rect = rects[frameIdx % rects.length];
+        const dh = Math.round(a.size * scaleU);
+        const dw = Math.round(dh * (rect[3] / rect[4]));
+        const dx = Math.round(ox + xVirt * scaleU - dw / 2);
+        const dy = Math.round(yVirt * scaleU - dh);
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath();
+        ctx.ellipse(dx + dw * 0.5, dy + dh - 2, dw * 0.34, Math.max(2, dh * 0.1), 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawHdRect(ctx, rect, dx, dy, dw, dh, dir < 0);
+      }
+    }
+
+    // 6. Joueur animé + cochonnet jaune/vert (optionnel)
+    if (opts.showPlayer && opts.playerSheet && opts.playerSheet.ready) {
+      const anim = WT_ANIMS.pointe.cells;
+      const idx = (state.playing ? state.frameTick : state.manualFrame) % anim.length;
+      const [sx, sy, sw, shH] = anim[idx];
+      const dstH = Math.round(H * 0.37);
+      const dstW = Math.round(dstH * (sw / shH));
+      const px = Math.round(W * 0.66);
+      const py = Math.round(H * 0.57);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(px + dstW * 0.5, py + dstH - Math.round(dstH * 0.045), dstW * 0.30, Math.max(4, Math.round(dstH * 0.042)), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(opts.playerSheet.img, sx, sy, sw, shH, px, py, dstW, dstH);
+    }
+
+    // Cochonnet jaune/vert de référence
+    ctx.fillStyle = '#d9f900';
+    ctx.strokeStyle = '#365314';
+    ctx.lineWidth = Math.max(1.5, scaleU * 0.35);
+    ctx.beginPath();
+    ctx.arc(W * 0.39, H * 0.72, Math.max(4, scaleU * 1.6), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 7. Repères bande passants & ligne d'horizon
+    if (opts.showGuides) {
+      const bandTop = Math.round(biome.yMin * scaleU);
+      const bandBot = Math.round((biome.yMin + biome.yAmp) * scaleU);
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.24)';
+      ctx.fillRect(0, bandTop, W, Math.max(2, bandBot - bandTop));
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, bandTop); ctx.lineTo(W, bandTop);
+      ctx.moveTo(0, bandBot); ctx.lineTo(W, bandBot);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY); ctx.lineTo(W, horizonY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(10, Math.max(6, bandTop - 26), 310, 20);
+      ctx.fillStyle = '#86efac';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(`PIEDS PASSANTS y=${biome.yMin}..${biome.yMin + biome.yAmp} | HORIZON y=96`, 16, Math.max(20, bandTop - 12));
+    }
+  }
+
+  function drawDecorGamePreview(nowMs = sceneTimeMs) {
+    const c = currentCountry();
+    if (!c) return;
+    const canvas = document.getElementById('decor-canvas');
+    const ctx = canvas.getContext('2d');
+    const dec = loadImg(wtDecorUrl(c));
+    const ab = loadImg(wtAbordsUrl(c));
+
+    let playerSheet = null;
+    if (state.scenePlayer) {
+      const prefSex = state.sex === 'm' ? 'm' : 'f';
+      const showSex = hasSheet(c, prefSex) ? prefSex : (hasSheet(c, 'f') ? 'f' : (hasSheet(c, 'm') ? 'm' : null));
+      if (showSex) playerSheet = loadImg(wtSheetUrl(c, showSex));
+    }
+
+    const biomeIdx = state.sceneBiomeOverride >= 0 ? state.sceneBiomeOverride : c.sol;
+    drawAssembledScene(ctx, canvas.width, canvas.height, {
+      wtDecorImg: dec,
+      wtAbordsImg: ab,
+      sol: c.sol,
+      biomeIdx,
+      showPassants: state.scenePassants,
+      showBord: state.sceneBord,
+      showPlayer: state.scenePlayer,
+      playerSheet,
+      showGuides: state.sceneGuides || state.guides,
+      seed: c.id + 1,
+    }, nowMs);
+  }
+
+  // ---- Rendu Sprites Animés ----
+  let activeCanvases = []; // [{canvas, sheetUrl, animKey, fixedFrame?}]
+
+  function rebuildSpriteStage() {
+    const c = currentCountry();
+    const stage = document.getElementById('sprite-stage');
+    stage.innerHTML = '';
+    activeCanvases = [];
+    if (!c) return;
+
+    if (state.sex === 'duo') {
+      const wrap = document.createElement('div');
+      wrap.className = 'duo-split';
+      wrap.appendChild(buildCharBlock(c, 'f', true));
+      wrap.appendChild(buildCharBlock(c, 'm', true));
+      stage.appendChild(wrap);
+    } else {
+      stage.appendChild(buildCharBlock(c, state.sex, false));
+    }
+    drawAllSpriteCanvases();
+  }
+
+  function buildCharBlock(c, sex, compact) {
+    const box = document.createElement('div');
+    const name = sex === 'f' ? `♀ ${c.f[0]}` : `♂ ${c.m[0]}`;
+    const ready = hasSheet(c, sex);
+    const code = `${countryCode(c)}_${sex}`;
+
+    if (compact) {
+      const head = document.createElement('div');
+      head.className = 'card-header';
+      head.style.marginBottom = '8px';
+      const qa = getQA(code);
+      head.innerHTML = `
+        <strong style="color:var(--gold);font-size:13px;">${name} (${code})</strong>
+        <div class="toolbar-inline">
+          <button class="btn small ${qa.status === 'ok' ? 'ok-active' : ''}" data-qakey="${code}" data-qast="ok" type="button">✓ OK</button>
+          <button class="btn small ${qa.status === 'err' ? 'err-active' : ''}" data-qakey="${code}" data-qast="err" type="button">⚠ Corriger</button>
+        </div>
+      `;
+      head.querySelectorAll('button[data-qakey]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const cur = getQA(code).status;
+          setQA(code, cur === b.dataset.qast ? '' : b.dataset.qast);
+          rebuildSpriteStage();
+        });
+      });
+      box.appendChild(head);
+    }
+
+    if (!ready) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-banner';
+      empty.innerHTML = `<strong>⏳ ${name} — En attente de génération GPU</strong>
+        Ce personnage n'est pas encore dans <code>web/assets/wt/persos/${code}.webp</code>.<br/>
+        Clique sur <strong>🔄 Actualiser</strong> en haut dès que le GPU avance.`;
+      box.appendChild(empty);
+      return box;
+    }
+
+    const url = wtSheetUrl(c, sex);
+    loadImg(url);
+
+    if (state.animMode === 'sheet') {
+      const wrap = document.createElement('div');
+      wrap.className = `sheet-full-wrap ${state.bgClass}`;
+      const cv = document.createElement('canvas');
+      cv.width = 1960;
+      cv.height = 1176;
+      cv.style.cursor = 'zoom-in';
+      cv.addEventListener('click', () => openLightbox(url, `Planche 1960×1176 — ${name} (${code})`));
+      wrap.appendChild(cv);
+      box.appendChild(wrap);
+      activeCanvases.push({ canvas: cv, url, mode: 'sheet' });
+      return box;
+    }
+
+    if (state.animMode === 'all') {
+      const grid = document.createElement('div');
+      grid.className = 'anim-grid-5';
+      const order = ['portrait', 'intro', 'joie', 'deception', 'pointe', 'tir'];
+      for (const k of order) {
+        const info = WT_ANIMS[k];
+        const tile = document.createElement('div');
+        tile.className = 'anim-tile';
+        tile.title = `Cliquer pour inspecter « ${info.label} » image par image`;
+        tile.innerHTML = `<div class="anim-tile-head"><span>${info.label}</span><span class="sub">${info.cells.length}f</span></div>`;
+        const cv = document.createElement('canvas');
+        cv.width = 260;
+        cv.height = 240;
+        cv.className = state.bgClass;
+        tile.appendChild(cv);
+        if (k !== 'portrait') {
+          tile.addEventListener('click', () => {
+            state.animMode = k;
+            syncAnimModeButtons();
+            rebuildSpriteStage();
+          });
+        }
+        grid.appendChild(tile);
+        activeCanvases.push({ canvas: cv, url, mode: 'anim', animKey: k });
+      }
+      box.appendChild(grid);
+      return box;
+    }
+
+    // Mode animation unique + filmstrip cliquable
+    const info = WT_ANIMS[state.animMode] || WT_ANIMS.pointe;
+    const wrap = document.createElement('div');
+    wrap.className = 'single-stage-wrap';
+
+    const row = document.createElement('div');
+    row.className = 'single-stage-row';
+    const cbox = document.createElement('div');
+    cbox.className = `single-canvas-box ${state.bgClass}`;
+    const cv = document.createElement('canvas');
+    cv.width = 440;
+    cv.height = 440;
+    cbox.appendChild(cv);
+    row.appendChild(cbox);
+    wrap.appendChild(row);
+    activeCanvases.push({ canvas: cv, url, mode: 'anim', animKey: state.animMode });
+
+    const strip = document.createElement('div');
+    strip.className = 'filmstrip';
+    info.cells.forEach((_, idx) => {
+      const item = document.createElement('div');
+      item.className = 'film-frame';
+      item.dataset.fidx = String(idx);
+      const fcv = document.createElement('canvas');
+      fcv.width = 110;
+      fcv.height = 124;
+      fcv.className = state.bgClass;
+      const lbl = document.createElement('span');
+      lbl.textContent = (state.animMode === 'pointe' || state.animMode === 'tir') && idx === 0
+        ? 'Attente'
+        : `F${idx + 1}`;
+      item.appendChild(fcv);
+      item.appendChild(lbl);
+      item.addEventListener('click', () => {
+        state.playing = false;
+        state.manualFrame = idx;
+        syncPlayButton();
+        drawAllSpriteCanvases();
+      });
+      strip.appendChild(item);
+      activeCanvases.push({ canvas: fcv, url, mode: 'fixed', animKey: state.animMode, fixedFrame: idx, parentEl: item });
+    });
+    wrap.appendChild(strip);
+    box.appendChild(wrap);
+    return box;
+  }
+
+  function drawCellOnCanvas(cv, img, cell, flip, guides) {
+    const ctx = cv.getContext('2d');
+    const W = cv.width;
+    const H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const [sx, sy, sw, sh] = cell;
+    const pad = 8;
+    const scale = Math.min((W - pad * 2) / sw, (H - pad * 2) / sh);
+    const dw = Math.round(sw * scale);
+    const dh = Math.round(sh * scale);
+    const dx = Math.round((W - dw) / 2);
+    const dy = Math.round(H - pad - dh);
+
+    ctx.save();
+    if (flip) {
+      ctx.translate(W, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(img, sx, sy, sw, sh, W - dx - dw, dy, dw, dh);
+    } else {
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+    ctx.restore();
+
+    if (guides) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H);
+      ctx.moveTo(0, H - pad); ctx.lineTo(W, H - pad);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(245, 195, 82, 0.55)';
+      ctx.strokeRect(dx + 0.5, dy + 0.5, dw - 1, dh - 1);
+    }
+  }
+
+  function drawFullSheet(cv, img, guides) {
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0);
+    if (guides) {
+      ctx.lineWidth = 2;
+      ctx.font = 'bold 18px monospace';
+      const drawCells = (cells, color, prefix) => {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        cells.forEach(([x, y, w, h], i) => {
+          ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+          ctx.fillText(`${prefix}${i + 1}`, x + 6, y + 22);
+        });
+      };
+      drawCells(WT_ANIMS.portrait.cells, '#f5c352', 'P');
+      drawCells(WT_ANIMS.intro.cells, '#38bdf8', 'I');
+      drawCells(WT_ANIMS.joie.cells, '#4ade80', 'J');
+      drawCells(WT_ANIMS.deception.cells, '#fb7185', 'D');
+      drawCells(WT_ANIMS.pointe.cells, '#c084fc', 'Pt');
+      drawCells(WT_ANIMS.tir.cells.slice(1), '#fb923c', 'T');
+    }
+  }
+
+  function drawAllSpriteCanvases() {
+    const tick = state.playing ? state.frameTick : state.manualFrame;
+    const singleInfo = WT_ANIMS[state.animMode];
+    if (singleInfo) {
+      const f = ((tick % singleInfo.cells.length) + singleInfo.cells.length) % singleInfo.cells.length;
+      document.getElementById('frame-badge').textContent = `Frame ${f + 1} / ${singleInfo.cells.length}`;
+    } else {
+      document.getElementById('frame-badge').textContent = `Tick ${(tick % 10) + 1}`;
+    }
+
+    for (const item of activeCanvases) {
+      const entry = loadImg(item.url);
+      if (!entry.ready) continue;
+      if (item.mode === 'sheet') {
+        drawFullSheet(item.canvas, entry.img, state.guides);
+      } else if (item.mode === 'anim') {
+        const cells = WT_ANIMS[item.animKey].cells;
+        const idx = ((tick % cells.length) + cells.length) % cells.length;
+        drawCellOnCanvas(item.canvas, entry.img, cells[idx], state.flip, state.guides);
+      } else if (item.mode === 'fixed') {
+        const cells = WT_ANIMS[item.animKey].cells;
+        const curIdx = ((tick % cells.length) + cells.length) % cells.length;
+        if (item.parentEl) item.parentEl.classList.toggle('active', curIdx === item.fixedFrame);
+        drawCellOnCanvas(item.canvas, entry.img, cells[item.fixedFrame], state.flip, false);
+      }
+    }
+  }
+
+  // ---- TAB 2 : HISTOIRE & BASE (Atlas HD) ----
+  let storyCanvases = [];
+
+  async function ensureHdManifest() {
+    if (hdManifest) return hdManifest;
+    const r = await fetch('assets/hd/manifest.json');
+    hdManifest = await r.json();
+    return hdManifest;
+  }
+
+  function getHdAtlas(idx) {
+    if (!hdAtlases.has(idx)) {
+      hdAtlases.set(idx, loadImg(`assets/hd/atlas_${idx}.webp`));
+    }
+    return hdAtlases.get(idx);
+  }
+
+  function getHdSpriteRects(sprId) {
+    if (!hdManifest) return [];
+    const anim = hdManifest.anim && hdManifest.anim[String(sprId)];
+    if (anim && anim.length) return anim;
+    const rect = hdManifest.sprites && hdManifest.sprites[sprId];
+    return rect ? [rect] : [];
+  }
+
+  function drawHdRect(ctx, rect, dx, dy, dw, dh, flip = false) {
+    const atl = getHdAtlas(rect[0]);
+    if (!atl.ready) return;
+    ctx.save();
+    if (flip) {
+      ctx.translate(dx + dw, dy);
+      ctx.scale(-1, 1);
+      ctx.drawImage(atl.img, rect[1], rect[2], rect[3], rect[4], 0, 0, dw, dh);
+    } else {
+      ctx.drawImage(atl.img, rect[1], rect[2], rect[3], rect[4], dx, dy, dw, dh);
+    }
+    ctx.restore();
+  }
+
+  async function renderStoryTab() {
+    await ensureHdManifest();
+    const root = document.getElementById('story-content');
+    root.innerHTML = '';
+    storyCanvases = [];
+
+    if (state.storySub === 'decors') {
+      preloadAmbianceAtlases();
+      for (const lv of STORY_DECORS) {
+        for (const id of [lv.decor, lv.abords]) {
+          for (const rect of getHdSpriteRects(id)) getHdAtlas(rect[0]);
+        }
+      }
+
+      // Grand aperçu assemblé 1280×720 du niveau sélectionné
+      const bar = document.createElement('div');
+      bar.className = 'sprite-controls';
+      const leftBtns = document.createElement('div');
+      leftBtns.className = 'toolbar-inline';
+      STORY_DECORS.forEach((lv, idx) => {
+        const b = document.createElement('button');
+        b.className = 'btn small' + (idx === state.storyDecorIdx ? ' active' : '');
+        b.textContent = `${idx + 1}. ${lv.name}`;
+        b.type = 'button';
+        b.addEventListener('click', () => { state.storyDecorIdx = idx; renderStoryTab(); });
+        leftBtns.appendChild(b);
+      });
+      const rightBtns = document.createElement('div');
+      rightBtns.className = 'toolbar-inline';
+      const bG = document.createElement('button');
+      bG.className = 'btn small' + (state.sceneGuides ? ' active' : '');
+      bG.textContent = '⊞ Bande horizon';
+      bG.type = 'button';
+      bG.addEventListener('click', () => {
+        state.sceneGuides = !state.sceneGuides;
+        document.getElementById('btn-scene-guides').classList.toggle('active', state.sceneGuides);
+        bG.classList.toggle('active', state.sceneGuides);
+      });
+      rightBtns.appendChild(bG);
+      bar.appendChild(leftBtns);
+      bar.appendChild(rightBtns);
+      root.appendChild(bar);
+
+      const curLv = STORY_DECORS[state.storyDecorIdx] || STORY_DECORS[0];
+      const heroWrap = document.createElement('div');
+      heroWrap.className = 'decor-stage-wrap';
+      heroWrap.style.marginBottom = '14px';
+      const heroCv = document.createElement('canvas');
+      heroCv.className = 'decor-canvas';
+      heroCv.width = 1280;
+      heroCv.height = 720;
+      heroWrap.appendChild(heroCv);
+      root.appendChild(heroWrap);
+      storyCanvases.push({ type: 'story-decor', canvas: heroCv, lv: curLv, seed: state.storyDecorIdx + 1 });
+
+      // Mini-grille des 5 décors animés simultanément
+      const grid = document.createElement('div');
+      grid.className = 'story-grid';
+      grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(380px, 1fr))';
+      STORY_DECORS.forEach((lv, idx) => {
+        const card = document.createElement('div');
+        card.className = 'story-card wide-card';
+        card.style.cursor = 'pointer';
+        if (idx === state.storyDecorIdx) card.style.borderColor = 'var(--gold)';
+        card.innerHTML = `<div class="anim-tile-head"><span>${lv.name}</span><span class="sub">Pieds y=${lv.yMin}..${lv.yMin + lv.yAmp} (&lt; 96) · Cliquer pour agrandir</span></div>`;
+        const cv = document.createElement('canvas');
+        cv.width = 640;
+        cv.height = 360;
+        card.appendChild(cv);
+        card.addEventListener('click', () => { state.storyDecorIdx = idx; renderStoryTab(); });
+        grid.appendChild(card);
+        storyCanvases.push({ type: 'story-decor', canvas: cv, lv, seed: idx + 1 });
+      });
+      root.appendChild(grid);
+    } else if (state.storySub === 'persos') {
+      const bar = document.createElement('div');
+      bar.className = 'toolbar-inline';
+      bar.style.marginBottom = '12px';
+      STORY_PERSOS.forEach((p, idx) => {
+        const b = document.createElement('button');
+        b.className = 'btn small' + (idx === state.storyPersoIdx ? ' active' : '');
+        b.textContent = p.name;
+        b.type = 'button';
+        b.addEventListener('click', () => { state.storyPersoIdx = idx; renderStoryTab(); });
+        bar.appendChild(b);
+      });
+      root.appendChild(bar);
+
+      const p = STORY_PERSOS[state.storyPersoIdx];
+      const anims = [
+        { label: 'Portrait', rects: getHdSpriteRects(p.portrait) },
+        { label: 'Intro VS (7f)', rects: Array.from({ length: 7 }, (_, k) => getHdSpriteRects(p.intro + k)[0]).filter(Boolean) },
+        { label: 'Joie buste (6f)', rects: getHdSpriteRects(p.base + 1) },
+        { label: 'Déception buste (6f)', rects: getHdSpriteRects(p.base + 2) },
+        { label: 'Pointe (1+9f)', rects: [p.base, ...Array.from({ length: 9 }, (_, k) => p.base + 3 + k)].map((id) => getHdSpriteRects(id)[0]).filter(Boolean) },
+        { label: 'Tir (1+9f)', rects: [p.base, ...Array.from({ length: 9 }, (_, k) => p.base + 12 + k)].map((id) => getHdSpriteRects(id)[0]).filter(Boolean) },
+      ];
+      const grid = document.createElement('div');
+      grid.className = 'anim-grid-5';
+      for (const a of anims) {
+        for (const rect of a.rects) getHdAtlas(rect[0]);
+        const card = document.createElement('div');
+        card.className = 'story-card';
+        card.innerHTML = `<div class="anim-tile-head"><span>${p.name} — ${a.label}</span><span class="sub">${a.rects.length}f</span></div>`;
+        const cv = document.createElement('canvas');
+        cv.width = 260;
+        cv.height = 240;
+        cv.className = state.bgClass;
+        card.appendChild(cv);
+        grid.appendChild(card);
+        storyCanvases.push({ type: 'rects', canvas: cv, rects: a.rects });
+      }
+      root.appendChild(grid);
+    } else if (state.storySub === 'passants') {
+      const grid = document.createElement('div');
+      grid.className = 'story-grid';
+      for (const item of STORY_PASSANTS) {
+        const rects = getHdSpriteRects(item.id);
+        for (const r of rects) getHdAtlas(r[0]);
+        const card = document.createElement('div');
+        card.className = 'story-card';
+        card.innerHTML = `<div class="anim-tile-head"><span>${item.name} (#${item.id})</span><span class="sub">${rects.length}f</span></div>`;
+        const cv = document.createElement('canvas');
+        cv.width = 240;
+        cv.height = 170;
+        cv.className = state.bgClass;
+        card.appendChild(cv);
+        grid.appendChild(card);
+        storyCanvases.push({ type: 'rects', canvas: cv, rects });
+      }
+      root.appendChild(grid);
+    } else if (state.storySub === 'bannieres') {
+      const grid = document.createElement('div');
+      grid.className = 'story-grid';
+      for (const item of STORY_BANNIERES) {
+        const rects = getHdSpriteRects(item.id);
+        for (const r of rects) getHdAtlas(r[0]);
+        const card = document.createElement('div');
+        card.className = 'story-card';
+        card.innerHTML = `<div class="anim-tile-head"><span>${item.name}</span><span class="sub">SPR ${item.id}</span></div>`;
+        const cv = document.createElement('canvas');
+        cv.width = 320;
+        cv.height = 140;
+        cv.className = 'canvas-bg-dark';
+        card.appendChild(cv);
+        grid.appendChild(card);
+        storyCanvases.push({ type: 'rects', canvas: cv, rects });
+      }
+      root.appendChild(grid);
+    }
+    drawStoryCanvases(performance.now());
+  }
+
+  function drawStoryCanvases(nowMs) {
+    const tick = state.playing ? state.frameTick : state.manualFrame;
+    for (const item of storyCanvases) {
+      const ctx = item.canvas.getContext('2d');
+      const W = item.canvas.width;
+      const H = item.canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (item.type === 'rects') {
+        if (!item.rects.length) continue;
+        const rect = item.rects[tick % item.rects.length];
+        const atl = getHdAtlas(rect[0]);
+        if (!atl.ready) continue;
+        const pad = 10;
+        const sc = Math.min((W - pad * 2) / rect[3], (H - pad * 2) / rect[4]);
+        const dw = Math.round(rect[3] * sc);
+        const dh = Math.round(rect[4] * sc);
+        const dx = Math.round((W - dw) / 2);
+        const dy = Math.round((H - dh) / 2);
+        drawHdRect(ctx, rect, dx, dy, dw, dh, state.flip);
+      } else if (item.type === 'story-decor') {
+        const lv = item.lv;
+        drawAssembledScene(ctx, W, H, {
+          storyDecorId: lv.decor,
+          storyAbordsId: lv.abords,
+          sol: lv.sol,
+          biomeIdx: lv.sol,
+          showPassants: state.scenePassants,
+          showBord: state.sceneBord,
+          showPlayer: false,
+          showGuides: state.sceneGuides || state.guides,
+          seed: item.seed || 1,
+        }, nowMs);
+      }
+    }
+  }
+
+  // ---- TAB 3 : RAPPORT QA ----
+  function renderReport() {
+    const entries = Object.entries(qaData).sort((a, b) => a[0].localeCompare(b[0]));
+    const errs = entries.filter(([, v]) => v.status === 'err');
+
+    const pre = document.getElementById('report-text');
+    if (!errs.length) {
+      pre.textContent = 'Aucun élément marqué « ⚠ À corriger » pour le moment.';
+    } else {
+      pre.textContent = errs.map(([k, v]) => `- ${k}${v.note ? ' : ' + v.note : ''}`).join('\n');
+    }
+
+    const tbody = document.getElementById('report-tbody');
+    tbody.innerHTML = '';
+    for (const [k, v] of entries) {
+      const tr = document.createElement('tr');
+      const isDecor = k.startsWith('decor:');
+      const clean = isDecor ? k.slice(6) : k;
+      const numMatch = clean.match(/^(\d{3})_/);
+      const cid = numMatch ? (parseInt(numMatch[1], 10) - 1) : -1;
+      const sex = !isDecor && clean.endsWith('_m') ? 'm' : 'f';
+      tr.innerHTML = `
+        <td><strong>${k}</strong></td>
+        <td>${isDecor ? 'Décor' : (sex === 'f' ? 'Perso ♀' : 'Perso ♂')}</td>
+        <td>${v.status === 'err' ? '<span class="mini-tag qa-err">⚠ À corriger</span>' : (v.status === 'ok' ? '<span class="mini-tag qa-ok">✓ OK</span>' : '—')}</td>
+        <td>${(v.note || '').replace(/</g, '&lt;')}</td>
+        <td>
+          ${cid >= 0 ? `<button class="btn small" data-jump="${cid}" data-jsex="${sex}" type="button">Voir</button>` : ''}
+          <button class="btn small" data-del="${k}" type="button">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    tbody.querySelectorAll('button[data-jump]').forEach((b) => {
+      b.addEventListener('click', () => {
+        switchTab('wt');
+        state.sex = b.dataset.jsex;
+        selectCountry(parseInt(b.dataset.jump, 10));
+      });
+    });
+    tbody.querySelectorAll('button[data-del]').forEach((b) => {
+      b.addEventListener('click', () => {
+        delete qaData[b.dataset.del];
+        saveQA();
+      });
+    });
+  }
+
+  // ---- Navigation & Contrôles ----
+  function switchTab(tab) {
+    state.tab = tab;
+    document.getElementById('view-wt').classList.toggle('hidden', tab !== 'wt');
+    document.getElementById('view-story').classList.toggle('hidden', tab !== 'story');
+    document.getElementById('view-report').classList.toggle('hidden', tab !== 'report');
+    document.getElementById('tab-wt').classList.toggle('active', tab === 'wt');
+    document.getElementById('tab-story').classList.toggle('active', tab === 'story');
+    document.getElementById('tab-report').classList.toggle('active', tab === 'report');
+    if (tab === 'story') renderStoryTab();
+    if (tab === 'report') renderReport();
+  }
+
+  function syncAnimModeButtons() {
+    document.querySelectorAll('#anim-mode-btns button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.amode === state.animMode);
+    });
+  }
+
+  function syncPlayButton() {
+    document.getElementById('btn-play').textContent = state.playing ? '⏸ Pause' : '▶ Lecture';
+  }
+
+  function openLightbox(src, caption) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox-caption').textContent = caption;
+    document.getElementById('lightbox').classList.remove('hidden');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.add('hidden');
+  }
+
+  // Bindings UI
+  document.getElementById('tab-wt').addEventListener('click', () => switchTab('wt'));
+  document.getElementById('tab-story').addEventListener('click', () => switchTab('story'));
+  document.getElementById('tab-report').addEventListener('click', () => switchTab('report'));
+  document.getElementById('btn-refresh').addEventListener('click', () => loadManifest(true));
+
+  document.getElementById('wt-search').addEventListener('input', (e) => {
+    state.search = e.target.value;
+    applyFilters();
+  });
+  document.querySelectorAll('#continent-chips .chip').forEach((ch) => {
+    ch.addEventListener('click', () => {
+      state.continent = parseInt(ch.dataset.c, 10);
+      document.querySelectorAll('#continent-chips .chip').forEach((x) => x.classList.toggle('active', x === ch));
+      applyFilters();
+    });
+  });
+  document.getElementById('wt-status-filter').addEventListener('change', (e) => {
+    state.statusFilter = e.target.value;
+    applyFilters();
+  });
+
+  document.getElementById('btn-prev-country').addEventListener('click', () => stepCountry(-1));
+  document.getElementById('btn-next-country').addEventListener('click', () => stepCountry(1));
+  document.getElementById('btn-anthem').addEventListener('click', toggleAnthem);
+
+  document.querySelectorAll('button[data-dview]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.decorView = b.dataset.dview;
+      document.querySelectorAll('button[data-dview]').forEach((x) => x.classList.toggle('active', x === b));
+      renderDecorArea();
+    });
+  });
+
+  document.getElementById('btn-sex-f').addEventListener('click', () => { state.sex = 'f'; renderSelectedCountry(); });
+  document.getElementById('btn-sex-m').addEventListener('click', () => { state.sex = 'm'; renderSelectedCountry(); });
+  document.getElementById('btn-sex-duo').addEventListener('click', () => { state.sex = 'duo'; renderSelectedCountry(); });
+
+  document.querySelectorAll('#anim-mode-btns button').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.animMode = b.dataset.amode;
+      state.manualFrame = 0;
+      syncAnimModeButtons();
+      rebuildSpriteStage();
+    });
+  });
+
+  document.getElementById('btn-play').addEventListener('click', () => {
+    state.playing = !state.playing;
+    if (!state.playing) state.manualFrame = state.frameTick;
+    syncPlayButton();
+    drawAllSpriteCanvases();
+  });
+  document.getElementById('btn-step-prev').addEventListener('click', () => {
+    state.playing = false;
+    state.manualFrame = (state.manualFrame - 1 + 600) % 600;
+    syncPlayButton();
+    drawAllSpriteCanvases();
+  });
+  document.getElementById('btn-step-next').addEventListener('click', () => {
+    state.playing = false;
+    state.manualFrame = (state.manualFrame + 1) % 600;
+    syncPlayButton();
+    drawAllSpriteCanvases();
+  });
+  document.getElementById('fps-slider').addEventListener('input', (e) => {
+    state.fps = parseInt(e.target.value, 10) || 8;
+    document.getElementById('fps-val').textContent = String(state.fps);
+  });
+  document.getElementById('btn-flip').addEventListener('click', (e) => {
+    state.flip = !state.flip;
+    e.currentTarget.classList.toggle('active', state.flip);
+    drawAllSpriteCanvases();
+  });
+  document.getElementById('btn-guides').addEventListener('click', (e) => {
+    state.guides = !state.guides;
+    e.currentTarget.classList.toggle('active', state.guides);
+    if (state.decorView === 'game') drawDecorGamePreview();
+    drawAllSpriteCanvases();
+  });
+  document.getElementById('bg-select').addEventListener('change', (e) => {
+    state.bgClass = e.target.value;
+    rebuildSpriteStage();
+  });
+
+  // QA Décor & Perso
+  document.getElementById('qa-decor-ok').addEventListener('click', () => {
+    const c = currentCountry(); if (!c) return;
+    const k = `decor:${countryCode(c)}`;
+    setQA(k, getQA(k).status === 'ok' ? '' : 'ok');
+  });
+  document.getElementById('qa-decor-err').addEventListener('click', () => {
+    const c = currentCountry(); if (!c) return;
+    const k = `decor:${countryCode(c)}`;
+    setQA(k, getQA(k).status === 'err' ? '' : 'err');
+  });
+  document.getElementById('qa-decor-note').addEventListener('input', (e) => {
+    const c = currentCountry(); if (!c) return;
+    setQA(`decor:${countryCode(c)}`, undefined, e.target.value);
+  });
+
+  document.getElementById('qa-perso-ok').addEventListener('click', () => {
+    const c = currentCountry(); if (!c || state.sex === 'duo') return;
+    const k = `${countryCode(c)}_${state.sex}`;
+    setQA(k, getQA(k).status === 'ok' ? '' : 'ok');
+  });
+  document.getElementById('qa-perso-err').addEventListener('click', () => {
+    const c = currentCountry(); if (!c || state.sex === 'duo') return;
+    const k = `${countryCode(c)}_${state.sex}`;
+    setQA(k, getQA(k).status === 'err' ? '' : 'err');
+  });
+  document.getElementById('qa-perso-note').addEventListener('input', (e) => {
+    const c = currentCountry(); if (!c || state.sex === 'duo') return;
+    setQA(`${countryCode(c)}_${state.sex}`, undefined, e.target.value);
+  });
+
+  // Story subtabs
+  document.querySelectorAll('#story-subtabs button').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.storySub = b.dataset.ssub;
+      document.querySelectorAll('#story-subtabs button').forEach((x) => x.classList.toggle('active', x === b));
+      renderStoryTab();
+    });
+  });
+
+  // Report actions
+  document.getElementById('btn-copy-report').addEventListener('click', async () => {
+    const txt = document.getElementById('report-text').textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      const b = document.getElementById('btn-copy-report');
+      b.textContent = '✓ Copié !';
+      setTimeout(() => { b.textContent = '📋 Copier les éléments à corriger'; }, 1600);
+    } catch {}
+  });
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(qaData, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'neopetanque_qa_report.json';
+    a.click();
+  });
+  document.getElementById('btn-clear-qa').addEventListener('click', () => {
+    if (confirm('Effacer toutes les annotations QA locales ?')) {
+      qaData = {};
+      saveQA();
+    }
+  });
+
+  // Lightbox
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox').addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox') closeLightbox();
+  });
+
+  // Raccourcis clavier (hors saisie texte)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeLightbox(); return; }
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (state.tab === 'wt') {
+      if (e.key === 'ArrowDown') { e.preventDefault(); stepCountry(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); stepCountry(-1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('btn-step-prev').click(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('btn-step-next').click(); }
+      else if (e.key === ' ') { e.preventDefault(); document.getElementById('btn-play').click(); }
+      else if (e.key === 'f' || e.key === 'F') { state.sex = 'f'; renderSelectedCountry(); }
+      else if (e.key === 'h' || e.key === 'H' || e.key === 'm' || e.key === 'M') { state.sex = 'm'; renderSelectedCountry(); }
+      else if (e.key === 'd' || e.key === 'D') { state.sex = 'duo'; renderSelectedCountry(); }
+    }
+  });
+
+  // Contrôles scène assemblée
+  document.getElementById('btn-scene-passants').addEventListener('click', (e) => {
+    state.scenePassants = !state.scenePassants;
+    e.currentTarget.classList.toggle('active', state.scenePassants);
+    if (state.decorView === 'game') drawDecorGamePreview(sceneTimeMs);
+  });
+  document.getElementById('btn-scene-bord').addEventListener('click', (e) => {
+    state.sceneBord = !state.sceneBord;
+    e.currentTarget.classList.toggle('active', state.sceneBord);
+    if (state.decorView === 'game') drawDecorGamePreview(sceneTimeMs);
+  });
+  document.getElementById('btn-scene-player').addEventListener('click', (e) => {
+    state.scenePlayer = !state.scenePlayer;
+    e.currentTarget.classList.toggle('active', state.scenePlayer);
+    if (state.decorView === 'game') drawDecorGamePreview(sceneTimeMs);
+  });
+  document.getElementById('btn-scene-guides').addEventListener('click', (e) => {
+    state.sceneGuides = !state.sceneGuides;
+    e.currentTarget.classList.toggle('active', state.sceneGuides);
+    if (state.decorView === 'game') drawDecorGamePreview(sceneTimeMs);
+  });
+  document.getElementById('scene-biome-select').addEventListener('change', (e) => {
+    state.sceneBiomeOverride = parseInt(e.target.value, 10);
+    if (state.decorView === 'game') drawDecorGamePreview(sceneTimeMs);
+  });
+
+  // ---- Boucle d'animation ----
+  let lastStepMs = 0;
+  let prevRafMs = 0;
+  function loop(now) {
+    if (!prevRafMs) prevRafMs = now;
+    const dt = Math.min(100, now - prevRafMs);
+    prevRafMs = now;
+    if (state.playing) sceneTimeMs += dt;
+
+    const stepMs = 1000 / Math.max(1, state.fps);
+    if (state.playing && now - lastStepMs >= stepMs) {
+      lastStepMs = now;
+      state.frameTick++;
+      if (state.tab === 'wt') {
+        drawAllSpriteCanvases();
+      }
+    }
+    if (state.tab === 'wt' && state.decorView === 'game') {
+      drawDecorGamePreview(sceneTimeMs);
+    }
+    if (state.tab === 'story') {
+      drawStoryCanvases(sceneTimeMs);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  ensureHdManifest().then(() => preloadAmbianceAtlases());
+  loadManifest(false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

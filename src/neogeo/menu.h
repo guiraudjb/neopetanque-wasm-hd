@@ -11,7 +11,8 @@ typedef enum {
     MENU_HISTOIRE,
     MENU_WORLD_TOUR,
     MENU_PARTIE_LIBRE,
-    MENU_EPREUVE_BONUS
+    MENU_EPREUVE_BONUS,
+    MENU_EN_LIGNE
 } MenuAction;
 
 /* Menu Principal AES (6 entrées) : gère la navigation vers tous les écrans secondaires

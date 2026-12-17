@@ -12,6 +12,7 @@
 #include "cine.h"
 #include "prefs.h"
 #include "world_tour_data.h"
+#include "net.h"
 
 enum {
     E_INTRO_MENE, E_VISEE, E_JAUGE, E_VOL, E_ARRET, E_RALENTI, E_FIN_MENE, E_FIN_PARTIE, E_PAUSE
@@ -176,6 +177,11 @@ static struct {
     u8 pause_ligne;
     u8 pause_confirm;       /* 0: NON, 1: OUI */
     u8 quitter_partie;      /* 1 : sortie demandée depuis Pause */
+    /* Multijoueur en ligne (WebSocket). */
+    int net_turn_seq;       /* numéro séquentiel du tour courant */
+    u8  net_aim_tick;       /* cadence d'envoi du viseur (~12 Hz) */
+    u8  net_end_sent;       /* 1 : fin de partie déjà notifiée à JS */
+    u8  net_remote_jauge;   /* 1 : l'adversaire charge sa jauge */
 } J;
 
 #define MODE_EPREUVE (J.opt.mode == MODE_BONUS)
@@ -213,9 +219,18 @@ static int visuel_joueur(int e)
     return humain(e) || est_demo();
 }
 
-/* Nom affiché d'une équipe : le personnage en tête-à-tête imposé (histoire, challenger, World Tour), sinon la couleur. */
+static int tour_distant(void)
+{
+    return J.opt.en_ligne && J.equipe != J.opt.mon_equipe;
+}
+
+/* Nom affiché d'une équipe : pseudo en ligne, personnage en histoire/WT, sinon la couleur. */
 static const char *nom_equipe(int e)
 {
+    if (J.opt.en_ligne) {
+        const char *n = e == 0 ? J.opt.nom_j1 : J.opt.nom_j2;
+        if (n[0]) return n;
+    }
     if (J.opt.wt_pays >= 1 && J.opt.wt_pays <= WT_NB_PAYS) {
         const WtPays *p = &WT_PAYS[J.opt.wt_pays - 1];
         if (e == 0) return J.opt.wt_adv_mode == 2 ? "FRANCE" : "FANNY";
@@ -254,8 +269,16 @@ static void lire_manettes(void)
     tenus_avant[1] = c1;
 }
 
-static u8 appui(int e) { return (e == 0 && !J.opt.manette_j2) ? fronts[0] : fronts[1]; }
-static u8 tenu(int e)  { return (e == 0 && !J.opt.manette_j2) ? bios_p1current : bios_p2current; }
+static u8 appui(int e)
+{
+    if (J.opt.en_ligne) return e == J.opt.mon_equipe ? fronts[0] : 0;
+    return (e == 0 && !J.opt.manette_j2) ? fronts[0] : fronts[1];
+}
+static u8 tenu(int e)
+{
+    if (J.opt.en_ligne) return e == J.opt.mon_equipe ? bios_p1current : 0;
+    return (e == 0 && !J.opt.manette_j2) ? bios_p1current : bios_p2current;
+}
 
 /* ---------------------------------------------------------------- outils */
 
@@ -266,6 +289,10 @@ static int perso_courant(int e)
 
 static const char *nom_joueur(int e)
 {
+    if (J.opt.en_ligne) {
+        const char *n = e == 0 ? J.opt.nom_j1 : J.opt.nom_j2;
+        if (n[0]) return n;
+    }
     return NOMS[perso_courant(e)];
 }
 
@@ -359,6 +386,13 @@ static void preparer_tour(void)
     }
     if (est_demo())
         ihm_texte(24, 6, PAL_JAUNE, "DEMO  A:TITRE");
+    if (J.opt.en_ligne) {
+        J.net_turn_seq++;
+        J.net_aim_tick = 0;
+        J.net_remote_jauge = 0;
+        web_net_notify_turn(J.net_turn_seq, J.equipe, J.lance_but,
+                            J.partie.score[0], J.partie.score[1], J.partie.num_mene);
+    }
 }
 
 static void nouvelle_mene(void)
@@ -401,6 +435,10 @@ void jeu_demarrer(const OptionsJeu *o)
     J.quitter_partie = 0;
     J.coups_joues = 0;
     J.demo_quitte = 0;
+    J.net_turn_seq = 0;
+    J.net_aim_tick = 0;
+    J.net_end_sent = 0;
+    J.net_remote_jauge = 0;
     J.resultat = RES_INTERROMPUE;
     J.bonus = 0;
     if (!J.opt.jauge) J.opt.jauge = 120;
@@ -621,6 +659,10 @@ static void lancer(fx puissance, fx ecart)
 {
     Coup c;
     fx x0, y0;
+    if (J.opt.en_ligne && !tour_distant()) {
+        web_net_send_shot(J.net_turn_seq, J.vx, J.vy, J.wx, J.wy,
+                          J.lancer, J.effet, J.jauge, puissance, ecart, J.alea);
+    }
     depart_lancer(&J.mene, &x0, &y0);
     c.lancer = J.lancer;
     c.mode = mode_coup(J.lancer, J.effet);
@@ -858,9 +900,44 @@ static void etat_visee(void)
         if (J.minuteur == 150) { J.wx = J.vx; J.wy = J.vy; lancer(FX_UN, 0); return; }
     }
 #endif
+    if (tour_distant()) {
+        int avx, avy, al, ae, aj;
+        int svx, svy, swx, swy, sl, se, sj, sp, sec;
+        uint32_t salea;
+        if (web_net_poll_aim(&avx, &avy, &al, &ae, &aj)) {
+            if (al != (int)J.lancer || ae != (int)J.effet) son_jouer(SND_BIP);
+            J.vx = (fx)avx;
+            J.vy = (fx)avy;
+            J.lancer = (u8)(al % NB_LANCERS);
+            J.effet = (u8)(ae % NB_EFFETS);
+            J.net_remote_jauge = (u8)(aj ? 1 : 0);
+        }
+        if (web_net_take_shot(J.net_turn_seq, &svx, &svy, &swx, &swy,
+                              &sl, &se, &sj, &sp, &sec, &salea)) {
+            J.vx = (fx)svx;
+            J.vy = (fx)svy;
+            J.wx = (fx)swx;
+            J.wy = (fx)swy;
+            J.lancer = (u8)(sl % NB_LANCERS);
+            J.effet = (u8)(se % NB_EFFETS);
+            J.jauge = (fx)sj;
+            J.alea = salea;
+            if (fx_abs(J.jauge - FX(0.8)) <= FX(0.02)) {
+                ihm_bandeau(PAL_JAUNE, "BONNE PUISSANCE");
+                son_jouer(SND_VALIDE);
+            }
+            lancer((fx)sp, (fx)sec);
+            return;
+        }
+        afficher_hud_visee();
+        ihm_effacer_ligne(26);
+        ihm_texte(1, 26, PAL_JAUNE, J.net_remote_jauge ? "ADVERSAIRE CHARGE SON LANCER..." : "TOUR DE L'ADVERSAIRE...");
+        return;
+    }
     {
         u8 a = appui(e), t = tenu(e);
         fx avance, lat;
+        int aim_changed = 0;
         /* Départ lent (3 mm, 2 mm de côté par image) pour placer le viseur au centimètre,
            puis accélération tant que la direction reste tenue (jusqu'à 4 cm et 1,5 cm). */
         if (t & (CNT_UP | CNT_DOWN | CNT_LEFT | CNT_RIGHT)) { if (J.maintien < 255) J.maintien++; }
@@ -872,6 +949,7 @@ static void etat_visee(void)
             if (MODE_EPREUVE) { J.vx = J.tx; J.vy = J.ty; son_jouer(SND_BIP); }
             else viseur_suivant();
             J.calme = 0;                    /* changer de cible remue la main : elle repart de zéro */
+            aim_changed = 1;
         }
         if (t & CNT_UP)    J.vy += avance;
         if (t & CNT_DOWN)  J.vy -= avance;
@@ -887,12 +965,14 @@ static void etat_visee(void)
             J.dernier_lancer[e] = J.lancer;
             J.dernier_effet[e] = J.effet;
             son_jouer(SND_BIP);
+            aim_changed = 1;
         }
         if (!J.lance_but && !MODE_EPREUVE && (a & CNT_C)) {
             J.effet = (u8)((J.effet + 1) % NB_EFFETS);
             if (J.effet == EFFET_RETRO && !retro_possible(J.lancer)) J.effet = EFFET_SANS;
             J.dernier_effet[e] = J.effet;
             son_jouer(SND_BIP);
+            aim_changed = 1;
         }
         if (a & CNT_A) {
             J.etat = E_JAUGE;
@@ -900,6 +980,7 @@ static void etat_visee(void)
             J.jauge = 0;
             jauge_place();
             ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER  ");
+            if (J.opt.en_ligne) web_net_send_aim(J.vx, J.vy, J.lancer, J.effet, 1);
             return;
         }
         if (chrono_ecoule()) {
@@ -907,6 +988,10 @@ static void etat_visee(void)
             ihm_bandeau(PAL_ROUGE, "TEMPS ECOULE");
             lancer(FX_UN + alea_fx(&J.alea, FX(0.12)), alea_fx(&J.alea, FX(0.03)));
             return;
+        }
+        if (J.opt.en_ligne && (aim_changed || (++J.net_aim_tick >= 5))) {
+            J.net_aim_tick = 0;
+            web_net_send_aim(J.vx, J.vy, J.lancer, J.effet, 0);
         }
     }
     afficher_hud_visee();
@@ -966,13 +1051,23 @@ static void etat_jauge(void)
             valider_puissance();
             return;
         }
-        if (a & CNT_B) { J.etat = E_VISEE; ihm_jauge_cacher(); return; }
+        if (a & CNT_B) {
+            J.etat = E_VISEE;
+            ihm_jauge_cacher();
+            if (J.opt.en_ligne) web_net_send_aim(J.vx, J.vy, J.lancer, J.effet, 0);
+            return;
+        }
         if (J.phase == 0) {
             J.jauge += FX_UN / J.opt.jauge;
             if (J.jauge >= FX_UN) { J.jauge = FX_UN; J.phase = 2; }      /* redescend */
         } else {
             J.jauge -= FX_UN / J.opt.jauge;
-            if (J.jauge <= 0) { J.etat = E_VISEE; ihm_jauge_cacher(); return; }
+            if (J.jauge <= 0) {
+                J.etat = E_VISEE;
+                ihm_jauge_cacher();
+                if (J.opt.en_ligne) web_net_send_aim(J.vx, J.vy, J.lancer, J.effet, 0);
+                return;
+            }
         }
         ihm_jauge(J.jauge);
     }
@@ -2128,8 +2223,19 @@ int jeu_image(void)
         ihm_effacer();
         return 1;
     }
-    /* Pause sur START du joueur actif (jamais en conflit avec START2 Nouveau Challenger). */
-    if (!est_demo() && J.etat != E_FIN_PARTIE) {
+    /* Interruption réseau : abandon en ligne ou lancement d'un match en ligne depuis une partie locale. */
+    if ((J.opt.en_ligne && web_net_abort_requested()) || (!J.opt.en_ligne && web_net_match_pending())) {
+        if (J.opt.en_ligne) web_net_clear_abort();
+        J.resultat = RES_QUITTER;
+        scene_vider();
+        ihm_carte_cacher();
+        ihm_jauge_cacher();
+        ihm_icone_cacher();
+        ihm_effacer();
+        return 1;
+    }
+    /* Pause sur START du joueur actif (hors mode en ligne pour ne pas geler la synchro). */
+    if (!est_demo() && !J.opt.en_ligne && J.etat != E_FIN_PARTIE) {
         u8 st = bios_statchange;
         u8 pause_j1 = !J.opt.manette_j2 && (st & CNT_START1);
         u8 pause_j2 = (J.opt.mode == MODE_2J || J.opt.manette_j2) && (st & CNT_START2);
@@ -2182,6 +2288,10 @@ int jeu_image(void)
         }
         break;
     case E_FIN_PARTIE:
+        if (J.opt.en_ligne && !J.net_end_sent) {
+            J.net_end_sent = 1;
+            web_net_notify_end(J.resultat, J.partie.score[0], J.partie.score[1]);
+        }
         if (J.minuteur == DUREE_FIN) son_jouer(SND_MUSIQUE_FIN);
         if (J.minuteur == DUREE_FIN - 1) son_jouer(SND_OVATION);     /* une commande par image */
         if (J.minuteur == DUREE_FIN - 30 && !est_demo())            /* annonceur : contre l'ordinateur, côté joueur */

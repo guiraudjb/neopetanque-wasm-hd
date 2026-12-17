@@ -1907,6 +1907,9 @@
         helpModal.classList.add('hidden');
         return;
       }
+      if (window.__neoOnlineModalOpen) return;
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       const { b, s } = mapKeyEvent(e);
       if (b || s) {
         e.preventDefault();
@@ -1916,6 +1919,7 @@
       }
     });
     window.addEventListener('keyup', (e) => {
+      if (window.__neoOnlineModalOpen) { keyP1 = 0; keyStat = 0; return; }
       const { b, s } = mapKeyEvent(e);
       if (b) { e.preventDefault(); keyP1 &= ~b; }
       if (s) { e.preventDefault(); keyStat &= ~s; }
@@ -2098,6 +2102,8 @@
       // Musiques orchestrées YuE2 : Ogg stéréo en HD, MP3 mono léger sur le pack TV.
       for (const name of Object.values(MUSIC_NAMES)) fetchMusic(name, useTvPack ? 'mp3' : 'ogg');
 
+      window.__neoModule = Module;
+      if (window.__neoOnlineReady) window.__neoOnlineReady(Module);
       pktPtr = Module._web_get_frame_packet();
       logoDef = Module._web_get_logo_def();
       if (typeof Module._web_set_fps_mode === 'function') {

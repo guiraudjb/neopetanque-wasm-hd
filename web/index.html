@@ -24,6 +24,8 @@
         <span class="gamepad-badge hidden" id="gamepad-badge">🎮 1P</span>
       </div>
       <div class="toolbar">
+        <button id="btn-online" class="btn-icon btn-online" title="Multijoueur en ligne" aria-label="Multijoueur en ligne">🌐 En ligne</button>
+        <a href="controle.html" target="_blank" rel="noopener" class="btn-icon" title="Contrôle décors &amp; sprites animés" aria-label="Contrôle décors et sprites">🎨</a>
         <button id="btn-res" class="btn-icon" title="Qualité 720p / 1080p" aria-label="Qualité">1080p</button>
         <button id="btn-audio" class="btn-icon active" title="Audio" aria-label="Audio">🔊</button>
         <button id="btn-touch-toggle" class="btn-icon" title="Contrôles tactiles" aria-label="Contrôles tactiles">📱</button>
@@ -56,6 +58,17 @@
             <span>🎮 <strong>Xbox Edge</strong> : appuyez sur <strong>Menu (≡)</strong> → <em>Utiliser les commandes de jeu</em>. <strong>LB+RB</strong> : aide.</span>
             <button id="btn-xbox-hint-close" class="btn-mini" type="button">OK</button>
           </div>
+
+          <div id="online-hud" class="online-hud hidden" aria-live="polite">
+            <span id="online-hud-info">🌐 En ligne</span>
+            <button class="emote-btn" data-emote="bien_joue" type="button" title="Bien joué !">👏</button>
+            <button class="emote-btn" data-emote="carreau" type="button" title="Carreau !">💥</button>
+            <button class="emote-btn" data-emote="joli_point" type="button" title="Joli point !">🎯</button>
+            <button class="emote-btn" data-emote="aie" type="button" title="Aïe !">😅</button>
+            <button id="btn-online-rematch" class="emote-btn hidden" type="button">🔄 Revanche</button>
+            <button id="btn-online-leave-hud" class="emote-btn" type="button" title="Quitter le match en ligne">✕</button>
+          </div>
+          <div id="online-toast" class="online-toast hidden" role="status"></div>
         </div>
       </div>
 
@@ -116,8 +129,135 @@
     </div>
   </div>
 
+  <!-- Modale Multijoueur en ligne (WebSocket) -->
+  <div class="modal-backdrop hidden" id="online-modal" role="dialog" aria-modal="true">
+    <div class="modal-card online-card">
+      <div class="modal-header">
+        <h3>🌐 Multijoueur en ligne — Neo Pétanque HD</h3>
+        <button id="btn-online-close" class="btn-icon" type="button" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="online-status-row">
+        <div>
+          <span class="online-dot" id="online-dot"></span>
+          <strong id="online-conn-text">Déconnecté</strong>
+          <span id="online-ping-text" style="color:var(--muted);margin-left:8px;"></span>
+        </div>
+        <div class="online-row">
+          <label style="font-size:12px;color:var(--muted);">Pseudo :</label>
+          <input id="online-name" class="online-input" type="text" maxlength="12" placeholder="FANNY" style="max-width:140px;padding:4px 8px;" />
+        </div>
+      </div>
+
+      <div id="online-error" class="online-error hidden"></div>
+
+      <!-- Vue Accueil Lobby -->
+      <div id="online-view-home">
+        <div class="online-grid">
+          <div class="online-box">
+            <h4>⚡ Matchmaking Rapide</h4>
+            <p style="margin:0;font-size:12px;color:var(--muted);">Trouve automatiquement un adversaire disponible et lance la partie instantanément.</p>
+            <div class="online-row" style="margin-top:auto;">
+              <button id="btn-quick-match" class="online-btn primary" type="button" style="width:100%;">⚡ Trouver un adversaire</button>
+              <button id="btn-cancel-queue" class="online-btn danger hidden" type="button" style="width:100%;">⏳ Recherche en cours… (Annuler)</button>
+            </div>
+          </div>
+
+          <div class="online-box">
+            <h4>🏠 Créer un salon</h4>
+            <p style="margin:0;font-size:12px;color:var(--muted);">Invite un ami avec un code à 4 lettres ou un lien direct, sur les 5 terrains ou les 115 pays World Tour.</p>
+            <div class="online-row" style="margin-top:auto;">
+              <button id="btn-create-private" class="online-btn primary" type="button" style="flex:1;">🔒 Salon privé</button>
+              <button id="btn-create-public" class="online-btn" type="button" style="flex:1;">🌍 Salon public</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="online-box" style="margin-bottom:12px;">
+          <h4>🔑 Rejoindre un salon</h4>
+          <div class="online-row">
+            <input id="online-join-code" class="online-input" type="text" maxlength="6" placeholder="Code salon (ex: ABCD)" style="text-transform:uppercase;letter-spacing:0.12em;max-width:210px;" />
+            <button id="btn-join-room" class="online-btn primary" type="button">Rejoindre</button>
+            <button id="btn-refresh-rooms" class="online-btn" type="button">🔄 Salons publics</button>
+          </div>
+          <div id="online-rooms-list" class="online-rooms-list"></div>
+        </div>
+      </div>
+
+      <!-- Vue Salle d'attente du Salon -->
+      <div id="online-view-room" class="hidden">
+        <div class="online-box" style="margin-bottom:12px;">
+          <div class="online-row" style="justify-content:space-between;">
+            <div class="online-row">
+              <span style="color:var(--muted);font-size:12px;">CODE SALON :</span>
+              <span id="room-code-display" class="online-code-big">----</span>
+            </div>
+            <div class="online-row">
+              <button id="btn-copy-invite" class="online-btn" type="button">📋 Copier lien d'invitation</button>
+              <button id="btn-leave-room" class="online-btn danger" type="button">Quitter</button>
+            </div>
+          </div>
+
+          <div class="online-players">
+            <div class="online-player-card blue">
+              <span style="font-size:11px;color:#7dd3fc;">ÉQUIPE BLEUE (HÔTE)</span>
+              <strong id="room-p0">---</strong>
+            </div>
+            <div class="online-player-card red">
+              <span style="font-size:11px;color:#fca5a5;">ÉQUIPE ROUGE (INVITÉ)</span>
+              <strong id="room-p1">En attente…</strong>
+            </div>
+          </div>
+
+          <div class="online-grid" style="margin-bottom:0;">
+            <div>
+              <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Terrain / Pays World Tour</label>
+              <select id="room-terrain" class="online-select" style="width:100%;"></select>
+            </div>
+            <div class="online-row">
+              <div style="flex:1;">
+                <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Formation</label>
+                <select id="room-formation" class="online-select" style="width:100%;">
+                  <option value="0">Tête-à-tête (3 boules)</option>
+                  <option value="1">Doublette (2×3 boules)</option>
+                  <option value="2">Triplette (3×2 boules)</option>
+                </select>
+              </div>
+              <div style="width:100px;">
+                <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Score</label>
+                <select id="room-cible" class="online-select" style="width:100%;">
+                  <option value="13">13 pts</option>
+                  <option value="11">11 pts</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="online-row" style="justify-content:flex-end;margin-top:6px;">
+            <span id="room-wait-hint" style="font-size:12px;color:var(--muted);margin-right:auto;">Partage le code ou le lien à ton adversaire.</span>
+            <button id="btn-start-match" class="online-btn primary" type="button" disabled>🚀 Lancer la partie</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configuration serveur WebSocket -->
+      <details style="font-size:12px;color:var(--muted);">
+        <summary style="cursor:pointer;color:#93c5fd;">⚙ Serveur WebSocket (Cloudflare Worker / local)</summary>
+        <div class="online-row" style="margin-top:8px;">
+          <input id="online-ws-url" class="online-input" type="text" placeholder="wss://neopetanque-online.<compte>.workers.dev/ws" />
+          <button id="btn-ws-save" class="online-btn" type="button">Connecter</button>
+        </div>
+        <p style="margin:6px 0 0;font-size:11px;line-height:1.45;">
+          En local : <code>python3 server/dev_ws_server.py</code> (détecté automatiquement sur <code>ws://localhost:8787/ws</code>).
+          En ligne sur GitHub Pages : déploie <code>server/cloudflare</code> via <code>npx wrangler deploy</code> puis renseigne son URL <code>wss://…/ws</code>.
+        </p>
+      </details>
+    </div>
+  </div>
+
   <video id="keep-awake" src="assets/keepawake.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:0.01;pointer-events:none;bottom:0;right:0;"></video>
-  <script src="core/neopetanque.js?v=32"></script>
-  <script src="app.js?v=32"></script>
+  <script src="core/neopetanque.js?v=34"></script>
+  <script src="app.js?v=34"></script>
+  <script src="online.js?v=34"></script>
 </body>
 </html>

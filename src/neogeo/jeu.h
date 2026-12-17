@@ -54,6 +54,10 @@ typedef struct {
     u8 coups_max;       /* 0 : illimité ; sinon arrête la démo après ce nombre de coups */
     u8 wt_pays;         /* 0 : hors World Tour ; 1..115 : pays World Tour (indice wt_pays - 1) */
     u8 wt_adv_mode;     /* 0 : joueuse (F), 1 : joueur (H), 2 : duo mixte (F+H, doublette) */
+    u8 en_ligne;        /* 1 : match multijoueur en ligne (WebSocket) */
+    u8 mon_equipe;      /* 0 : équipe Bleue (hôte), 1 : équipe Rouge (invité) */
+    char nom_j1[16];    /* pseudo équipe 0 en ligne (ASCII majuscules) */
+    char nom_j2[16];    /* pseudo équipe 1 en ligne (ASCII majuscules) */
 } OptionsJeu;
 
 void jeu_demarrer(const OptionsJeu *o);

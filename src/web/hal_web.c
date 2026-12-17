@@ -13,6 +13,7 @@
 #include "son.h"
 #include "horloge.h"
 #include "prefs.h"
+#include "net.h"
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
@@ -155,6 +156,28 @@ EM_JS(int, js_backup_load, (const char *cle_ptr, uint8_t *dst, int len), {
         return 0;
     }
 });
+EM_JS(void, js_net_open_lobby, (void), {
+    if (window.__neoNetOpenLobby) window.__neoNetOpenLobby();
+});
+
+EM_JS(void, js_net_send_aim, (int vx, int vy, int lancer, int effet, int in_jauge), {
+    if (window.__neoNetSendAim) window.__neoNetSendAim(vx, vy, lancer, effet, in_jauge);
+});
+
+EM_JS(void, js_net_send_shot, (int seq, int vx, int vy, int wx, int wy,
+                               int lancer, int effet, int jauge, int puissance, int ecart, unsigned int alea), {
+    if (window.__neoNetSendShot) {
+        window.__neoNetSendShot(seq, vx, vy, wx, wy, lancer, effet, jauge, puissance, ecart, alea >>> 0);
+    }
+});
+
+EM_JS(void, js_net_notify_turn, (int seq, int equipe, int lance_but, int score0, int score1, int num_mene), {
+    if (window.__neoNetNotifyTurn) window.__neoNetNotifyTurn(seq, equipe, lance_but, score0, score1, num_mene);
+});
+
+EM_JS(void, js_net_notify_end, (int gagnant, int score0, int score1), {
+    if (window.__neoNetNotifyEnd) window.__neoNetNotifyEnd(gagnant, score0, score1);
+});
 #else
 static void js_son_jouer(int cmd) { (void)cmd; }
 static void js_wt_set(int pays, int adv_mode, int adv_arch) { (void)pays; (void)adv_mode; (void)adv_arch; }
@@ -163,6 +186,21 @@ static void js_present_frame(void) {}
 static int  js_wait_vblank(void) { return 0; }
 static void js_backup_save(const char *cle, const uint8_t *data, int len) { (void)cle; (void)data; (void)len; }
 static int  js_backup_load(const char *cle, uint8_t *dst, int len) { (void)cle; (void)dst; (void)len; return 0; }
+static void js_net_open_lobby(void) {}
+static void js_net_send_aim(int vx, int vy, int lancer, int effet, int in_jauge) {
+    (void)vx; (void)vy; (void)lancer; (void)effet; (void)in_jauge;
+}
+static void js_net_send_shot(int seq, int vx, int vy, int wx, int wy,
+                             int lancer, int effet, int jauge, int puissance, int ecart, unsigned int alea) {
+    (void)seq; (void)vx; (void)vy; (void)wx; (void)wy; (void)lancer; (void)effet;
+    (void)jauge; (void)puissance; (void)ecart; (void)alea;
+}
+static void js_net_notify_turn(int seq, int equipe, int lance_but, int score0, int score1, int num_mene) {
+    (void)seq; (void)equipe; (void)lance_but; (void)score0; (void)score1; (void)num_mene;
+}
+static void js_net_notify_end(int gagnant, int score0, int score1) {
+    (void)gagnant; (void)score0; (void)score1;
+}
 #endif
 
 void web_backup_load(const char *cle, void *dst, unsigned int taille)
@@ -458,6 +496,176 @@ void attendre_image(void)
         maj_entrees();
     }
     video_fondu_pas();
+}
+
+/* ---------------------------------------------------------------- pont multijoueur en ligne */
+
+typedef struct {
+    int used;
+    int seq;
+    int vx, vy, wx, wy;
+    int lancer, effet, jauge, puissance, ecart;
+    uint32_t alea;
+} NetShotSlot;
+
+#define NET_SHOT_QUEUE_SIZE 16
+static NetShotSlot net_shots[NET_SHOT_QUEUE_SIZE];
+static OptionsJeu net_pending_opt;
+static int net_pending = 0;
+static int net_abort = 0;
+static int net_aim_dirty = 0;
+static int net_aim_vx = 0, net_aim_vy = 0, net_aim_lancer = 0, net_aim_effet = 0, net_aim_jauge = 0;
+static char net_name_buf[32]; /* [0..15] = J1, [16..31] = J2 */
+
+int web_net_match_pending(void) { return net_pending; }
+
+int web_net_consume_match(OptionsJeu *o)
+{
+    if (!net_pending) return 0;
+    *o = net_pending_opt;
+    net_pending = 0;
+    net_abort = 0;
+    net_aim_dirty = 0;
+    memset(net_shots, 0, sizeof(net_shots));
+    return 1;
+}
+
+int web_net_abort_requested(void) { return net_abort; }
+void web_net_clear_abort(void) { net_abort = 0; }
+void web_net_open_lobby(void) { js_net_open_lobby(); }
+
+void web_net_send_aim(int vx, int vy, int lancer, int effet, int in_jauge)
+{
+    js_net_send_aim(vx, vy, lancer, effet, in_jauge);
+}
+
+int web_net_poll_aim(int *vx, int *vy, int *lancer, int *effet, int *in_jauge)
+{
+    if (!net_aim_dirty) return 0;
+    *vx = net_aim_vx;
+    *vy = net_aim_vy;
+    *lancer = net_aim_lancer;
+    *effet = net_aim_effet;
+    *in_jauge = net_aim_jauge;
+    net_aim_dirty = 0;
+    return 1;
+}
+
+void web_net_send_shot(int seq, int vx, int vy, int wx, int wy,
+                       int lancer, int effet, int jauge, int puissance, int ecart, uint32_t alea)
+{
+    js_net_send_shot(seq, vx, vy, wx, wy, lancer, effet, jauge, puissance, ecart, (unsigned int)alea);
+}
+
+int web_net_take_shot(int seq, int *vx, int *vy, int *wx, int *wy,
+                      int *lancer, int *effet, int *jauge, int *puissance, int *ecart, uint32_t *alea)
+{
+    int i;
+    for (i = 0; i < NET_SHOT_QUEUE_SIZE; i++) {
+        if (net_shots[i].used && net_shots[i].seq == seq) {
+            *vx = net_shots[i].vx;
+            *vy = net_shots[i].vy;
+            *wx = net_shots[i].wx;
+            *wy = net_shots[i].wy;
+            *lancer = net_shots[i].lancer;
+            *effet = net_shots[i].effet;
+            *jauge = net_shots[i].jauge;
+            *puissance = net_shots[i].puissance;
+            *ecart = net_shots[i].ecart;
+            *alea = net_shots[i].alea;
+            net_shots[i].used = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void web_net_notify_turn(int seq, int equipe, int lance_but, int score0, int score1, int num_mene)
+{
+    js_net_notify_turn(seq, equipe, lance_but, score0, score1, num_mene);
+}
+
+void web_net_notify_end(int gagnant, int score0, int score1)
+{
+    js_net_notify_end(gagnant, score0, score1);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void *web_online_get_name_buf(void)
+{
+    return (void *)net_name_buf;
+}
+
+EMSCRIPTEN_KEEPALIVE
+void web_online_launch(unsigned int graine, int terrain, int formation, int distribution,
+                       int cible, int mon_equipe, int wt_pays, int wt_adv_mode)
+{
+    memset(&net_pending_opt, 0, sizeof(net_pending_opt));
+    net_pending_opt.mode = MODE_2J;
+    net_pending_opt.formation = (u8)(formation % 3);
+    net_pending_opt.terrain = (u8)(terrain % 5);
+    net_pending_opt.niveau = 1;
+    net_pending_opt.graine = graine ? (uint32_t)graine : 1u;
+    net_pending_opt.distribution = (u8)(distribution & 3);
+    net_pending_opt.cible = (u8)(cible == 11 ? 11 : 13);
+    net_pending_opt.jauge = 120;
+    net_pending_opt.sans_chrono = 0;
+    net_pending_opt.wt_pays = (u8)(wt_pays >= 0 && wt_pays <= 115 ? wt_pays : 0);
+    net_pending_opt.wt_adv_mode = (u8)(wt_adv_mode % 3);
+    net_pending_opt.en_ligne = 1;
+    net_pending_opt.mon_equipe = (u8)(mon_equipe ? 1 : 0);
+    memcpy(net_pending_opt.nom_j1, net_name_buf, 15);
+    net_pending_opt.nom_j1[15] = 0;
+    memcpy(net_pending_opt.nom_j2, net_name_buf + 16, 15);
+    net_pending_opt.nom_j2[15] = 0;
+    if (!net_pending_opt.nom_j1[0]) strcpy(net_pending_opt.nom_j1, "BLEU");
+    if (!net_pending_opt.nom_j2[0]) strcpy(net_pending_opt.nom_j2, "ROUGE");
+    memset(net_shots, 0, sizeof(net_shots));
+    net_aim_dirty = 0;
+    net_abort = 0;
+    net_pending = 1;
+}
+
+EMSCRIPTEN_KEEPALIVE
+void web_online_push_aim(int vx, int vy, int lancer, int effet, int in_jauge)
+{
+    net_aim_vx = vx;
+    net_aim_vy = vy;
+    net_aim_lancer = lancer;
+    net_aim_effet = effet;
+    net_aim_jauge = in_jauge;
+    net_aim_dirty = 1;
+}
+
+EMSCRIPTEN_KEEPALIVE
+void web_online_push_shot(int seq, int vx, int vy, int wx, int wy,
+                          int lancer, int effet, int jauge, int puissance, int ecart, unsigned int alea)
+{
+    int i, slot = -1;
+    for (i = 0; i < NET_SHOT_QUEUE_SIZE; i++) {
+        if (net_shots[i].used && net_shots[i].seq == seq) { slot = i; break; }
+        if (!net_shots[i].used && slot < 0) slot = i;
+    }
+    if (slot < 0) slot = seq & (NET_SHOT_QUEUE_SIZE - 1);
+    net_shots[slot].used = 1;
+    net_shots[slot].seq = seq;
+    net_shots[slot].vx = vx;
+    net_shots[slot].vy = vy;
+    net_shots[slot].wx = wx;
+    net_shots[slot].wy = wy;
+    net_shots[slot].lancer = lancer;
+    net_shots[slot].effet = effet;
+    net_shots[slot].jauge = jauge;
+    net_shots[slot].puissance = puissance;
+    net_shots[slot].ecart = ecart;
+    net_shots[slot].alea = (uint32_t)alea;
+}
+
+EMSCRIPTEN_KEEPALIVE
+void web_online_abort(void)
+{
+    net_abort = 1;
+    net_pending = 0;
 }
 
 /* ---------------------------------------------------------------- exports WASM */

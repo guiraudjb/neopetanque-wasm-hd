@@ -10,6 +10,7 @@
 #include "classement.h"
 #include "prefs.h"
 #include "menu.h"
+#include "net.h"
 
 #define HW_MENU_SPR HW_MONDE
 
@@ -563,7 +564,23 @@ int menu_partie_libre(OptionsJeu *opt, u8 arcade, u8 mvs_2j, u8 manette_j2, uint
 
 /* ---------------------------------------------------------------- Menu Principal AES */
 
+#ifdef WEB_WASM
+#define NB_ITEMS_PRINCIPAL 8
+#define Y0_PRINCIPAL 6
+
+static const char *const ITEMS_PRINCIPAL[NB_ITEMS_PRINCIPAL] = {
+    "MODE HISTOIRE",
+    "WORLD TOUR (115 PAYS)",
+    "MULTI EN LIGNE",
+    "PARTIE LIBRE",
+    "EPREUVES BONUS",
+    "CLASSEMENT ET JOUEURS",
+    "COMMENT JOUER",
+    "OPTIONS"
+};
+#else
 #define NB_ITEMS_PRINCIPAL 7
+#define Y0_PRINCIPAL 7
 
 static const char *const ITEMS_PRINCIPAL[NB_ITEMS_PRINCIPAL] = {
     "MODE HISTOIRE",
@@ -574,6 +591,7 @@ static const char *const ITEMS_PRINCIPAL[NB_ITEMS_PRINCIPAL] = {
     "COMMENT JOUER",
     "OPTIONS"
 };
+#endif
 
 static void principal_dessiner(u8 ligne)
 {
@@ -581,6 +599,9 @@ static void principal_dessiner(u8 ligne)
     static const char *const AIDES[NB_ITEMS_PRINCIPAL] = {
         "5 ADVERSAIRES, EPREUVES BONUS, TOP 10",
         "115 PAYS, 230 JOUEURS H/F, HYMNES HD",
+#ifdef WEB_WASM
+        "SALONS PRIVES, MATCHMAKING ET REVANCHE",
+#endif
         "1J VS CPU OU 2J : TERRAIN ET REGLES",
         "PRECISION, SOUCHE, OEUF : 5 BOULES",
         "MEILLEURS SCORES ET FICHES DES JOUEURS",
@@ -592,7 +613,7 @@ static void principal_dessiner(u8 ligne)
     ihm_effacer();
     ihm_centre(3, PAL_JAUNE, "=== MENU PRINCIPAL ===");
     for (i = 0; i < NB_ITEMS_PRINCIPAL; i++) {
-        u8 y = (u8)(7 + i * 2);
+        u8 y = (u8)(Y0_PRINCIPAL + i * 2);
         u8 pal = i == ligne ? PAL_JAUNE : PAL_BLANC;
         ihm_centre(y, pal, ITEMS[i]);
     }
@@ -608,7 +629,7 @@ static void curseur_boule(u8 ligne, u32 t)
     static const s8 BALANCE[8] = { 0, 1, 2, 1, 0, -1, -2, -1 };
     const char *txt = ITEMS_PRINCIPAL[ligne];
     u8 n = 0;
-    s16 x, y = (s16)((7 + ligne * 2 - 2) * 8 - 4);      /* rangée de texte r : écran (r - 2) x 8 */
+    s16 x, y = (s16)((Y0_PRINCIPAL + ligne * 2 - 2) * 8 - 4);      /* rangée de texte r : écran (r - 2) x 8 */
     while (txt[n]) n++;
     x = (s16)(((40 - n) / 2) * 8 - 20 + BALANCE[(t / 4) & 7]);
     if (y_aff < 0) y_aff = y;
@@ -631,6 +652,10 @@ MenuAction menu_principal_aes(OptionsJeu *opt, uint32_t *graine_out)
         u8 c = lire_front(0);
         u8 st = bios_statchange;
         t++;
+        if (web_net_match_pending()) {
+            vider_ecran_menu();
+            return MENU_EN_LIGNE;
+        }
         if (c & CNT_B) {
             son_jouer(SND_BIP);
             vider_ecran_menu();
@@ -642,6 +667,48 @@ MenuAction menu_principal_aes(OptionsJeu *opt, uint32_t *graine_out)
             son_jouer(SND_VALIDE);
             video_masquer(HW_HUD, HW_HUD + 2);          /* la boule-curseur ne suit pas dans les sous-menus */
             if (graine_out) *graine_out = t * 2654435761u + 1;
+#ifdef WEB_WASM
+            switch (ligne) {
+            case 0:
+                opt->mode = MODE_HISTOIRE;
+                opt->wt_pays = 0;
+                vider_ecran_menu();
+                return MENU_HISTOIRE;
+            case 1:
+                vider_ecran_menu();
+                return MENU_WORLD_TOUR;
+            case 2:
+                web_net_open_lobby();
+                break;
+            case 3:
+                opt->wt_pays = 0;
+                if (menu_partie_libre(opt, 0, 0, 0, graine_out)) return MENU_PARTIE_LIBRE;
+                scene_decor(opt->terrain);
+                principal_dessiner(ligne);
+                break;
+            case 4:
+                opt->wt_pays = 0;
+                if (menu_epreuves(opt, 0, 0, graine_out)) return MENU_EPREUVE_BONUS;
+                scene_decor(opt->terrain);
+                principal_dessiner(ligne);
+                break;
+            case 5:
+                menu_classement_joueurs();
+                scene_decor(opt->terrain);
+                principal_dessiner(ligne);
+                break;
+            case 6:
+                aide_jouer(1, 1);
+                scene_decor(opt->terrain);
+                principal_dessiner(ligne);
+                break;
+            case 7:
+                menu_options();
+                scene_decor(opt->terrain);
+                principal_dessiner(ligne);
+                break;
+            }
+#else
             switch (ligne) {
             case 0:
                 opt->mode = MODE_HISTOIRE;
@@ -679,6 +746,7 @@ MenuAction menu_principal_aes(OptionsJeu *opt, uint32_t *graine_out)
                 principal_dessiner(ligne);
                 break;
             }
+#endif
         }
         curseur_boule(ligne, t);
         attendre_image();
