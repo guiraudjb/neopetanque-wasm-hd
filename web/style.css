@@ -287,15 +287,17 @@ html, body {
 }
 .arcade-root.touch-enabled .touch-layer { display: flex; }
 
-.touch-top-row { display: flex; justify-content: center; }
+/* en haut à droite : en paysage sur téléphone, dans la bande noire au-dessus de A/B, loin du score */
+.touch-top-row { display: flex; justify-content: flex-end; }
 .touch-pill {
   pointer-events: auto;
   background: rgba(15, 23, 42, 0.72);
   color: #fde68a;
   border: 1px solid rgba(245, 195, 82, 0.5);
   border-radius: 999px;
-  padding: 7px 18px;
+  padding: 6px 12px;
   font-size: 12px;
+  white-space: nowrap;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
