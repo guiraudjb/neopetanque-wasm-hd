@@ -107,6 +107,7 @@
     inMatch: false,
     matchEnded: false,
     pendingInvite: inviteRoomParam,
+    pendingQuickMatch: false,
     pendingStartMsg: null,
     wtCountries: [],
     toastTimer: null,
@@ -239,6 +240,7 @@
     viewRoom.classList.toggle('hidden', !inRoom);
     btnQuick.classList.toggle('hidden', net.inQueue);
     btnCancelQ.classList.toggle('hidden', !net.inQueue);
+    if (!net.inQueue && !net.pendingQuickMatch) btnQuick.textContent = '⚡ Trouver un adversaire';
     if (!inRoom) return;
 
     const r = net.room;
@@ -433,6 +435,9 @@
         const code = net.pendingInvite;
         net.pendingInvite = '';
         wsSend({ type: 'join_room', code, name: getMyName() });
+      } else if (net.pendingQuickMatch) {
+        net.pendingQuickMatch = false;
+        wsSend({ type: 'quick_match', name: getMyName(), config: { terrain: Math.floor(Math.random() * 5), cible: 13 } });
       }
     };
 
@@ -568,11 +573,24 @@
   });
 
   btnQuick.addEventListener('click', () => {
-    if (!net.connected) { connectWS(); return; }
     showError('');
+    if (!net.connected) {
+      net.pendingQuickMatch = true;
+      btnQuick.textContent = '⏳ Connexion au serveur…';
+      connectWS();
+      return;
+    }
+    net.inQueue = true;
+    syncRoomUI();
     wsSend({ type: 'quick_match', name: getMyName(), config: { terrain: Math.floor(Math.random() * 5), cible: 13 } });
   });
-  btnCancelQ.addEventListener('click', () => wsSend({ type: 'cancel_queue' }));
+  btnCancelQ.addEventListener('click', () => {
+    net.pendingQuickMatch = false;
+    net.inQueue = false;
+    btnQuick.textContent = '⚡ Trouver un adversaire';
+    syncRoomUI();
+    wsSend({ type: 'cancel_queue' });
+  });
 
   btnCreatePriv.addEventListener('click', () => {
     if (!net.connected) { connectWS(); return; }

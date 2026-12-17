@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
   <title>Neo Pétanque HD — 1080p 60 FPS</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=36" />
 </head>
 <body>
   <div id="arcade-stage" class="arcade-root">
@@ -91,9 +91,8 @@
         </div>
       </div>
     </main>
-  </div>
 
-  <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
         <h3>Commandes — Neo Pétanque HD 1080p</h3>
@@ -254,10 +253,11 @@
       </details>
     </div>
   </div>
+  </div> <!-- /#arcade-stage -->
 
   <video id="keep-awake" src="assets/keepawake.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:0.01;pointer-events:none;bottom:0;right:0;"></video>
-  <script src="core/neopetanque.js?v=34"></script>
-  <script src="app.js?v=34"></script>
-  <script src="online.js?v=35"></script>
+  <script src="core/neopetanque.js?v=36"></script>
+  <script src="app.js?v=36"></script>
+  <script src="online.js?v=36"></script>
 </body>
 </html>

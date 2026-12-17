@@ -926,7 +926,7 @@
     }
     if ((isSmartTV || gamepadsConnected > 0) && !arcadeRoot.classList.contains('touch-enabled') && helpModal.classList.contains('hidden')) {
       hudHideTimer = setTimeout(() => {
-        if (running && helpModal.classList.contains('hidden') && !arcadeRoot.classList.contains('touch-enabled')) {
+        if (running && helpModal.classList.contains('hidden') && !window.__neoOnlineModalOpen && !arcadeRoot.classList.contains('touch-enabled')) {
           arcadeRoot.classList.add('hud-hidden');
         }
       }, 4500);

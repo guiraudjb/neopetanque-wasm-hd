@@ -358,16 +358,19 @@ html, body {
 .abtn-d { background: rgba(37, 99, 235, 0.82); }
 .abtn.pressed { transform: scale(0.92); filter: brightness(1.25); }
 
-/* Modale d'aide */
+/* Modale d'aide & en ligne */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(0, 0, 0, 0.76);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 50;
-  padding: 16px;
+  z-index: 200;
+  padding: 12px;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 .modal-card {
   background: #11192a;
@@ -376,6 +379,17 @@ html, body {
   padding: 18px 22px;
   max-width: 660px;
   width: 100%;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.modal-card button,
+.modal-card input,
+.modal-card select,
+.btn-icon,
+.online-hud button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(245, 195, 82, 0.28);
 }
 .modal-header {
   display: flex;
@@ -566,7 +580,7 @@ html, body {
   position: absolute;
   top: 10px;
   right: 10px;
-  z-index: 15;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -609,6 +623,37 @@ html, body {
   transition: opacity 0.25s ease;
 }
 .online-toast.hidden { opacity: 0; pointer-events: none; }
+
+/* Adaptation mobile portrait & paysage pour la modale en ligne */
+@media (max-width: 720px), (max-height: 520px) {
+  .modal-backdrop {
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .online-card {
+    padding: 12px 14px;
+    max-height: calc(100dvh - 16px);
+    margin: auto 0;
+  }
+  .online-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .online-box {
+    padding: 10px;
+    gap: 6px;
+  }
+  .online-btn {
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .online-status-row {
+    padding: 6px 10px;
+    margin-bottom: 8px;
+  }
+}
 
 
 @media (max-width: 680px) {
