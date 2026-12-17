@@ -7,8 +7,8 @@
 (() => {
   'use strict';
 
-  // Remplacer cette constante après `npx wrangler deploy` dans server/cloudflare/
-  const DEFAULT_PROD_WS_URL = '';
+  // Worker Cloudflare déployé depuis server/cloudflare/
+  const DEFAULT_PROD_WS_URL = 'wss://neopetanque-online.guiraudjb.workers.dev/ws';
 
   const EMOTE_LABELS = {
     bien_joue:  '👏 Bien joué !',
