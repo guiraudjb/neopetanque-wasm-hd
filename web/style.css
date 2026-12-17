@@ -726,7 +726,13 @@ html, body {
   background: rgba(245, 195, 82, 0.18);
   box-shadow: 0 0 0 1px rgba(245, 195, 82, 0.4);
 }
-.picker-item canvas {
+.picker-item .pi-av {
+  display: block;
+  flex: none;
+  background-color: #1e3a5f;
+  background-repeat: no-repeat;
+}
+.picker-item canvas, .picker-item .pi-av {
   width: 56px;
   height: 56px;
   border-radius: 9px;

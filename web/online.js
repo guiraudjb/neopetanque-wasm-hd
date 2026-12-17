@@ -219,6 +219,10 @@
     return entry;
   }
 
+  // version = nombre de personnages générés : la planche change quand de nouveaux sprites arrivent
+  let VIGNETTES_URL = 'assets/wt/vignettes.webp';
+  const VIG_TAILLE = 96, VIG_COLS = 16;
+
   function drawPlayerAvatar(canvas, profile) {
     if (!canvas || !profile) return;
     const ctx = canvas.getContext('2d');
@@ -243,15 +247,22 @@
       g.addColorStop(1, '#12213c');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
-      if (profile.isSheet) {
+      if (useSheet) {
         ctx.drawImage(img, 0, 0, 240, 240, 0, 0, W, H);
+      } else if (profile.vigIdx >= 0) {
+        const i = profile.vigIdx;
+        ctx.drawImage(img, (i % VIG_COLS) * VIG_TAILLE, Math.floor(i / VIG_COLS) * VIG_TAILLE,
+                      VIG_TAILLE, VIG_TAILLE, 0, 0, W, H);
       } else {
         ctx.drawImage(img, 0, 0, W, H);
       }
     };
     drawPlaceholder();
-    if (!profile.photoUrl) return;
-    const entry = loadAvatarImg(profile.photoUrl);
+    // grande fiche (> 2 x vignette) : portrait HD de la planche d'animation, une seule à la fois
+    const useSheet = !!profile.sheetUrl && W > VIG_TAILLE * 1.5;
+    const url = useSheet ? profile.sheetUrl : profile.photoUrl;
+    if (!url) return;
+    const entry = loadAvatarImg(url);
     if (entry.ready) renderLoaded(entry.img);
     else entry.promise.then((e) => { if (e.ready) renderLoaded(e.img); });
   }
@@ -419,6 +430,8 @@
   // Construit les profils World Tour prêts (avec spritesheet généré dans assets/wt/persos/)
   function buildWtProfiles(countries) {
     const out = [];
+    const nbPlanches = countries.reduce((n, c) => n + ((c.ps || 0) & 1) + (((c.ps || 0) >> 1) & 1), 0);
+    VIGNETTES_URL = `assets/wt/vignettes.webp?v=${nbPlanches}`;
     for (const c of countries) {
       const ps = c.ps || 0;
       const num = String(c.id + 1).padStart(3, '0');
@@ -461,8 +474,11 @@
           sol: c.sol,
           bio: `Représentant${it.sex === 0 ? 'e' : ''} de ${c.n} (World Tour), spécialiste sur ${(SOL_NAMES[c.sol] || 'terre').toLowerCase()}.`,
           stats: [pt, tr, prec, eff, calm],
-          photoUrl: hasSheet ? `assets/wt/persos/${num}_${c.s}_${it.sexTag}.webp` : CANON_PLAYERS[arch % 6].photoUrl,
-          isSheet: hasSheet,
+          // vignette : planche commune (tools/gen_vignettes_wt.py) ; portrait HD : planche d'animation
+          photoUrl: hasSheet ? VIGNETTES_URL : CANON_PLAYERS[arch % 6].photoUrl,
+          vigIdx: hasSheet ? wtId - 1 : -1,
+          sheetUrl: hasSheet ? `assets/wt/persos/${num}_${c.s}_${it.sexTag}.webp` : '',
+          isSheet: false,
           fallbackCanon: baseCanon,
         });
       }
@@ -636,10 +652,18 @@
         btn.type = 'button';
         const isSel = cur.canon === p.canon && cur.wt === p.wt;
         btn.className = 'picker-item' + (isSel ? ' selected' : '') + (locked ? ' locked' : '');
-        const cv = document.createElement('canvas');
-        cv.width = 96;
-        cv.height = 96;
-        drawPlayerAvatar(cv, p);
+        // vignette en image de fond (planche commune) : pas de canevas à dessiner pour ~240 joueurs
+        const cv = document.createElement('span');
+        cv.className = 'pi-av';
+        if (p.vigIdx >= 0) {
+          const k = 56 / VIG_TAILLE;
+          cv.style.backgroundImage = `url(${VIGNETTES_URL})`;
+          cv.style.backgroundSize = `${VIG_COLS * 56}px auto`;
+          cv.style.backgroundPosition = `${-(p.vigIdx % VIG_COLS) * VIG_TAILLE * k}px ${-Math.floor(p.vigIdx / VIG_COLS) * VIG_TAILLE * k}px`;
+        } else if (p.photoUrl) {
+          cv.style.backgroundImage = `url(${p.photoUrl})`;
+          cv.style.backgroundSize = 'cover';
+        }
         const nm = document.createElement('span');
         nm.className = 'pi-name';
         nm.textContent = p.name;
