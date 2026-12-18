@@ -8,6 +8,9 @@
 
 /* terrain : 0 village, 1 parc, 2 plage. */
 void ambiance_init(int terrain, u32 graine);
+/* À appeler juste avant ambiance_init : passants et animaux du pays wt_pays (1..115) s'il a sa
+   planche d'ambiance ; 0 ou un pays sans planche : ceux du terrain. Vaut pour un seul ambiance_init. */
+void ambiance_pays(int wt_pays);
 void ambiance_bord_init(void);
 /* Passants et oiseaux du décor (à chaque image). */
 void ambiance_fond(void);

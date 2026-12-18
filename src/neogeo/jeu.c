@@ -561,6 +561,7 @@ void jeu_demarrer(const OptionsJeu *o)
     ihm_effacer();
     scene_vider();
     scene_decor(o->terrain);
+    ambiance_pays(o->wt_pays);
     ambiance_init(o->terrain, J.alea);
     if (o->mode == MODE_BONUS) epreuve_debut();
     else nouvelle_mene();

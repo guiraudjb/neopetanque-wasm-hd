@@ -515,6 +515,44 @@
   let wtAbordsImg = null;
   let wtSheetFImg = null;
   let wtSheetMImg = null;
+  // Ambiance d'un pays (passants, animaux) : planche assets/wt/ambiance/NNN_slug.webp. Le moteur
+  // marque ses sprites génériques d'un tag d'angle 32 + 8 * emplacement + image (ambiance.c).
+  let ambIndex = null;
+  let ambDefs = new Set();
+  const ambState = { pays: -1, ready: false, img: null, tex: -1, t: null };
+  function ambTagged(def, angle) { return angle >= 32 && angle < 88 && ambDefs.has(def); }
+  // [sx, sy, w, h, centré] de la case d'un tag dans la planche du pays
+  function ambCell(angle) {
+    const slot = (angle - 32) >> 3, img = angle & 7, C = ambIndex.case;
+    let row = slot, col = img % 6, key = ambIndex.slots[slot];
+    if (slot === 3 && img === 6) { key = 'oiseau_2'; [row, col] = ambIndex.fixes.oiseau_2; }
+    else if (slot === 6) { key = 'bord_repos'; [row, col] = ambIndex.fixes.bord_repos; }
+    const t = ambState.t[key];
+    if (!t) return null;
+    const centre = slot === 4;
+    return [col * C + ((C - t[0]) >> 1), row * C + (centre ? ((C - t[1]) >> 1) : C - t[1]), t[0], t[1], centre];
+  }
+  // rectangle d'arrivée : la case tient dans la boîte du sprite générique, posée en bas (vol : au centre)
+  function ambDest(cell, dx, dy, dw, dh) {
+    const k = Math.min(dw / cell[2], dh / cell[3]);
+    const ow = cell[2] * k, oh = cell[3] * k;
+    const ox = dx + (dw - ow) / 2;
+    const oy = cell[4] ? dy + (dh - oh) / 2 : dy + dh - oh;
+    return [ox, oy, ow, oh];
+  }
+  function ambCharger(pays) {
+    const e = ambIndex && ambIndex.pays && ambIndex.pays[String(pays)];
+    if (!e) { ambState.pays = -1; ambState.ready = false; return; }
+    if (ambState.pays === pays && (ambState.ready || ambState.loading)) return;
+    ambState.pays = pays; ambState.ready = false; ambState.t = e.t; ambState.loading = true;
+    loadImage(`assets/wt/ambiance/${e.f}?v=${MUSIC_VER}`, 0).then((img) => {
+      ambState.loading = false;
+      if (ambState.pays !== pays) return;
+      ambState.img = img;
+      if (ambState.tex >= 0) glUpdateDynamicTex(ambState.tex, img);
+      ambState.ready = true;
+    }).catch(() => { ambState.loading = false; });
+  }
 
   // Équipes composées (partie libre, en ligne) : 6 emplacements de planches World Tour,
   // emplacement e*3+k (équipe e, membre k). Tag de sprite 128 + 16 * emplacement.
@@ -955,6 +993,8 @@
       wtState.portraitReady = false;
       wtState.sheetFReady = false;
       wtState.sheetMReady = false;
+      ambState.pays = -1;
+      ambState.ready = false;
       return;
     }
     const c = wtManifest.countries[pays];
@@ -977,6 +1017,7 @@
 
     const num = String(pays + 1).padStart(3, '0');
     wtMusicPrepare(pays);
+    ambCharger(pays);
     const decKey = `d_${num}_${c.s}`;
     const abKey = `a_${num}_${c.s}`;
     const decUrl = `assets/wt/decors/${num}_${c.s}.webp?v=${MUSIC_VER}`;
@@ -1609,7 +1650,9 @@
         const miroir = u8[off + 10];
         const angle = u8[off + 11];
         const animFrames = hdAnim[def];
-        const rect = animFrames ? animFrames[angle % animFrames.length] : hdSprites[def];
+        const ambTag = ambTagged(def, angle);
+        const fr = ambTag ? ((angle & 7) % 6) : angle;
+        const rect = animFrames ? animFrames[fr % animFrames.length] : hdSprites[def];
         if (!rect) continue;
 
         const isWide = wideSet.has(def);
@@ -1619,6 +1662,18 @@
         const dw = isWide ? CANVAS_W : (isTileWide ? (((OX + (x + outW) * SCALE_U) | 0) - dx) : (((outW * SCALE_U) + 0.5) | 0));
         const dh = ((outH * SCALE_U) + 0.5) | 0;
         if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
+
+        if (ambTag && ambState.ready && ambState.tex >= 0) {
+          const cell = ambCell(angle);
+          if (cell) {
+            const aw = glTexW[ambState.tex], ah = glTexH[ambState.tex];
+            const r = ambDest(cell, dx, dy, dw, dh);
+            let u0 = cell[0] / aw, u1 = (cell[0] + cell[2]) / aw;
+            if (miroir) { const tmp = u0; u0 = u1; u1 = tmp; }
+            glPushQuad(ambState.tex, r[0], r[1], r[0] + r[2], r[1] + r[3], u0, cell[1] / ah, u1, (cell[1] + cell[3]) / ah);
+            continue;
+          }
+        }
 
         if (glHudFrameIdx >= 0 && angle >= 1 && angle <= 4 && portraitSet.has(def)) {
           const slot = angle - 1;
@@ -1801,7 +1856,9 @@
         const miroir = u8[off + 10];
         const angle = u8[off + 11];
         const animFrames = hdAnim[def];
-        const rect = animFrames ? animFrames[angle % animFrames.length] : hdSprites[def];
+        const ambTag = ambTagged(def, angle);
+        const fr = ambTag ? ((angle & 7) % 6) : angle;
+        const rect = animFrames ? animFrames[fr % animFrames.length] : hdSprites[def];
         if (!rect) continue;
 
         const atlas = hdAtlases[rect[0]];
@@ -1814,6 +1871,21 @@
         const dw = isWide ? CANVAS_W : (isTileWide ? (((OX + (x + outW) * SCALE_U) | 0) - dx) : (((outW * SCALE_U) + 0.5) | 0));
         const dh = ((outH * SCALE_U) + 0.5) | 0;
         if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
+
+        if (ambTag && ambState.ready && ambState.img) {
+          const cell = ambCell(angle);
+          if (cell) {
+            const r = ambDest(cell, dx, dy, dw, dh);
+            if (miroir) {
+              ctx.setTransform(-1, 0, 0, 1, r[0] + r[2], r[1]);
+              ctx.drawImage(ambState.img, cell[0], cell[1], cell[2], cell[3], 0, 0, r[2], r[3]);
+              ctx.setTransform(1, 0, 0, 1, 0, 0);
+            } else {
+              ctx.drawImage(ambState.img, cell[0], cell[1], cell[2], cell[3], r[0], r[1], r[2], r[3]);
+            }
+            continue;
+          }
+        }
 
         if (angle >= 1 && angle <= 4 && portraitSet.has(def)) {
           const fc = buildHudFrameCanvas();
@@ -2464,16 +2536,20 @@
 
       const assetDir = useTvPack ? 'assets/hd-tv' : 'assets/hd';
       setStatus(useTvPack ? 'Chargement pack TV léger…' : 'Chargement WASM & manifeste HD…', 'idle');
-      const [mod, manifestRes, musRes, wtRes] = await Promise.all([
+      const [mod, manifestRes, musRes, wtRes, ambRes] = await Promise.all([
         window.createNeoPetanqueModule(),
         fetch(`${assetDir}/manifest.json?t=${Date.now()}`, { cache: 'no-store' }),
         fetch('assets/musiques.json'),
         fetch(`assets/wt/manifest.json?v=${MUSIC_VER}`).catch(() => null),
+        fetch(`assets/wt/ambiance/index.json?v=${MUSIC_VER}`).catch(() => null),
       ]);
       if (!manifestRes.ok) throw new Error(`${assetDir}/manifest.json introuvable`);
       const manifest = await manifestRes.json();
       if (musRes.ok) musiquesData = await musRes.json();
       if (wtRes && wtRes.ok) wtManifest = await wtRes.json();
+      if (ambRes && ambRes.ok) {
+        try { ambIndex = await ambRes.json(); ambDefs = new Set(ambIndex.defs || []); } catch { ambIndex = null; }
+      }
       if (compoState.active) compoLoadSlots();
 
       Module = mod;
@@ -2532,6 +2608,9 @@
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
         glWtSheetMIdx = glTextures.length;
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        ambState.tex = glTextures.length;
+        glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
+        if (ambState.ready && ambState.img) glUpdateDynamicTex(ambState.tex, ambState.img);
         for (const st of [fannyImg.quiz, fannyImg.tenue]) {
           st.tex = glTextures.length;
           glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
