@@ -734,7 +734,7 @@ static void match_en_ligne(void)
     copier(&q, "  VS  ");
     copier(&q, o.nom_j2);
     *q = 0;
-    if (o.wt_pays >= 1 && o.wt_pays <= 115) {
+    if (o.wt_pays >= 1 && o.wt_pays <= WT_TERRAIN_MAX) {
         web_wt_set((int)(o.wt_pays - 1), 3, (int)(o.compo_perso[1][0] % NB_PERSOS));   /* décor seul */
     } else {
         web_wt_set(-1, 0, 0);

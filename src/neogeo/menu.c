@@ -611,11 +611,14 @@ static void compo_editer(OptionsJeu *opt, u8 manette_j2)
 }
 
 /* Terrain de partie libre : les 5 terrains classiques, puis les pays battus au World Tour
-   (décor HD et musique du pays, sol du pays), dans l'ordre de progression. */
+   (décor HD et musique du pays, sol du pays), dans l'ordre de progression, puis les terrains
+   spéciaux (gens du voyage...) une fois le World Tour fini. */
 static u8 libre_terrain_rang(const OptionsJeu *opt)
 {
     u8 r, n = NB_TERRAINS;
     if (!opt->wt_pays) return (u8)(opt->terrain % NB_TERRAINS);
+    if (opt->wt_pays >= WT_TERRAIN_SPECIAL)
+        return (u8)(NB_TERRAINS + WT_NB_PAYS + opt->wt_pays - WT_TERRAIN_SPECIAL);   /* tout est battu */
     for (r = 0; r < WT_NB_PAYS; r++) {
         u8 pid = world_tour_pays_rang(r);
         if (!world_tour_pays_battu(pid)) continue;
@@ -636,11 +639,16 @@ static void libre_terrain_changer(OptionsJeu *opt, int sens)
 {
     u8 nb = NB_TERRAINS, r, k, cible;
     for (r = 0; r < WT_NB_PAYS; r++) if (world_tour_pays_battu(world_tour_pays_rang(r))) nb++;
+    if (world_tour_speciaux_debloques()) nb += WT_NB_TERRAINS_SPECIAUX;
     cible = (u8)((libre_terrain_rang(opt) + nb + sens) % nb);
     opt->wt_pays = 0;
     opt->wt_adv_mode = 0;
     if (cible < NB_TERRAINS) {
         opt->terrain = cible;
+    } else if (world_tour_speciaux_debloques() && cible >= NB_TERRAINS + WT_NB_PAYS) {
+        u8 t = (u8)(cible - NB_TERRAINS - WT_NB_PAYS);
+        opt->wt_pays = (u8)(WT_TERRAIN_SPECIAL + t);
+        opt->terrain = WT_TERRAINS_SPECIAUX[t].sol;
     } else {
         k = NB_TERRAINS;
         for (r = 0; r < WT_NB_PAYS; r++) {
@@ -706,7 +714,9 @@ static void libre_dessiner(const OptionsJeu *opt, u8 ligne, u8 mvs_2j)
         case 3:
             if (opt->wt_pays) {             /* pays battu : son nom, sur 17 colonnes */
                 char b[18];
-                const char *t = WT_PAYS[opt->wt_pays - 1].nom;
+                const char *t = opt->wt_pays >= WT_TERRAIN_SPECIAL
+                    ? WT_TERRAINS_SPECIAUX[(opt->wt_pays - WT_TERRAIN_SPECIAL) % WT_NB_TERRAINS_SPECIAUX].nom
+                    : WT_PAYS[opt->wt_pays - 1].nom;
                 u8 l = 0;
                 while (t[l] && l < 17) { b[l] = t[l]; l++; }
                 while (l < 17) b[l++] = ' ';

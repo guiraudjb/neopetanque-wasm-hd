@@ -28,6 +28,7 @@ Usage :
 import argparse
 import json
 import os
+import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_JSON = os.path.join(REPO, "assets/world_tour_115.json")
@@ -482,6 +483,12 @@ def main():
     ap.add_argument("--md", action="store_true")
     a = ap.parse_args()
     pays = json.load(open(DATA_JSON, encoding="utf-8"))["countries"]
+    # terrains spéciaux (tools/gen_speciaux.py) : même traitement, numéros 116...
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from gen_speciaux import TERRAINS
+    for t in TERRAINS:
+        pays = pays + [{"num": t["num"], "slug": t["slug"], "nom": t["nom"]}]
+        D[t["slug"]] = t["ambiance"]
     out, manque = [], []
     for c in pays:
         slug = c["slug"]

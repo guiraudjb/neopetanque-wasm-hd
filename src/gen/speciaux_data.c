@@ -7,3 +7,7 @@ const WtSpecial WT_SPECIAUX[WT_NB_SPECIAUX] = {
     { { "COCO", 2, 0, 82, 82 }, "FLORIDE", "FLA" },
     { { "RAY", 1, 3, 96, 76 }, "FLORIDE", "FLA" },
 };
+
+const WtTerrainSpecial WT_TERRAINS_SPECIAUX[WT_NB_TERRAINS_SPECIAUX] = {
+    { "GENS DU VOYAGE", 1 },
+};

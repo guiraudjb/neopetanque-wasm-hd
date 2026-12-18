@@ -5255,6 +5255,52 @@
      "base": "Keep the EXACT same tabby cat from Picture 1, same colors, scale and comic ink style. Show it calmly RESTING (sitting or lying, whatever is natural for this animal) in pure side-profile facing RIGHT. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text."
     }
    }
+  },
+  {
+   "num": 116,
+   "slug": "voyageurs",
+   "nom": "Gens du voyage",
+   "existant": [],
+   "sujets": {
+    "homme": {
+     "ref": "vieux_baguette_1.png",
+     "base": "Replace the man in Picture 1 with a smiling Manouche guitarist man in a flat cap, white shirt, dark waistcoat and trousers, carrying an acoustic gypsy-jazz guitar (from Gens du voyage), mid-stride walking to the RIGHT (one leg forward, one leg back, full body head-to-feet and everything carried fully inside frame). Respectful, friendly, natural everyday look, no caricature. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text.",
+     "wan": "Smooth crisp HD 2D comic cel-shaded walking cycle animation IN PLACE (treadmill walk, stays centered in frame). Pure side-profile view facing RIGHT of a smiling Manouche guitarist man in a flat cap, white shirt, dark waistcoat and trousers, carrying an acoustic gypsy-jazz guitar. Smooth continuous natural alternating walking steps, clothes swaying gently, carried items steady. Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow."
+    },
+    "femme": {
+     "ref": "dame_panier_1.png",
+     "base": "Replace the woman in Picture 1 with a cheerful Traveller woman with long dark hair and gold hoop earrings in a colourful long flowing skirt and blouse, carrying a big festive dish of roast chicken and potatoes (from Gens du voyage), mid-stride walking to the RIGHT (one leg forward, one leg back, full body head-to-feet and everything carried fully inside frame). Respectful, friendly, natural everyday look, no caricature. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text.",
+     "wan": "Smooth crisp HD 2D comic cel-shaded walking cycle animation IN PLACE (treadmill walk, stays centered in frame). Pure side-profile view facing RIGHT of a cheerful Traveller woman with long dark hair and gold hoop earrings in a colourful long flowing skirt and blouse, carrying a big festive dish of roast chicken and potatoes. Smooth continuous natural alternating walking steps, clothes swaying gently, carried items steady. Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow."
+    },
+    "animal": {
+     "ref": "chien_1.png",
+     "base": "Replace the animal in Picture 1 with a friendly grey lurcher dog, cute and lively, in pure side-profile facing RIGHT, trotting with legs mid-stride. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text.",
+     "wan": "Smooth crisp HD 2D comic cel-shaded trotting cycle animation IN PLACE (stays centered in frame). Pure side-profile view facing RIGHT of a friendly grey lurcher dog moving in a smooth natural gait, limbs cycling smoothly. Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow."
+    },
+    "oiseau": {
+     "ref": "pigeon_1.png",
+     "base": "Replace the bird in Picture 1 with a black-and-white magpie in pure side-profile facing RIGHT, stepping forward mid-walk. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text.",
+     "wan": "Smooth crisp HD 2D comic cel-shaded walking cycle animation IN PLACE (stays centered in frame). Pure side-profile view facing RIGHT of a black-and-white magpie walking with quick alternating steps and a gentle head bob. Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow."
+    },
+    "oiseau_2": {
+     "depuis": "oiseau",
+     "base": "Keep the EXACT same black-and-white magpie from Picture 1, same colors, scale and comic ink style. Show it in pure side-profile facing RIGHT leaning its head and beak DOWNWARD pecking at the ground. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text."
+    },
+    "oiseau_vol": {
+     "ref": "pigeon_1.png",
+     "base": "Redraw this bird as a black-and-white magpie IN MID-AIR FLIGHT in pure side-profile facing RIGHT, wings spread wide UPWARD at the top of a wingbeat, feet tucked under its tail. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text.",
+     "wan": "Smooth crisp HD 2D comic cel-shaded flying cycle animation IN PLACE (stays centered in frame). Pure side-profile view facing RIGHT of a black-and-white magpie flying smoothly, full rhythmic wing downstrokes and upstrokes. Static camera, centered, plain flat solid magenta #FF00FF background, no shadow."
+    },
+    "bord": {
+     "ref": "chat_1.png",
+     "base": "Replace the animal in Picture 1 with a round brown hedgehog, the beloved niglo mascot, cute and lively, in pure side-profile facing RIGHT, walking with legs mid-stride. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text.",
+     "wan": "Smooth crisp HD 2D comic cel-shaded walking cycle animation IN PLACE (stays centered in frame). Pure side-profile view facing RIGHT of a round brown hedgehog, the beloved niglo mascot moving in a smooth natural gait, limbs cycling smoothly. Static camera, centered, plain flat solid magenta #FF00FF background, no ground, no shadow."
+    },
+    "bord_repos": {
+     "depuis": "bord",
+     "base": "Keep the EXACT same round brown hedgehog, the beloved niglo mascot from Picture 1, same colors, scale and comic ink style. Show it calmly RESTING (sitting or lying, whatever is natural for this animal) in pure side-profile facing RIGHT. Crisp HD 2D comic cel-shaded illustration style with clean dark ink outlines and smooth flat cel shading (NOT pixel art, NOT 3D). Pure side-profile view facing RIGHT. Centered with comfortable margin all around, plain flat solid magenta #FF00FF background, NO ground, NO sand, NO grass, NO shadow, NO text."
+    }
+   }
   }
  ]
 }

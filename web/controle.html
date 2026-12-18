@@ -1143,9 +1143,12 @@
     for (let k = 0; k + 1 < sp.joueurs.length; k += 2) {
       const f = sp.joueurs[k], m = sp.joueurs[k + 1];
       const base = f.s.replace(/_f$/, '');
+      // terrain propre au groupe (gens du voyage : 116_voyageurs), sinon la place de La Ciotat
+      const t = (sp.terrains || []).find((x) => x.iso === f.iso);
       out.push({
-        id: 1000 + k, special: true, s: base, n: f.g, iso: f.iso, c: 9, sol: 0, fl: 'h3',
-        fc: SPECIAL_FLAGS[f.iso] || ['#334155', '#ffffff', '#ef4444'],
+        id: 1000 + k, special: true, s: base, n: f.g, iso: f.iso, c: 9, sol: t ? t.sol : 0, fl: f.fl || 'h3',
+        fc: f.fc || SPECIAL_FLAGS[f.iso] || ['#334155', '#ffffff', '#ef4444'],
+        terr: t ? { id: t.num - 1, s: t.s, pret: !!t.pret } : null,
         f: [f.n, f.style, f.arch], m: [m.n, m.style, m.arch],
         ps: (f.pret ? 1 : 0) | (m.pret ? 2 : 0),
         bio: [f.bio, m.bio],
@@ -1162,6 +1165,7 @@
   function flagStyle(c) {
     const [a, b, d] = c.fc || ['#334155', '#ffffff', '#ef4444'];
     if (c.fl === 'v3') return `background:linear-gradient(90deg,${a} 33.3%,${b} 33.3% 66.6%,${d} 66.6%);`;
+    if (c.fl === 'rom') return `background:radial-gradient(circle at 50% 50%,${d} 0 7%,transparent 7% 24%,${d} 24% 31%,transparent 31%),linear-gradient(180deg,${a} 50%,${b} 50%);`;
     if (c.fl === 'h2') return `background:linear-gradient(180deg,${a} 50%,${b} 50%);`;
     if (c.fl === 'cross') return `background:linear-gradient(90deg,transparent 38%,${b} 38% 54%,transparent 54%),linear-gradient(180deg,transparent 40%,${b} 40% 60%,transparent 60%),${a};`;
     if (c.fl === 'saltire') return `background:linear-gradient(33deg,transparent 43%,${b} 43% 57%,transparent 57%),linear-gradient(-33deg,transparent 43%,${b} 43% 57%,transparent 57%),${a};`;
@@ -1182,7 +1186,10 @@
     return entry;
   }
 
-  function decorCode(c) { return c.special ? countryCode(SPECIAL_DECOR) : countryCode(c); }
+  function decorCode(c) {
+    if (!c.special) return countryCode(c);
+    return countryCode(c.terr && c.terr.pret ? { id: c.terr.id, s: c.terr.s } : SPECIAL_DECOR);
+  }
   function wtDecorUrl(c) { return `assets/wt/decors/${decorCode(c)}.webp`; }
   function wtAbordsUrl(c) { return `assets/wt/abords/${decorCode(c)}.webp`; }
   function wtHymneUrl(c) { return `assets/wt/hymnes/${decorCode(c)}.mp3`; }
@@ -1191,7 +1198,9 @@
     return `assets/wt/persos/${countryCode(c)}_${sex}.webp?t=${state.cacheBust}`;
   }
   function ambEntry(c) {
-    return (!c || c.special || !ambIndex || !ambIndex.pays) ? null : ambIndex.pays[String(c.id)] || null;
+    if (!c || !ambIndex || !ambIndex.pays) return null;
+    if (c.special) return c.terr ? ambIndex.pays[String(c.terr.id)] || null : null;
+    return ambIndex.pays[String(c.id)] || null;
   }
   function ambUrl(c) {
     const e = ambEntry(c);
@@ -1392,11 +1401,11 @@
     document.getElementById('cur-flag').style.cssText = `width:34px;height:22px;${flagStyle(c)}`;
     document.getElementById('cur-title').textContent = `${numLabel(c)} ${c.n} (${c.iso})`;
     document.getElementById('cur-meta').textContent = c.special
-      ? 'Personnages spéciaux · débloqués en fin de World Tour · décor de présentation : France'
+      ? `Personnages spéciaux · débloqués en fin de World Tour · ${c.terr && c.terr.pret ? `terrain n°${c.terr.id + 1} · Sol : ${SOL_NAMES[c.sol] || '?'}` : 'décor de présentation : France'}`
       : `${CONTINENTS[c.c] || '?'} · Sol : ${SOL_NAMES[c.sol] || '?'}`;
     const ast = document.getElementById('amb-status');
     if (ast) {
-      ast.textContent = c.special ? 'Ambiance : —' : (ambEntry(c) ? 'Ambiance du pays : planche prête ✓' : 'Ambiance : passants génériques (planche à venir)');
+      ast.textContent = c.special && !c.terr ? 'Ambiance : —' : (ambEntry(c) ? 'Ambiance du pays : planche prête ✓' : 'Ambiance : passants génériques (planche à venir)');
     }
     const au = ambUrl(c);
     if (au) loadImg(au).promise.then(() => { if (currentCountry() === c) renderDecorArea(); });

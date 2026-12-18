@@ -74,6 +74,41 @@ SPECIAUX = [
     },
 ]
 
+# Drapeaux des groupes : fl = disposition (comme les pays), fc = couleurs.
+# « rom » : drapeau rom (gens du voyage) : bleu en haut, vert en bas, roue rouge à 16 rayons.
+DRAPEAUX = {
+    "VOY": ("rom", ["#1f5fb0", "#2e9a3e", "#d2232a"]),
+    "FLA": ("h3", ["#f472b6", "#2dd4bf", "#f59e0b"]),
+}
+
+# Terrains spéciaux : numérotés à la suite des 115 pays (wt_pays 116...), mêmes fichiers que les pays
+# (decors/, abords/, ambiance/ NNN_slug.webp), débloqués avec les personnages spéciaux.
+TERRAINS = [
+    {
+        "num": 116, "slug": "voyageurs", "nom": "Gens du voyage", "nom_ascii": "GENS DU VOYAGE", "iso": "VOY",
+        "sol": 1,
+        "decor_prompt": (
+            "Redraw Picture 1 in the EXACT same lush hand-painted 2D arcade game illustration style, horizon height, "
+            "and sunlit warm composition, transforming the scenery into a joyful sunny gathering place of the French "
+            "Traveller community (gens du voyage) on a wide village square in southern France: a row of gleaming modern "
+            "white caravans with striped awnings and a few colourful vintage wooden roulotte wagons, plane trees, "
+            "acoustic gypsy-jazz guitars resting on folding chairs, long festive outdoor tables with checked tablecloths, "
+            "big steaming pots, grilled food, bread and fruit for a family feast, garlands of string lights between the "
+            "trees, and a fine gravel petanque square stretching seamlessly across the bottom foreground edge. "
+            "Clear bright sunlit sky with soft white clouds, ZERO people, ZERO text, ZERO watermark."),
+        # ambiance (tools/prompts_ambiance_pays.py) : homme, femme, (animal, gabarit), (oiseau, gabarit), (bord, gabarit)
+        "ambiance": (
+            "a smiling Manouche guitarist man in a flat cap, white shirt, dark waistcoat and trousers, carrying an "
+            "acoustic gypsy-jazz guitar",
+            "a cheerful Traveller woman with long dark hair and gold hoop earrings in a colourful long flowing skirt "
+            "and blouse, carrying a big festive dish of roast chicken and potatoes",
+            ("a friendly grey lurcher dog", "chien"),
+            ("a black-and-white magpie", "pigeon"),
+            ("a round brown hedgehog, the beloved niglo mascot", "chat"),
+        ),
+    },
+]
+
 STYLES_F = ["Pointeuse", "Tireuse", "Polyvalente"]
 STYLES_M = ["Pointeur", "Tireur", "Polyvalent"]
 
@@ -105,6 +140,18 @@ typedef struct {{
 
 extern const WtSpecial WT_SPECIAUX[WT_NB_SPECIAUX];
 
+/* Terrains spéciaux : wt_pays WT_TERRAIN_SPECIAL..WT_TERRAIN_MAX (à la suite des pays). */
+#define WT_NB_TERRAINS_SPECIAUX {len(TERRAINS)}
+#define WT_TERRAIN_SPECIAL      (WT_NB_PAYS + 1)
+#define WT_TERRAIN_MAX          (WT_NB_PAYS + WT_NB_TERRAINS_SPECIAUX)
+
+typedef struct {{
+    const char *nom;     /* ASCII majuscule, 17 caractères au plus */
+    u8 sol;              /* 0..4 comme les pays */
+}} WtTerrainSpecial;
+
+extern const WtTerrainSpecial WT_TERRAINS_SPECIAUX[WT_NB_TERRAINS_SPECIAUX];
+
 #endif
 """)
     with open(OUT_C, "w") as f:
@@ -113,6 +160,10 @@ extern const WtSpecial WT_SPECIAUX[WT_NB_SPECIAUX];
         for s in SPECIAUX:
             f.write(f'    {{ {{ "{ascii_maj(s["nom"])}", {s["style"]}, {s["archetype"]}, {s["pt"]}, {s["tr"]} }}, '
                     f'"{s["groupe_ascii"]}", "{s["iso"]}" }},\n')
+        f.write("};\n\nconst WtTerrainSpecial WT_TERRAINS_SPECIAUX[WT_NB_TERRAINS_SPECIAUX] = {\n")
+        for i, t in enumerate(TERRAINS):
+            assert t["num"] == 116 + i and len(t["nom_ascii"]) <= 17, t["slug"]
+            f.write(f'    {{ "{t["nom_ascii"]}", {t["sol"]} }},\n')
         f.write("};\n")
     web = []
     for i, s in enumerate(SPECIAUX):
@@ -122,9 +173,16 @@ extern const WtSpecial WT_SPECIAUX[WT_NB_SPECIAUX];
         web.append({"wt": wid, "s": s["slug"], "n": s["nom"], "g": s["groupe"], "iso": s["iso"],
                     "sexe": sexe, "style": s["style"], "arch": s["archetype"], "pt": s["pt"], "tr": s["tr"],
                     "role": (STYLES_M if sexe else STYLES_F)[s["style"]], "bio": s["bio"],
+                    "fl": DRAPEAUX[s["iso"]][0], "fc": DRAPEAUX[s["iso"]][1],
                     "f": f"speciaux/{s['slug']}.webp",
                     "pret": os.path.exists(os.path.join(REPO, "web/assets/wt/speciaux", f"{s['slug']}.webp"))})
-    json.dump({"premier": PREMIER_ID, "joueurs": web}, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    terrains = []
+    for t in TERRAINS:
+        nom = f"{t['num']:03d}_{t['slug']}.webp"
+        terrains.append({"num": t["num"], "s": t["slug"], "n": t["nom"], "iso": t["iso"], "sol": t["sol"],
+                         "fl": DRAPEAUX[t["iso"]][0], "fc": DRAPEAUX[t["iso"]][1],
+                         "pret": os.path.exists(os.path.join(REPO, "web/assets/wt/decors", nom))})
+    json.dump({"premier": PREMIER_ID, "joueurs": web, "terrains": terrains}, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{n} personnages spéciaux -> {os.path.relpath(OUT_C, REPO)}, {os.path.relpath(OUT_JSON, REPO)}")
 
 

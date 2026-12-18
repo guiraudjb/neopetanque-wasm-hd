@@ -139,6 +139,7 @@
   function flagCss(fl, fc) {
     const [a, b, d] = fc || ['#334155', '#ffffff', '#ef4444'];
     if (fl === 'v3') return `background:linear-gradient(90deg,${a} 33.3%,${b} 33.3% 66.6%,${d} 66.6%);`;
+    if (fl === 'rom') return `background:radial-gradient(circle at 50% 50%,${d} 0 7%,transparent 7% 24%,${d} 24% 31%,transparent 31%),linear-gradient(180deg,${a} 50%,${b} 50%);`;
     if (fl === 'h2') return `background:linear-gradient(180deg,${a} 50%,${b} 50%);`;
     if (fl === 'cross') return `background:linear-gradient(90deg,transparent 38%,${b} 38% 54%,transparent 54%),linear-gradient(180deg,transparent 40%,${b} 40% 60%,transparent 60%),${a};`;
     if (fl === 'saltire') return `background:linear-gradient(33deg,transparent 43%,${b} 43% 57%,transparent 57%),linear-gradient(-33deg,transparent 43%,${b} 43% 57%,transparent 57%),${a};`;
@@ -414,8 +415,8 @@
       name: j.n,
       country: j.g,
       iso: j.iso,
-      fl: 'h3',
-      fc: j.iso === 'VOY' ? ['#7f1d1d', '#d4a017', '#7f1d1d'] : ['#f472b6', '#2dd4bf', '#f59e0b'],
+      fl: j.fl || 'h3',
+      fc: j.fc || ['#f472b6', '#2dd4bf', '#f59e0b'],
       role: `${j.role} · ${j.g}`,
       sol: 0,
       bio: j.bio,

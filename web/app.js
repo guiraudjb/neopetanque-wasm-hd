@@ -780,6 +780,20 @@
       g.fillRect(0, 0, w * 0.48, h * 0.52);
       g.fillStyle = c1;
       g.beginPath(); g.arc(w * 0.24, h * 0.26, w * 0.08, 0, Math.PI * 2); g.fill();
+    } else if (layout === 'rom') {          // drapeau rom : bleu / vert, roue rouge à 16 rayons
+      g.fillStyle = c0; g.fillRect(0, 0, w, h / 2);
+      g.fillStyle = c1; g.fillRect(0, h / 2, w, h / 2 + 1);
+      const r = Math.min(w, h) * 0.3, cx = w / 2, cy = h / 2;
+      g.strokeStyle = c2; g.lineWidth = Math.max(1.5, r * 0.12);
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = Math.max(1, r * 0.06);
+      g.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8;
+        g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      }
+      g.stroke();
+      g.fillStyle = c2; g.beginPath(); g.arc(cx, cy, r * 0.16, 0, Math.PI * 2); g.fill();
     } else if (layout === 'circle') {
       g.fillStyle = c0; g.fillRect(0, 0, w, h);
       g.fillStyle = c1;
@@ -2556,6 +2570,12 @@
       if (wtRes && wtRes.ok) wtManifest = await wtRes.json();
       if (spRes && spRes.ok) {
         try { speciaux = await spRes.json(); } catch { speciaux = null; }
+      }
+      // terrains spéciaux (gens du voyage...) : à la suite des 115 pays, mêmes fichiers NNN_slug
+      if (wtManifest && wtManifest.countries && speciaux && speciaux.terrains) {
+        for (const t of speciaux.terrains) {
+          wtManifest.countries[t.num - 1] = { s: t.s, n: t.n, iso: t.iso, sol: t.sol, fl: t.fl, fc: t.fc, ps: 0, special: true };
+        }
       }
       if (ambRes && ambRes.ok) {
         try { ambIndex = await ambRes.json(); ambDefs = new Set(ambIndex.defs || []); } catch { ambIndex = null; }

@@ -26,6 +26,18 @@
 | **Pause / Start** | Menu / Start | Entrée / 1 | Rouge / Play-Pause |
 | **Aide commandes** | LB + RB | Bouton `?` | Bouton `?` |
 
+## Batocera (borne de salon)
+
+Le jeu tourne sur Batocera (testé sur la v43, Intel HD 510 : 60 FPS en 1080p) dans Firefox (Flatpak, menu Flatpak de Batocera) en plein écran, lancé depuis le menu **Ports** :
+
+```bash
+./batocera/installer.sh root@<adresse-de-la-batocera>
+```
+
+- Deux manettes : la première joue les Bleus, la seconde les Rouges ; le bouton « En ligne » ouvre le salon des parties en ligne.
+- **Hotkey + Start** pour quitter et revenir à EmulationStation.
+- Le jeu reste en cache : une partie locale se lance aussi sans internet une fois le jeu chargé.
+
 ## Reconstruire localement
 
 ```bash

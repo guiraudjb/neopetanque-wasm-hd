@@ -517,7 +517,7 @@ void jeu_demarrer(const OptionsJeu *o)
                     J.equipes[e][k] = (u8)(o->compo_perso[e][k] % NB_PERSOS);
                     wt6[e * 3 + k] = o->compo_wt[e][k] <= WT_ID_MAX ? o->compo_wt[e][k] : 0;
                 }
-            if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {      /* 3 : décor du pays seulement */
+            if (o->wt_pays >= 1 && o->wt_pays <= WT_TERRAIN_MAX) {  /* 3 : décor du pays seulement */
                 web_wt_set((int)(o->wt_pays - 1), 3, (int)J.equipes[1][0]);
             } else {
                 web_wt_set(-1, 0, 0);

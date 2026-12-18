@@ -147,15 +147,16 @@ def planche(src):
 
 
 def ecrire_c(dispo):
+    n = len(dispo)
     os.makedirs(os.path.dirname(GEN_C), exist_ok=True)
     with open(GEN_H, "w") as f:
         f.write("/* Généré par tools/pack_ambiance_pays.py : ne pas modifier. */\n#ifndef AMBIANCE_PAYS_H\n#define AMBIANCE_PAYS_H\n\n"
-                "/* 1 si le pays (indice 0..114) a sa planche d'ambiance web/assets/wt/ambiance/. */\n"
-                "extern const unsigned char AMB_PAYS_DISPO[115];\n\n#endif\n")
+                f"/* 1 si le pays ou terrain spécial (indice 0..{n - 1}) a sa planche d'ambiance web/assets/wt/ambiance/. */\n"
+                f"#define AMB_NB_PAYS {n}\nextern const unsigned char AMB_PAYS_DISPO[AMB_NB_PAYS];\n\n#endif\n")
     with open(GEN_C, "w") as f:
         f.write("/* Généré par tools/pack_ambiance_pays.py : ne pas modifier. */\n#include \"ambiance_pays.h\"\n\n"
-                "const unsigned char AMB_PAYS_DISPO[115] = {\n")
-        for i in range(0, 115, 23):
+                "const unsigned char AMB_PAYS_DISPO[AMB_NB_PAYS] = {\n")
+        for i in range(0, n, 23):
             f.write("    " + ", ".join(str(x) for x in dispo[i:i + 23]) + ",\n")
         f.write("};\n")
 
@@ -200,7 +201,7 @@ def main():
         faits += 1
         print(f"{nom} : {os.path.getsize(os.path.join(OUT, nom)) // 1024} Ko", flush=True)
     json.dump(index, open(idx_path, "w"), ensure_ascii=False, separators=(",", ":"))
-    dispo = [1 if str(i) in index["pays"] else 0 for i in range(115)]
+    dispo = [1 if str(i) in index["pays"] else 0 for i in range(max(p["num"] for p in data))]
     ecrire_c(dispo)
     print(f"{faits} planche(s) ; {sum(dispo)} pays disponibles ; {len(manquants)} incomplets")
 

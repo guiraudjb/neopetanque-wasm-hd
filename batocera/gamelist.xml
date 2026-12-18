@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<gameList>
+	<game>
+		<path>./neopetanque.sh</path>
+		<name>Neo Pétanque HD</name>
+		<desc>Pétanque arcade HD : partie à deux avec deux manettes, World Tour de 115 pays, parties en ligne. Hotkey + Start pour quitter.</desc>
+		<image>./images/neopetanque.png</image>
+		<genre>Sport</genre>
+		<players>1-2</players>
+		<lang>fr</lang>
+	</game>
+</gameList>

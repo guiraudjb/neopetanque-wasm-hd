@@ -20,12 +20,12 @@
    Emplacements : 0 homme, 1 femme, 2 animal de fond, 3 oiseau au sol (image 6 : picore),
    4 oiseau en vol, 5 animal du bord, 6 animal du bord au repos. */
 #define AMB_TAG(slot, img) ((u8)(32 + (slot) * 8 + (img)))
-static u8 pays_demande;     /* 1..115, pris par ambiance_init */
-static u8 pays_amb;         /* 0 : ambiance du terrain ; 1..115 : ambiance du pays */
+static u8 pays_demande;     /* 1..AMB_NB_PAYS, pris par ambiance_init */
+static u8 pays_amb;         /* 0 : ambiance du terrain ; 1..AMB_NB_PAYS : du pays ou terrain spécial */
 
 void ambiance_pays(int wt_pays)
 {
-    pays_demande = (wt_pays >= 1 && wt_pays <= 115 && AMB_PAYS_DISPO[wt_pays - 1]) ? (u8)wt_pays : 0;
+    pays_demande = (wt_pays >= 1 && wt_pays <= AMB_NB_PAYS && AMB_PAYS_DISPO[wt_pays - 1]) ? (u8)wt_pays : 0;
 }
 
 static u32 alea = 0x2545F491u;

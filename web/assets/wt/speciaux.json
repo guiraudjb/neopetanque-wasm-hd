@@ -14,6 +14,12 @@
    "tr": 92,
    "role": "Pointeuse",
    "bio": "Championne de pointe issue de la communauté des gens du voyage, rodée aux grands concours de toute la France.",
+   "fl": "rom",
+   "fc": [
+    "#1f5fb0",
+    "#2e9a3e",
+    "#d2232a"
+   ],
    "f": "speciaux/voyageurs_f.webp",
    "pret": true
   },
@@ -30,6 +36,12 @@
    "tr": 70,
    "role": "Tireur",
    "bio": "Tireur redouté des concours, issu de la communauté des gens du voyage : un carreau sur place à chaque mène.",
+   "fl": "rom",
+   "fc": [
+    "#1f5fb0",
+    "#2e9a3e",
+    "#d2232a"
+   ],
    "f": "speciaux/voyageurs_m.webp",
    "pret": true
   },
@@ -46,6 +58,12 @@
    "tr": 82,
    "role": "Polyvalente",
    "bio": "En cavale sous le soleil de Floride, elle a troqué les coups montés contre les coups de boule. Imprévisible.",
+   "fl": "h3",
+   "fc": [
+    "#f472b6",
+    "#2dd4bf",
+    "#f59e0b"
+   ],
    "f": "speciaux/floride_f.webp",
    "pret": true
   },
@@ -62,7 +80,29 @@
    "tr": 76,
    "role": "Tireur",
    "bio": "Son complice de cavale : beau parleur, tireur à l'instinct, toujours un œil sur la sortie.",
+   "fl": "h3",
+   "fc": [
+    "#f472b6",
+    "#2dd4bf",
+    "#f59e0b"
+   ],
    "f": "speciaux/floride_m.webp",
+   "pret": true
+  }
+ ],
+ "terrains": [
+  {
+   "num": 116,
+   "s": "voyageurs",
+   "n": "Gens du voyage",
+   "iso": "VOY",
+   "sol": 1,
+   "fl": "rom",
+   "fc": [
+    "#1f5fb0",
+    "#2e9a3e",
+    "#d2232a"
+   ],
    "pret": true
   }
  ]
