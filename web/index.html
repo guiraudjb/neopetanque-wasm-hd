@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.json?v=44" />
+  <link rel="manifest" href="manifest.json?v=45" />
   <title>Neo Pétanque HD — 1080p 60 FPS</title>
-  <link rel="stylesheet" href="style.css?v=44" />
+  <link rel="stylesheet" href="style.css?v=45" />
 </head>
 <body>
   <div id="arcade-stage" class="arcade-root">
@@ -202,6 +202,16 @@
           </div>
           <div id="online-rooms-list" class="online-rooms-list"></div>
         </div>
+
+        <div class="online-box" style="margin-bottom:12px;">
+          <div class="online-row" style="justify-content:space-between;">
+            <h4 style="margin:0;">🏆 Classement en ligne</h4>
+            <button id="btn-board-refresh" class="online-btn" type="button">🔄 Actualiser</button>
+          </div>
+          <p style="margin:4px 0 6px;font-size:12px;color:var(--muted);">Points Elo (départ 1000) : une partie compte quand les deux joueurs terminent le match.</p>
+          <div id="online-board-me" class="board-me">Connexion…</div>
+          <div id="online-board-list" class="board-list"></div>
+        </div>
       </div>
 
       <!-- Vue Sélecteur de Joueur (Photo + Fiche + Graphique Radar) -->
@@ -342,9 +352,9 @@
   </div> <!-- /#arcade-stage -->
 
   <video id="keep-awake" src="assets/keepawake.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true" style="position:fixed;width:2px;height:2px;opacity:0.01;pointer-events:none;bottom:0;right:0;"></video>
-  <script src="core/neopetanque.js?v=44"></script>
-  <script src="app.js?v=44"></script>
-  <script src="online.js?v=44"></script>
-  <script src="pwa.js?v=44"></script>
+  <script src="core/neopetanque.js?v=45"></script>
+  <script src="app.js?v=45"></script>
+  <script src="online.js?v=45"></script>
+  <script src="pwa.js?v=45"></script>
 </body>
 </html>

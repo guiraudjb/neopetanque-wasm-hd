@@ -91,6 +91,20 @@
   const STORAGE_NAME   = 'neopetanque_online_name';
   const STORAGE_WS     = 'neopetanque_online_ws';
   const STORAGE_PLAYER = 'neopetanque_online_player';
+  // Classement en ligne : jeton secret de l'appareil (jamais affiché ; le serveur n'en garde
+  // qu'une empreinte). Le perdre (données du navigateur effacées) repart d'un nouveau joueur.
+  const STORAGE_TOKEN = 'neopetanque_online_token';
+  function getToken() {
+    let t = '';
+    try { t = localStorage.getItem(STORAGE_TOKEN) || ''; } catch {}
+    if (!/^[0-9a-f]{32}$/.test(t)) {
+      const a = new Uint8Array(16);
+      crypto.getRandomValues(a);
+      t = Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+      try { localStorage.setItem(STORAGE_TOKEN, t); } catch {}
+    }
+    return t;
+  }
 
   const urlParams = new URLSearchParams(window.location.search || '');
   const inviteRoomParam = (urlParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -1021,6 +1035,33 @@
     showToast(won ? `🏆 Victoire ${s0}–${s1} ! Clique sur Revanche !` : `Défaite ${s0}–${s1} — Revanche ?`, 4200);
   };
 
+  // ---- Classement ----
+  const boardList = document.getElementById('online-board-list');
+  const boardMe = document.getElementById('online-board-me');
+  const escHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function renderLeaderboard(msg) {
+    if (!boardList) return;
+    const top = Array.isArray(msg.top) ? msg.top : [];
+    const moi = msg.moi;
+    if (!top.length) {
+      boardList.innerHTML = '<p class="board-vide">Aucune partie classée pour l’instant : gagne la première !</p>';
+    } else {
+      boardList.innerHTML = '<table class="board-table"><thead><tr><th>#</th><th>Joueur</th><th>Points</th><th>V</th><th>D</th></tr></thead><tbody>' +
+        top.map((r) => {
+          const mien = moi && moi.rang === r.rang && moi.nom === r.nom && moi.elo === r.elo;
+          const medaille = r.rang === 1 ? '🥇' : r.rang === 2 ? '🥈' : r.rang === 3 ? '🥉' : r.rang;
+          return `<tr${mien ? ' class="board-moi"' : ''}><td>${medaille}</td><td>${escHtml(r.nom)}</td><td>${r.elo | 0}</td><td>${r.v | 0}</td><td>${r.d | 0}</td></tr>`;
+        }).join('') + '</tbody></table>';
+    }
+    if (boardMe) {
+      boardMe.textContent = moi
+        ? `Toi : ${moi.rang}${moi.rang === 1 ? 'er' : 'e'} sur ${msg.joueurs | 0} · ${moi.elo} pts · ${moi.v} V / ${moi.d} D`
+        : `Pas encore classé : joue une partie en ligne pour entrer au classement (${msg.joueurs | 0} joueurs classés).`;
+    }
+  }
+  const btnBoardRefresh = document.getElementById('btn-board-refresh');
+  if (btnBoardRefresh) btnBoardRefresh.addEventListener('click', () => wsSend({ type: 'leaderboard' }));
+
   // ---- WebSocket ----
   function wsSend(obj) {
     if (net.ws && net.ws.readyState === WebSocket.OPEN) {
@@ -1060,7 +1101,8 @@
     ws.onopen = () => {
       net.connected = true;
       showError('');
-      wsSend({ type: 'set_name', name: getMyName(), player: net.myPlayer });
+      wsSend({ type: 'set_name', name: getMyName(), player: net.myPlayer, token: getToken() });
+      wsSend({ type: 'leaderboard' });
       wsSend({ type: 'ping', t: Date.now() });
       net.pingTimer = setInterval(() => wsSend({ type: 'ping', t: Date.now() }), 4000);
       updateStatusUI();
@@ -1112,6 +1154,20 @@
         renderPublicRooms(msg.rooms || []);
         updateStatusUI();
         break;
+
+      case 'leaderboard':
+        renderLeaderboard(msg);
+        break;
+
+      case 'rating': {
+        const m = msg.moi;
+        if (m) {
+          const d = msg.delta | 0;
+          setTimeout(() => showToast(`🏆 Classement : ${m.elo} pts (${d >= 0 ? '+' : ''}${d}) · ${m.rang}${m.rang === 1 ? 'er' : 'e'}`, 4200), 4600);
+        }
+        wsSend({ type: 'leaderboard' });
+        break;
+      }
 
       case 'pong':
         net.onlineCount = msg.online || net.onlineCount;

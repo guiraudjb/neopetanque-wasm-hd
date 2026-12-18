@@ -42,6 +42,18 @@ function cleanConfig(cfg = {}) {
   return { terrain, wtPays, wtAdvMode, formation, distribution, cible };
 }
 
+// Classement en ligne : chaque appareil garde un jeton secret (localStorage) ; le serveur n'en
+// conserve qu'une empreinte (SHA-256, 16 hex), identifiant public du joueur.
+async function playerId(token) {
+  const t = String(token || '');
+  if (!/^[0-9a-f]{32,64}$/.test(t)) return null;
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('npt:' + t)));
+  return Array.from(h.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const ELO_DEPART = 1000;
+const ELO_K = 32;
+
 function randomSeed() {
   const arr = new Uint32Array(1);
   crypto.getRandomValues(arr);
@@ -56,6 +68,51 @@ export class OnlineHub {
     this.rooms = new Map();   // code -> { code, isPublic, state, config, players:[ws0,ws1], rematch:[bool,bool], shots:[] }
     this.queue = [];          // [ws, ...]
     this.nextClientId = 1;
+    this.sql = state.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS joueurs (
+      id TEXT PRIMARY KEY, nom TEXT NOT NULL, elo INTEGER NOT NULL, victoires INTEGER NOT NULL,
+      defaites INTEGER NOT NULL, pts_pour INTEGER NOT NULL, pts_contre INTEGER NOT NULL, maj INTEGER NOT NULL)`);
+  }
+
+  // ---- Classement ----
+  fiche(id) {
+    if (!id) return null;
+    const r = this.sql.exec('SELECT id, nom, elo, victoires, defaites, pts_pour, pts_contre FROM joueurs WHERE id = ?', id).toArray()[0];
+    if (!r) return null;
+    const rang = this.sql.exec('SELECT COUNT(*) AS n FROM joueurs WHERE elo > ?', r.elo).one().n + 1;
+    return { rang, nom: r.nom, elo: r.elo, v: r.victoires, d: r.defaites, pp: r.pts_pour, pc: r.pts_contre };
+  }
+
+  classement(limite = 50) {
+    const rows = this.sql.exec(
+      'SELECT id, nom, elo, victoires, defaites FROM joueurs ORDER BY elo DESC, victoires DESC, maj ASC LIMIT ?', limite).toArray();
+    let rang = 0, prev = null;
+    return rows.map((r, i) => {
+      if (r.elo !== prev) { rang = i + 1; prev = r.elo; }
+      return { rang, nom: r.nom, elo: r.elo, v: r.victoires, d: r.defaites };
+    });
+  }
+
+  nbClasses() {
+    return this.sql.exec('SELECT COUNT(*) AS n FROM joueurs').one().n;
+  }
+
+  // Résultat validé par les deux joueurs (même gagnant, même score) : Elo mis à jour.
+  enregistrerMatch(m, gagnant, s0, s1) {
+    const now = Date.now();
+    const lire = (id, nom) => this.sql.exec('SELECT elo FROM joueurs WHERE id = ?', id).toArray()[0]
+      || (this.sql.exec('INSERT INTO joueurs VALUES (?, ?, ?, 0, 0, 0, 0, ?)', id, nom, ELO_DEPART, now), { elo: ELO_DEPART });
+    const e = [lire(m.pids[0], m.noms[0]).elo, lire(m.pids[1], m.noms[1]).elo];
+    const attendu0 = 1 / (1 + Math.pow(10, (e[1] - e[0]) / 400));
+    const delta0 = Math.round(ELO_K * ((gagnant === 0 ? 1 : 0) - attendu0));
+    const deltas = [delta0, -delta0];
+    const scores = [s0, s1];
+    for (let k = 0; k < 2; k++) {
+      this.sql.exec(`UPDATE joueurs SET nom = ?, elo = elo + ?, victoires = victoires + ?, defaites = defaites + ?,
+                     pts_pour = pts_pour + ?, pts_contre = pts_contre + ?, maj = ? WHERE id = ?`,
+        m.noms[k], deltas[k], gagnant === k ? 1 : 0, gagnant === k ? 0 : 1, scores[k], scores[1 - k], now, m.pids[k]);
+    }
+    return deltas;
   }
 
   async fetch(request) {
@@ -66,6 +123,11 @@ export class OnlineHub {
       server.accept();
       this.onConnect(server);
       return new Response(null, { status: 101, webSocket: client });
+    }
+    if (url.pathname === '/classement') {
+      return new Response(JSON.stringify({ joueurs: this.nbClasses(), top: this.classement(100) }), {
+        headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'max-age=30' },
+      });
     }
     if (url.pathname === '/health') {
       return new Response(JSON.stringify({
@@ -158,7 +220,7 @@ export class OnlineHub {
       let msg;
       try { msg = JSON.parse(ev.data); } catch { return; }
       if (!msg || typeof msg.type !== 'string') return;
-      this.onMessage(ws, info, msg);
+      this.onMessage(ws, info, msg).catch(() => {});
     });
 
     ws.addEventListener('close', () => this.onDisconnect(ws));
@@ -237,8 +299,13 @@ export class OnlineHub {
     room.graine = randomSeed();
     room.shots = [];
     room.rematch = [false, false];
+    // Partie classée si les deux joueurs sont identifiés et distincts.
+    room.match = (p0 && p1 && p0.pid && p1.pid && p0.pid !== p1.pid)
+      ? { pids: [p0.pid, p1.pid], noms: [p0.name, p1.name], rapports: [null, null], fait: false }
+      : null;
     const payload = {
       type: 'match_start',
+      classe: !!room.match,
       code: room.code,
       graine: room.graine,
       config: room.config,
@@ -252,8 +319,18 @@ export class OnlineHub {
     this.broadcastLobbyStats();
   }
 
-  onMessage(ws, info, msg) {
+  async identifier(info, token) {
+    if (token === undefined) return;
+    info.pid = await playerId(token);
+  }
+
+  async onMessage(ws, info, msg) {
+    if (msg.token !== undefined) await this.identifier(info, msg.token);
     switch (msg.type) {
+      case 'leaderboard':
+        this.send(ws, { type: 'leaderboard', joueurs: this.nbClasses(), top: this.classement(50), moi: this.fiche(info.pid) });
+        return;
+
       case 'ping':
         this.send(ws, { type: 'pong', t: msg.t || 0, online: this.clients.size });
         return;
@@ -480,6 +557,17 @@ export class OnlineHub {
         const room = this.rooms.get(info.roomCode);
         if (!room) return;
         room.state = 'ended';
+        const m = room.match;
+        if (!m || m.fait || (info.team !== 0 && info.team !== 1)) return;
+        const w = msg.winner | 0, s0 = Math.max(0, Math.min(99, msg.score0 | 0)), s1 = Math.max(0, Math.min(99, msg.score1 | 0));
+        if (w !== 0 && w !== 1) return;
+        m.rapports[info.team] = `${w}:${s0}:${s1}`;
+        if (!m.rapports[0] || m.rapports[0] !== m.rapports[1]) return;
+        m.fait = true;
+        const deltas = this.enregistrerMatch(m, w, s0, s1);
+        for (let k = 0; k < 2; k++) {
+          this.send(room.players[k], { type: 'rating', delta: deltas[k], moi: this.fiche(m.pids[k]) });
+        }
         return;
       }
 
@@ -512,7 +600,7 @@ export default {
         },
       });
     }
-    if (url.pathname === '/ws' || url.pathname === '/health' || url.pathname === '/') {
+    if (url.pathname === '/ws' || url.pathname === '/health' || url.pathname === '/classement' || url.pathname === '/') {
       const id = env.ONLINE_HUB.idFromName('global-v1');
       const stub = env.ONLINE_HUB.get(id);
       return stub.fetch(request);

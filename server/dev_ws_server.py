@@ -13,7 +13,10 @@ import asyncio
 import base64
 import hashlib
 import json
+import os
 import random
+import re
+import sqlite3
 import struct
 import unicodedata
 
@@ -115,12 +118,73 @@ class WsConn:
                 return payload.decode("utf-8", errors="replace")
 
 
+ELO_DEPART = 1000
+ELO_K = 32
+
+
+def player_id(token):
+    """Comme playerId() du Worker : empreinte SHA-256 (16 hex) du jeton secret de l'appareil."""
+    t = str(token or "")
+    if not re.fullmatch(r"[0-9a-f]{32,64}", t):
+        return None
+    return hashlib.sha256(("npt:" + t).encode()).hexdigest()[:16]
+
+
 class OnlineHub:
-    def __init__(self):
+    def __init__(self, db_path=":memory:"):
         self.clients = {}  # WsConn -> info dict
         self.rooms = {}    # code -> room dict
         self.queue = []    # [WsConn, ...]
         self.next_id = 1
+        self.db = sqlite3.connect(db_path)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("""CREATE TABLE IF NOT EXISTS joueurs (
+            id TEXT PRIMARY KEY, nom TEXT NOT NULL, elo INTEGER NOT NULL, victoires INTEGER NOT NULL,
+            defaites INTEGER NOT NULL, pts_pour INTEGER NOT NULL, pts_contre INTEGER NOT NULL, maj INTEGER NOT NULL)""")
+
+    # ---- Classement (identique au Worker) ----
+    def fiche(self, pid):
+        if not pid:
+            return None
+        r = self.db.execute("SELECT * FROM joueurs WHERE id = ?", (pid,)).fetchone()
+        if not r:
+            return None
+        rang = self.db.execute("SELECT COUNT(*) FROM joueurs WHERE elo > ?", (r["elo"],)).fetchone()[0] + 1
+        return {"rang": rang, "nom": r["nom"], "elo": r["elo"], "v": r["victoires"], "d": r["defaites"],
+                "pp": r["pts_pour"], "pc": r["pts_contre"]}
+
+    def classement(self, limite=50):
+        rows = self.db.execute("SELECT * FROM joueurs ORDER BY elo DESC, victoires DESC, maj ASC LIMIT ?", (limite,)).fetchall()
+        out, rang, prev = [], 0, None
+        for i, r in enumerate(rows):
+            if r["elo"] != prev:
+                rang, prev = i + 1, r["elo"]
+            out.append({"rang": rang, "nom": r["nom"], "elo": r["elo"], "v": r["victoires"], "d": r["defaites"]})
+        return out
+
+    def nb_classes(self):
+        return self.db.execute("SELECT COUNT(*) FROM joueurs").fetchone()[0]
+
+    def enregistrer_match(self, m, gagnant, s0, s1):
+        import time
+        now = int(time.time() * 1000)
+        e = []
+        for k in range(2):
+            r = self.db.execute("SELECT elo FROM joueurs WHERE id = ?", (m["pids"][k],)).fetchone()
+            if not r:
+                self.db.execute("INSERT INTO joueurs VALUES (?, ?, ?, 0, 0, 0, 0, ?)", (m["pids"][k], m["noms"][k], ELO_DEPART, now))
+                e.append(ELO_DEPART)
+            else:
+                e.append(r["elo"])
+        att0 = 1 / (1 + 10 ** ((e[1] - e[0]) / 400))
+        d0 = round(ELO_K * ((1 if gagnant == 0 else 0) - att0))
+        deltas, sc = [d0, -d0], [s0, s1]
+        for k in range(2):
+            self.db.execute("""UPDATE joueurs SET nom = ?, elo = elo + ?, victoires = victoires + ?, defaites = defaites + ?,
+                               pts_pour = pts_pour + ?, pts_contre = pts_contre + ?, maj = ? WHERE id = ?""",
+                            (m["noms"][k], deltas[k], 1 if gagnant == k else 0, 0 if gagnant == k else 1, sc[k], sc[1 - k], now, m["pids"][k]))
+        self.db.commit()
+        return deltas
 
     def gen_code(self):
         for _ in range(40):
@@ -215,8 +279,11 @@ class OnlineHub:
         room["graine"] = random.randint(1, 0xFFFFFFFF)
         room["shots"] = []
         room["rematch"] = [False, False]
+        room["match"] = ({"pids": [p0["pid"], p1["pid"]], "noms": [p0["name"], p1["name"]], "rapports": [None, None], "fait": False}
+                         if p0 and p1 and p0.get("pid") and p1.get("pid") and p0["pid"] != p1["pid"] else None)
         base = {
             "type": "match_start",
+            "classe": bool(room["match"]),
             "code": room["code"],
             "graine": room["graine"],
             "config": room["config"],
@@ -231,7 +298,12 @@ class OnlineHub:
 
     def on_message(self, ws, info, msg):
         t = msg.get("type")
-        if t == "ping":
+        if "token" in msg:
+            info["pid"] = player_id(msg.get("token"))
+        if t == "leaderboard":
+            ws.send_json({"type": "leaderboard", "joueurs": self.nb_classes(), "top": self.classement(50),
+                          "moi": self.fiche(info.get("pid"))})
+        elif t == "ping":
             ws.send_json({"type": "pong", "t": msg.get("t", 0), "online": len(self.clients)})
         elif t == "set_name":
             info["name"] = clean_name(msg.get("name"))
@@ -427,6 +499,23 @@ class OnlineHub:
             room = self.rooms.get(info["roomCode"]) if info["roomCode"] else None
             if room:
                 room["state"] = "ended"
+                m = room.get("match")
+                if not m or m["fait"] or info["team"] not in (0, 1):
+                    return
+                try:
+                    w = int(msg.get("winner")); s0 = max(0, min(99, int(msg.get("score0") or 0))); s1 = max(0, min(99, int(msg.get("score1") or 0)))
+                except (TypeError, ValueError):
+                    return
+                if w not in (0, 1):
+                    return
+                m["rapports"][info["team"]] = f"{w}:{s0}:{s1}"
+                if not m["rapports"][0] or m["rapports"][0] != m["rapports"][1]:
+                    return
+                m["fait"] = True
+                deltas = self.enregistrer_match(m, w, s0, s1)
+                for k in range(2):
+                    if room["players"][k]:
+                        room["players"][k].send_json({"type": "rating", "delta": deltas[k], "moi": self.fiche(m["pids"][k])})
         elif t == "rematch":
             room = self.rooms.get(info["roomCode"]) if info["roomCode"] else None
             if not room or not room["players"][0] or not room["players"][1]:
@@ -454,13 +543,16 @@ class OnlineHub:
                 k, v = line.split(":", 1)
                 headers[k.strip().lower()] = v.strip()
 
-        if headers.get("upgrade", "").lower() != "websocket":
+        if headers.get("upgrade", "").lower() != "websocket" and " /classement" in req_line:
+            body = json.dumps({"joueurs": self.nb_classes(), "top": self.classement(100)}).encode("utf-8")
+        elif headers.get("upgrade", "").lower() != "websocket":
             body = json.dumps({
                 "ok": True,
                 "online": len(self.clients),
                 "rooms": len(self.rooms),
                 "queue": len(self.queue),
             }).encode("utf-8")
+        if headers.get("upgrade", "").lower() != "websocket":
             resp = (
                 "HTTP/1.1 200 OK\r\n"
                 "Content-Type: application/json\r\n"
@@ -526,8 +618,9 @@ async def main():
     ap = argparse.ArgumentParser(description="Serveur WebSocket local Neo Pétanque HD Online")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8787)
+    ap.add_argument("--db", default=None, help="fichier SQLite du classement (défaut : en mémoire)")
     args = ap.parse_args()
-    hub = OnlineHub()
+    hub = OnlineHub(args.db) if getattr(args, "db", None) else OnlineHub()
     srv = await asyncio.start_server(hub.handle_client, args.host, args.port)
     print(f"Neo Pétanque HD Online Dev WebSocket prêt sur ws://{args.host}:{args.port}/ws", flush=True)
     async with srv:

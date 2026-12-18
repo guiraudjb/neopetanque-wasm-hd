@@ -4,18 +4,18 @@
  */
 'use strict';
 
-const SHELL_CACHE  = 'neopetanque-shell-v44';
-const ASSETS_CACHE = 'neopetanque-assets-v44';
+const SHELL_CACHE  = 'neopetanque-shell-v45';
+const ASSETS_CACHE = 'neopetanque-assets-v45';
 
 const SHELL_FILES = [
   './',
   './index.html',
-  './style.css?v=44',
-  './app.js?v=44',
-  './online.js?v=44',
-  './pwa.js?v=44',
-  './manifest.json?v=44',
-  './core/neopetanque.js?v=44',
+  './style.css?v=45',
+  './app.js?v=45',
+  './online.js?v=45',
+  './pwa.js?v=45',
+  './manifest.json?v=45',
+  './core/neopetanque.js?v=45',
   './core/neopetanque.wasm',
   './icons/icon-192.png',
   './icons/icon-512.png',
