@@ -15,7 +15,7 @@
    "role": "Pointeuse",
    "bio": "Championne de pointe issue de la communauté des gens du voyage, rodée aux grands concours de toute la France.",
    "f": "speciaux/voyageurs_f.webp",
-   "pret": false
+   "pret": true
   },
   {
    "wt": 232,
@@ -31,7 +31,7 @@
    "role": "Tireur",
    "bio": "Tireur redouté des concours, issu de la communauté des gens du voyage : un carreau sur place à chaque mène.",
    "f": "speciaux/voyageurs_m.webp",
-   "pret": false
+   "pret": true
   },
   {
    "wt": 233,
@@ -47,7 +47,7 @@
    "role": "Polyvalente",
    "bio": "En cavale sous le soleil de Floride, elle a troqué les coups montés contre les coups de boule. Imprévisible.",
    "f": "speciaux/floride_f.webp",
-   "pret": false
+   "pret": true
   },
   {
    "wt": 234,
@@ -63,7 +63,7 @@
    "role": "Tireur",
    "bio": "Son complice de cavale : beau parleur, tireur à l'instinct, toujours un œil sur la sortie.",
    "f": "speciaux/floride_m.webp",
-   "pret": false
+   "pret": true
   }
  ]
 }

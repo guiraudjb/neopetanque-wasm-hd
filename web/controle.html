@@ -692,6 +692,8 @@
     <div class="stats-bar" id="stats-bar">
       <span class="stat-pill">Décors : <strong id="stat-decors">--</strong></span>
       <span class="stat-pill">Persos WT : <strong id="stat-persos">--</strong></span>
+      <span class="stat-pill">Spéciaux : <strong id="stat-speciaux">--</strong></span>
+      <span class="stat-pill">Ambiances : <strong id="stat-ambiances">--</strong></span>
       <span class="stat-pill ok">✓ OK : <strong id="stat-ok">0</strong></span>
       <span class="stat-pill err">⚠ À corriger : <strong id="stat-err">0</strong></span>
     </div>
@@ -717,6 +719,7 @@
           <button class="chip" data-c="2" type="button">Asie</button>
           <button class="chip" data-c="3" type="button">Amér.</button>
           <button class="chip" data-c="4" type="button">Océan.</button>
+          <button class="chip" data-c="9" type="button">⭐ Spéciaux</button>
         </div>
         <select id="wt-status-filter" class="select-small" aria-label="Filtrer par état">
           <option value="all">Tous les pays (115)</option>
@@ -775,12 +778,14 @@
             <button class="btn small active" id="btn-scene-bord" type="button">🐦 Animaux bord terrain</button>
             <button class="btn small active" id="btn-scene-player" type="button">🧍 Joueur sur terrain</button>
             <button class="btn small" id="btn-scene-guides" type="button">⊞ Bande horizon</button>
+            <span class="stat-pill" id="amb-status">--</span>
           </div>
           <div class="toolbar-inline">
             <label style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;">
               Biome passants :
               <select id="scene-biome-select" class="select-small" style="width:auto;padding:4px 7px;font-size:11px;">
-                <option value="-1">Auto (sol du pays)</option>
+                <option value="-1">Auto (ambiance du pays si prête, sinon sol du pays)</option>
+                <option value="9">Ambiance du pays (planche assets/wt/ambiance/)</option>
                 <option value="0">0 — Village (baguette, panier, chat, pigeons)</option>
                 <option value="1">1 — Parc (joggeuse, promeneur+chien, poussette)</option>
                 <option value="2">2 — Plage (vacancier, ombrelle, mouettes)</option>
@@ -1051,6 +1056,13 @@
     { name: 'Fanny !', id: 407 },
   ];
 
+  // Personnages spéciaux (assets/wt/speciaux.json) : affichés comme 2 « pays » (duo femme + homme).
+  const SPECIAL_DECOR = { id: 12, s: 'france' };   // décor de présentation : place de La Ciotat
+  const SPECIAL_FLAGS = { VOY: ['#7f1d1d', '#d4a017', '#7f1d1d'], FLA: ['#f472b6', '#2dd4bf', '#f59e0b'] };
+  // Ambiance d'un pays : planche assets/wt/ambiance/NNN_slug.webp (tools/pack_ambiance_pays.py),
+  // emplacements identiques à src/neogeo/ambiance.c (AMB_TAG).
+  let ambIndex = null;
+
   // ---- État global ----
   const QA_STORAGE_KEY = 'neopetanque_qa_v1';
   let qaData = {};
@@ -1117,7 +1129,29 @@
   }
 
   function countryCode(c) {
+    if (c.special) return `special_${c.s}`;
     return `${String(c.id + 1).padStart(3, '0')}_${c.s}`;
+  }
+
+  function numLabel(c) {
+    return c.special ? '⭐' : `#${String(c.id + 1).padStart(3, '0')}`;
+  }
+
+  function specialCountries(sp) {
+    if (!sp || !Array.isArray(sp.joueurs)) return [];
+    const out = [];
+    for (let k = 0; k + 1 < sp.joueurs.length; k += 2) {
+      const f = sp.joueurs[k], m = sp.joueurs[k + 1];
+      const base = f.s.replace(/_f$/, '');
+      out.push({
+        id: 1000 + k, special: true, s: base, n: f.g, iso: f.iso, c: 9, sol: 0, fl: 'h3',
+        fc: SPECIAL_FLAGS[f.iso] || ['#334155', '#ffffff', '#ef4444'],
+        f: [f.n, f.style, f.arch], m: [m.n, m.style, m.arch],
+        ps: (f.pret ? 1 : 0) | (m.pret ? 2 : 0),
+        bio: [f.bio, m.bio],
+      });
+    }
+    return out;
   }
 
   function hasSheet(c, sex) {
@@ -1148,10 +1182,21 @@
     return entry;
   }
 
-  function wtDecorUrl(c) { return `assets/wt/decors/${countryCode(c)}.webp`; }
-  function wtAbordsUrl(c) { return `assets/wt/abords/${countryCode(c)}.webp`; }
-  function wtHymneUrl(c) { return `assets/wt/hymnes/${countryCode(c)}.mp3`; }
-  function wtSheetUrl(c, sex) { return `assets/wt/persos/${countryCode(c)}_${sex}.webp?t=${state.cacheBust}`; }
+  function decorCode(c) { return c.special ? countryCode(SPECIAL_DECOR) : countryCode(c); }
+  function wtDecorUrl(c) { return `assets/wt/decors/${decorCode(c)}.webp`; }
+  function wtAbordsUrl(c) { return `assets/wt/abords/${decorCode(c)}.webp`; }
+  function wtHymneUrl(c) { return `assets/wt/hymnes/${decorCode(c)}.mp3`; }
+  function wtSheetUrl(c, sex) {
+    if (c.special) return `assets/wt/speciaux/${c.s}_${sex}.webp?t=${state.cacheBust}`;
+    return `assets/wt/persos/${countryCode(c)}_${sex}.webp?t=${state.cacheBust}`;
+  }
+  function ambEntry(c) {
+    return (!c || c.special || !ambIndex || !ambIndex.pays) ? null : ambIndex.pays[String(c.id)] || null;
+  }
+  function ambUrl(c) {
+    const e = ambEntry(c);
+    return e ? `assets/wt/ambiance/${e.f}?t=${state.cacheBust}` : '';
+  }
 
   function currentCountry() {
     return state.countries.find((c) => c.id === state.selectedId) || state.countries[0] || null;
@@ -1163,24 +1208,35 @@
       state.cacheBust = Date.now();
       // Purge le cache des planches persos pour voir les nouvelles images fraîchement générées
       for (const k of [...imgCache.keys()]) {
-        if (k.includes('assets/wt/persos/')) imgCache.delete(k);
+        if (k.includes('assets/wt/persos/') || k.includes('assets/wt/speciaux/') || k.includes('assets/wt/ambiance/')) imgCache.delete(k);
       }
     }
-    const r = await fetch(`assets/wt/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+    const nc = { cache: 'no-store' };
+    const [r, rs, ra] = await Promise.all([
+      fetch(`assets/wt/manifest.json?t=${Date.now()}`, nc),
+      fetch(`assets/wt/speciaux.json?t=${Date.now()}`, nc).catch(() => null),
+      fetch(`assets/wt/ambiance/index.json?t=${Date.now()}`, nc).catch(() => null),
+    ]);
     const data = await r.json();
-    state.countries = data.countries || [];
+    const sp = rs && rs.ok ? await rs.json().catch(() => null) : null;
+    ambIndex = ra && ra.ok ? await ra.json().catch(() => null) : null;
+    state.countries = (data.countries || []).concat(specialCountries(sp));
     updateStats();
     applyFilters();
     renderSelectedCountry();
   }
 
   function updateStats() {
-    const total = state.countries.length;
-    let readyPersos = 0;
+    const pays = state.countries.filter((c) => !c.special);
+    const total = pays.length;
+    let readyPersos = 0, readySp = 0, nbSp = 0;
     for (const c of state.countries) {
-      if (hasSheet(c, 'f')) readyPersos++;
-      if (hasSheet(c, 'm')) readyPersos++;
+      const n = (hasSheet(c, 'f') ? 1 : 0) + (hasSheet(c, 'm') ? 1 : 0);
+      if (c.special) { readySp += n; nbSp += 2; } else readyPersos += n;
     }
+    const nbAmb = ambIndex && ambIndex.pays ? Object.keys(ambIndex.pays).length : 0;
+    document.getElementById('stat-speciaux').textContent = `${readySp} / ${nbSp}`;
+    document.getElementById('stat-ambiances').textContent = `${nbAmb} / ${Math.max(0, total - 1)}`;
     let okCount = 0;
     let errCount = 0;
     for (const v of Object.values(qaData)) {
@@ -1237,16 +1293,17 @@
       const rf = hasSheet(c, 'f');
       const rm = hasSheet(c, 'm');
       const qa = countryQAState(c);
-      const num = String(c.id + 1).padStart(3, '0');
+      const amb = ambEntry(c) ? '<span class="mini-tag ready" title="Planche d\'ambiance prête">A</span>' : '';
       div.innerHTML = `
         <div class="flag-mini" style="${flagStyle(c)}"></div>
         <div class="country-meta">
-          <div class="country-name">#${num} ${c.n}</div>
+          <div class="country-name">${numLabel(c)} ${c.n}</div>
           <div class="country-sub">♀ ${c.f[0]} · ♂ ${c.m[0]}</div>
         </div>
         <div class="badges-col">
           <span class="mini-tag ${rf ? 'ready' : ''}" title="Joueuse">F</span>
           <span class="mini-tag ${rm ? 'ready' : ''}" title="Joueur">H</span>
+          ${amb}
           ${qa === 'err' ? '<span class="mini-tag qa-err" title="À corriger">⚠</span>' : ''}
           ${qa === 'ok' ? '<span class="mini-tag qa-ok" title="Validé OK">✓</span>' : ''}
         </div>
@@ -1332,10 +1389,17 @@
   function renderSelectedCountry() {
     const c = currentCountry();
     if (!c) return;
-    const num = String(c.id + 1).padStart(3, '0');
     document.getElementById('cur-flag').style.cssText = `width:34px;height:22px;${flagStyle(c)}`;
-    document.getElementById('cur-title').textContent = `#${num} ${c.n} (${c.iso})`;
-    document.getElementById('cur-meta').textContent = `${CONTINENTS[c.c] || '?'} · Sol : ${SOL_NAMES[c.sol] || '?'}`;
+    document.getElementById('cur-title').textContent = `${numLabel(c)} ${c.n} (${c.iso})`;
+    document.getElementById('cur-meta').textContent = c.special
+      ? 'Personnages spéciaux · débloqués en fin de World Tour · décor de présentation : France'
+      : `${CONTINENTS[c.c] || '?'} · Sol : ${SOL_NAMES[c.sol] || '?'}`;
+    const ast = document.getElementById('amb-status');
+    if (ast) {
+      ast.textContent = c.special ? 'Ambiance : —' : (ambEntry(c) ? 'Ambiance du pays : planche prête ✓' : 'Ambiance : passants génériques (planche à venir)');
+    }
+    const au = ambUrl(c);
+    if (au) loadImg(au).promise.then(() => { if (currentCountry() === c) renderDecorArea(); });
 
     const rf = hasSheet(c, 'f');
     const rm = hasSheet(c, 'm');
@@ -1388,7 +1452,7 @@
         const img = document.createElement('img');
         img.src = decUrl;
         img.alt = `Décor ${c.n}`;
-        img.addEventListener('click', () => openLightbox(decUrl, `Décor — #${String(c.id + 1).padStart(3, '0')} ${c.n}`));
+        img.addEventListener('click', () => openLightbox(decUrl, `Décor — ${numLabel(c)} ${c.n}`));
         raw.appendChild(cap);
         raw.appendChild(img);
       }
@@ -1403,7 +1467,7 @@
           const im = document.createElement('img');
           im.src = abUrl;
           im.alt = `Abords ${c.n}`;
-          im.addEventListener('click', () => openLightbox(abUrl, `Abords — #${String(c.id + 1).padStart(3, '0')} ${c.n}`));
+          im.addEventListener('click', () => openLightbox(abUrl, `Abords — ${numLabel(c)} ${c.n}`));
           row.appendChild(im);
         }
         raw.appendChild(cap);
@@ -1432,6 +1496,53 @@
     }
   }
 
+  // Ambiance d'un pays : mêmes boîtes que les sprites génériques du moteur (ambiance.c, PAYS[]),
+  // images tirées de la planche du pays (case posée en bas de la boîte, au centre pour le vol).
+  function ambBiome(base) {
+    return {
+      name: 'Pays', yMin: base.yMin, yAmp: base.yAmp, birdYMin: base.birdYMin, birdYAmp: base.birdYAmp, birdAmb: 4,
+      walkers: [
+        { amb: 0, speed: 3, pas: 5, zoom: 150, larg: 2, haut: 3 },
+        { amb: 1, speed: 4, pas: 5, zoom: 150, larg: 2, haut: 3 },
+        { amb: 2, speed: 6, pas: 4, zoom: 110, larg: 2, haut: 2 },
+      ],
+      bord: [
+        { amb: 3, x: -16, y: 156, size: 16, peck: true, dir: 1 },
+        { amb: 3, x: -24, y: 168, size: 18, peck: true, dir: -1 },
+        { amb: 6, walkAmb: 5, x: 332, y: 176, size: 26, sit: true, dir: -1 },
+      ],
+    };
+  }
+
+  function ambCell(index, t, slot, img) {
+    const C = index.case;
+    let row = slot, col = img % 6, key = index.slots[slot];
+    if (slot === 3 && img === 6) { key = 'oiseau_2'; [row, col] = index.fixes.oiseau_2; }
+    else if (slot === 6) { key = 'bord_repos'; [row, col] = index.fixes.bord_repos; }
+    const sz = t[key];
+    if (!sz) return null;
+    const centre = slot === 4;
+    return [col * C + ((C - sz[0]) >> 1), row * C + (centre ? ((C - sz[1]) >> 1) : C - sz[1]), sz[0], sz[1], centre];
+  }
+
+  function drawAmb(ctx, amb, slot, img, dx, dy, dw, dh, flip) {
+    const cell = ambCell(ambIndex, amb.t, slot, img);
+    if (!cell) return;
+    const k = Math.min(dw / cell[2], dh / cell[3]);
+    const ow = cell[2] * k, oh = cell[3] * k;
+    const x = dx + (dw - ow) / 2;
+    const y = cell[4] ? dy + (dh - oh) / 2 : dy + dh - oh;
+    if (flip) {
+      ctx.save();
+      ctx.translate(x + ow, y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(amb.img, cell[0], cell[1], cell[2], cell[3], 0, 0, ow, oh);
+      ctx.restore();
+    } else {
+      ctx.drawImage(amb.img, cell[0], cell[1], cell[2], cell[3], x, y, ow, oh);
+    }
+  }
+
   // Rendu assemblé & animé 100 % fidèle au moteur (scene.c + ambiance.c)
   function drawAssembledScene(ctx, W, H, opts, nowMs) {
     ctx.clearRect(0, 0, W, H);
@@ -1441,7 +1552,8 @@
     const horizonY = Math.round(HORIZON * scaleU);
     const biomeIdx = Math.max(0, Math.min(4, opts.biomeIdx != null ? opts.biomeIdx : (opts.sol || 0)));
     const solIdx = Math.max(0, Math.min(4, opts.sol || 0));
-    const biome = BIOME_AMBIANCE[biomeIdx];
+    const amb = opts.amb && opts.amb.img ? opts.amb : null;
+    const biome = amb ? ambBiome(BIOME_AMBIANCE[biomeIdx]) : BIOME_AMBIANCE[biomeIdx];
     const tSec = nowMs * 0.001;
 
     // 1. Décor 16:9 (HW_DECOR : y = HORIZON - 112 = -16 .. +96, exactement comme scene.c)
@@ -1473,7 +1585,7 @@
         const vPixPerSec = (w.speed / 8) * 60; // exactement vitesse en 1/8 px par frame à 60 FPS
         const rawPhase = ((tSec * vPixPerSec + idx * 145 + (opts.seed || 0) * 37) % span);
         const px = dir > 0 ? (xMin + rawPhase) : (xMax - rawPhase);
-        drawList.push({ spr: w.spr, px, feetY, zoom, dir, pas: w.pas, larg: w.larg, haut: w.haut });
+        drawList.push({ spr: w.spr, amb: w.amb, px, feetY, zoom, dir, pas: w.pas, larg: w.larg, haut: w.haut });
 
         if (w.follower) {
           const f = w.follower;
@@ -1495,6 +1607,16 @@
       drawList.sort((a, b) => a.feetY - b.feetY);
 
       for (const p of drawList) {
+        if (p.amb != null && amb) {
+          const step = p.pas > 2 ? (p.pas - 2) : 2;
+          const pas = Math.floor((Math.floor(p.px) + 640) / step) % 6;
+          const af = p.dir < 0 ? ((6 - pas) % 6) : pas;
+          const vW = p.larg * ((p.zoom >> 4) + 1);
+          const vH = (p.haut * 16 * (p.zoom + 1)) >> 8;
+          drawAmb(ctx, amb, p.amb, af, Math.round(ox + (p.px - vW / 2) * scaleU), Math.round((p.feetY - vH) * scaleU),
+                  Math.round(vW * scaleU), Math.round(vH * scaleU), p.dir < 0);
+          continue;
+        }
         const rects = getHdSpriteRects(p.spr);
         if (!rects.length) continue;
         const step = p.pas > 2 ? (p.pas - 2) : 2;
@@ -1512,7 +1634,7 @@
       }
 
       // 2 oiseaux en vol dans le ciel
-      const birdRects = getHdSpriteRects(biome.birdSpr);
+      const birdRects = amb ? [0, 1, 2, 3, 4, 5] : getHdSpriteRects(biome.birdSpr);
       if (birdRects.length) {
         for (let bi = 0; bi < 2; bi++) {
           const bDir = bi === 0 ? 1 : -1;
@@ -1526,7 +1648,8 @@
           const rect = birdRects[(baf + birdRects.length) % birdRects.length];
           const dw = Math.round(16 * scaleU);
           const dh = Math.round(16 * scaleU);
-          drawHdRect(ctx, rect, Math.round(ox + bx * scaleU), Math.round(by * scaleU), dw, dh, bDir < 0);
+          if (amb) drawAmb(ctx, amb, 4, rect, Math.round(ox + bx * scaleU), Math.round(by * scaleU), dw, dh, bDir < 0);
+          else drawHdRect(ctx, rect, Math.round(ox + bx * scaleU), Math.round(by * scaleU), dw, dh, bDir < 0);
         }
       }
     }
@@ -1593,6 +1716,27 @@
           frameIdx = walk ? Math.floor(tSec * 8) : 0;
         } else if (a.peck) {
           frameIdx = Math.floor(tSec * 3.5 + i) % 3 === 1 ? 1 : 0;
+        }
+
+        if (a.amb != null && amb) {
+          let slot = a.amb, img = 0;
+          if (a.sit) {
+            const walk = ((tSec + i * 3) % 7) > 5.2;
+            slot = walk ? a.walkAmb : a.amb;
+            img = walk ? Math.floor(tSec * 8) % 6 : 0;
+          } else if (a.peck) {
+            img = frameIdx ? 6 : 0;               // picore : image fixe de la planche
+          }
+          const dh = Math.round(a.size * scaleU);
+          const dw = dh;
+          const dx = Math.round(ox + xVirt * scaleU - dw / 2);
+          const dy = Math.round(yVirt * scaleU - dh);
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.beginPath();
+          ctx.ellipse(dx + dw * 0.5, dy + dh - 2, dw * 0.34, Math.max(2, dh * 0.1), 0, 0, Math.PI * 2);
+          ctx.fill();
+          drawAmb(ctx, amb, slot, img, dx, dy, dw, dh, dir < 0);
+          continue;
         }
 
         const rects = getHdSpriteRects(sprId);
@@ -1679,8 +1823,15 @@
       if (showSex) playerSheet = loadImg(wtSheetUrl(c, showSex));
     }
 
-    const biomeIdx = state.sceneBiomeOverride >= 0 ? state.sceneBiomeOverride : c.sol;
+    const ov = state.sceneBiomeOverride;
+    const biomeIdx = (ov >= 0 && ov <= 4) ? ov : c.sol;
+    let amb = null;
+    if ((ov === -1 || ov === 9) && ambEntry(c)) {
+      const e = loadImg(ambUrl(c));
+      if (e.ready) amb = { img: e.img, t: ambEntry(c).t };
+    }
     drawAssembledScene(ctx, canvas.width, canvas.height, {
+      amb,
       wtDecorImg: dec,
       wtAbordsImg: ab,
       sol: c.sol,
@@ -1748,7 +1899,7 @@
       const empty = document.createElement('div');
       empty.className = 'empty-banner';
       empty.innerHTML = `<strong>⏳ ${name} — En attente de génération GPU</strong>
-        Ce personnage n'est pas encore dans <code>web/assets/wt/persos/${code}.webp</code>.<br/>
+        Ce personnage n'est pas encore dans <code>web/${wtSheetUrl(c, sex).split('?')[0]}</code>.<br/>
         Clique sur <strong>🔄 Actualiser</strong> en haut dès que le GPU avance.`;
       box.appendChild(empty);
       return box;
