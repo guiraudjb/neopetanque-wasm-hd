@@ -6,6 +6,7 @@
 #include <ngdevkit/types.h>
 #include "jeu.h"
 #include "world_tour_data.h"
+#include "speciaux_data.h"
 
 /* Charge la progression World Tour depuis le stockage persistant. */
 void world_tour_init(void);
@@ -26,6 +27,11 @@ u8 world_tour_joueur_debloque(u8 wtid);
 /* Joueur World Tour d'un wtid (NULL si wtid hors 1..230). */
 const WtJoueur *world_tour_joueur(u8 wtid);
 const char *world_tour_style(u8 wtid);
+/* Pays d'un joueur (nom ASCII court, code à 3 lettres) ; groupe pour un personnage spécial. */
+const char *world_tour_origine(u8 wtid);
+const char *world_tour_iso(u8 wtid);
+/* Personnages spéciaux (WT_ID_SPECIAL..WT_ID_MAX) : débloqués quand les 115 pays sont battus. */
+u8 world_tour_speciaux_debloques(void);
 /* Tenue portée par Fanny (gagnée au quiz bonus d'un pays) : 0 = classique, 1..115 = pays + 1. */
 u8 world_tour_tenue(void);
 

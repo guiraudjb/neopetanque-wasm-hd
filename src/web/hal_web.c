@@ -647,7 +647,7 @@ void *web_online_get_name_buf(void)
 
 EMSCRIPTEN_KEEPALIVE
 /* Composition des deux équipes en ligne, écrite par online.js avant web_online_launch :
-   [0..5] archétypes (e*3+k), [6..11] joueurs World Tour (0 = légende, 1..230). */
+   [0..5] archétypes (e*3+k), [6..11] joueurs World Tour (0 = légende, 1..230, 231..234 spéciaux). */
 static u8 net_team_buf[12];
 
 EMSCRIPTEN_KEEPALIVE
@@ -681,7 +681,7 @@ void web_online_launch(unsigned int graine, int terrain, int formation, int dist
             for (k = 0; k < 3; k++) {
                 u8 p = net_team_buf[e * 3 + k], w = net_team_buf[6 + e * 3 + k];
                 net_pending_opt.compo_perso[e][k] = p < NB_PERSOS ? p : (u8)((e * 3 + k) % NB_PERSOS);
-                net_pending_opt.compo_wt[e][k] = w <= 230 ? w : 0;
+                net_pending_opt.compo_wt[e][k] = w <= 234 ? w : 0;   /* WT_ID_MAX (speciaux_data.h) */
             }
     }
     memcpy(net_pending_opt.nom_j1, net_name_buf, 15);

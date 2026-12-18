@@ -12,6 +12,7 @@
 #include "cine.h"
 #include "prefs.h"
 #include "world_tour_data.h"
+#include "world_tour.h"
 #include "net.h"
 
 enum {
@@ -310,7 +311,7 @@ static u8 membre_wt(int e, int k)
     u8 w;
     if (!J.opt.compo || e < 0 || e > 1 || k < 0 || k > 2) return 0;
     w = J.opt.compo_wt[e][k];
-    return (w >= 1 && w <= WT_NB_PAYS * 2) ? w : 0;
+    return (w >= 1 && w <= WT_ID_MAX) ? w : 0;
 }
 
 /* Tag de rendu du membre (planche World Tour de l'emplacement e*3+k), 0 sans planche. */
@@ -330,8 +331,8 @@ static const char *style_courant(void)
     };
     u8 wtid = membre_wt(J.equipe, joueur_courant(&J.mene, (Formation)J.opt.formation, J.equipe));
     if (wtid) {
-        const WtPays *p = &WT_PAYS[(wtid - 1) >> 1];
-        return ((wtid - 1) & 1) ? STYLES_WT_M[p->homme.style % 3] : STYLES_WT_F[p->femme.style % 3];
+        const WtJoueur *wj = world_tour_joueur(wtid);
+        return ((wtid - 1) & 1) ? STYLES_WT_M[wj->style % 3] : STYLES_WT_F[wj->style % 3];
     }
     return STYLES_CARAC[perso_courant(J.equipe)];
 }
@@ -345,8 +346,7 @@ static const char *nom_joueur(int e)
     {
         u8 w = membre_wt(e, joueur_courant(&J.mene, (Formation)J.opt.formation, e));
         if (w) {                                 /* joueur World Tour d'une équipe composée */
-            const WtPays *p = &WT_PAYS[(w - 1) >> 1];
-            return ((w - 1) & 1) ? p->homme.nom : p->femme.nom;
+            return world_tour_joueur(w)->nom;
         }
     }
     return NOMS[perso_courant(e)];
@@ -515,7 +515,7 @@ void jeu_demarrer(const OptionsJeu *o)
             for (e = 0; e < 2; e++)
                 for (k = 0; k < 3; k++) {
                     J.equipes[e][k] = (u8)(o->compo_perso[e][k] % NB_PERSOS);
-                    wt6[e * 3 + k] = o->compo_wt[e][k] <= WT_NB_PAYS * 2 ? o->compo_wt[e][k] : 0;
+                    wt6[e * 3 + k] = o->compo_wt[e][k] <= WT_ID_MAX ? o->compo_wt[e][k] : 0;
                 }
             if (o->wt_pays >= 1 && o->wt_pays <= WT_NB_PAYS) {      /* 3 : décor du pays seulement */
                 web_wt_set((int)(o->wt_pays - 1), 3, (int)J.equipes[1][0]);
@@ -774,8 +774,7 @@ static void lancer(fx puissance, fx ecart)
         if (J.opt.compo) {
             u8 wtid = membre_wt(J.equipe, joueur_courant(&J.mene, (Formation)J.opt.formation, J.equipe));
             if (wtid) {
-                const WtPays *p = &WT_PAYS[(wtid - 1) >> 1];
-                const WtJoueur *wj = ((wtid - 1) & 1) ? &p->homme : &p->femme;
+                const WtJoueur *wj = world_tour_joueur(wtid);
                 m = (fx)(((int32_t)(is_tir ? wj->tr : wj->pt) * FX_UN) / 100);
             } else {
                 const Carac *k = &CARAC[perso_courant(J.equipe)];

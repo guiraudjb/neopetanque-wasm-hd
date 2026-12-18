@@ -506,6 +506,8 @@
 
   // World Tour (115 pays / 230 joueurs) : chargement paresseux zéro-bloat VRAM
   let wtManifest = null;
+  let speciaux = null;                // personnages spéciaux (identifiants 231..234)
+  const WT_ID_SPECIAL = 231, WT_ID_MAX = 234;
   let glWtDecorIdx = -1;
   let glWtAbordsIdx = -1;
   let glWtPortraitIdx = -1;
@@ -929,6 +931,10 @@
   }
 
   function compoSheetUrl(id) {
+    if (id >= WT_ID_SPECIAL) {               // personnage spécial (assets/wt/speciaux.json)
+      const j = speciaux && speciaux.joueurs.find((x) => x.wt === id);
+      return j && j.pret ? `assets/wt/${j.f}?v=${MUSIC_VER}` : '';
+    }
     if (!id || !wtManifest || !wtManifest.countries) return '';
     const pays = (id - 1) >> 1;
     const male = (id - 1) & 1;
@@ -973,7 +979,7 @@
       return;
     }
     for (let i = 0; i < COMPO_SLOTS; i++) {
-      const id = (ids[i] | 0) > 0 && (ids[i] | 0) <= 230 ? ids[i] | 0 : 0;
+      const id = (ids[i] | 0) > 0 && (ids[i] | 0) <= WT_ID_MAX ? ids[i] | 0 : 0;
       if (compoState.ids[i] !== id) {
         compoState.ids[i] = id;
         compoState.ready[i] = false;
@@ -2536,17 +2542,21 @@
 
       const assetDir = useTvPack ? 'assets/hd-tv' : 'assets/hd';
       setStatus(useTvPack ? 'Chargement pack TV léger…' : 'Chargement WASM & manifeste HD…', 'idle');
-      const [mod, manifestRes, musRes, wtRes, ambRes] = await Promise.all([
+      const [mod, manifestRes, musRes, wtRes, ambRes, spRes] = await Promise.all([
         window.createNeoPetanqueModule(),
         fetch(`${assetDir}/manifest.json?t=${Date.now()}`, { cache: 'no-store' }),
         fetch('assets/musiques.json'),
         fetch(`assets/wt/manifest.json?v=${MUSIC_VER}`).catch(() => null),
         fetch(`assets/wt/ambiance/index.json?v=${MUSIC_VER}`).catch(() => null),
+        fetch(`assets/wt/speciaux.json?v=${MUSIC_VER}`).catch(() => null),
       ]);
       if (!manifestRes.ok) throw new Error(`${assetDir}/manifest.json introuvable`);
       const manifest = await manifestRes.json();
       if (musRes.ok) musiquesData = await musRes.json();
       if (wtRes && wtRes.ok) wtManifest = await wtRes.json();
+      if (spRes && spRes.ok) {
+        try { speciaux = await spRes.json(); } catch { speciaux = null; }
+      }
       if (ambRes && ambRes.ok) {
         try { ambIndex = await ambRes.json(); ambDefs = new Set(ambIndex.defs || []); } catch { ambIndex = null; }
       }

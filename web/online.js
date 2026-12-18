@@ -26,6 +26,10 @@
 
   const SOL_NAMES = ['Terre ocre', 'Gravier', 'Sable', 'Latérite', 'Temple'];
   const WT_STYLE_NAMES = ['Pointeur', 'Tireur', 'Polyvalent'];
+  // Personnages spéciaux (assets/wt/speciaux.json) : identifiants 231..234, débloqués quand les
+  // 115 pays du World Tour sont battus.
+  const WT_ID_SPECIAL = 231;
+  const WT_ID_MAX = 234;
   const WT_STYLE_NAMES_F = ['Pointeuse', 'Tireuse', 'Polyvalente'];
   const RADAR_AXES = ['Point', 'Tir', 'Précision', 'Effet', 'Sang-froid'];
 
@@ -366,7 +370,7 @@
     if (!m || typeof m !== 'object') return { ...d };
     return {
       canon: Math.max(0, Math.min(5, Number(m.canon) | 0)),
-      wt: Math.max(0, Math.min(230, Number(m.wt) | 0)),
+      wt: Math.max(0, Math.min(WT_ID_MAX, Number(m.wt) | 0)),
     };
   }
 
@@ -396,7 +400,33 @@
   }
 
   function isWtUnlocked(wt) {
+    if (wt >= WT_ID_SPECIAL) return net.unlocked.size >= 115;
     return !wt || net.unlocked.has((wt - 1) >> 1);
+  }
+
+  // Profils des personnages spéciaux, en tête de l'onglet World Tour.
+  function buildSpeciaux(d) {
+    if (!d || !Array.isArray(d.joueurs)) return [];
+    return d.joueurs.map((j) => ({
+      canon: j.arch % 6,
+      wt: j.wt,
+      sex: j.sexe ? 'm' : 'f',
+      name: j.n,
+      country: j.g,
+      iso: j.iso,
+      fl: 'h3',
+      fc: j.iso === 'VOY' ? ['#7f1d1d', '#d4a017', '#7f1d1d'] : ['#f472b6', '#2dd4bf', '#f59e0b'],
+      role: `${j.role} · ${j.g}`,
+      sol: 0,
+      bio: j.bio,
+      stats: [noteDepuisMult(j.pt), noteDepuisMult(j.tr), 90, 88, 90],
+      photoUrl: j.pret ? VIGNETTES_URL : CANON_PLAYERS[j.arch % 6].photoUrl,
+      vigIdx: j.pret ? j.wt - 1 : -1,
+      sheetUrl: j.pret ? `assets/wt/${j.f}` : '',
+      isSheet: false,
+      special: true,
+      fallbackCanon: CANON_PLAYERS[j.arch % 6],
+    }));
   }
 
   // Un joueur World Tour plus débloqué (progression effacée) redevient sa légende d'archétype.
@@ -542,11 +572,13 @@
   populateTerrains();
 
   const fetchJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  Promise.all([fetchJson('assets/wt/manifest.json'), fetchJson('assets/wt/stats.json')]).then(([d, st]) => {
+  Promise.all([fetchJson('assets/wt/manifest.json'), fetchJson('assets/wt/stats.json'),
+    fetchJson('assets/wt/speciaux.json')]).then(([d, st, sp]) => {
     if (st && Array.isArray(st.pttr)) net.wtStats = st.pttr;
     if (d && Array.isArray(d.countries)) {
       net.wtCountries = d.countries;
-      net.wtPlayers = buildWtProfiles(d.countries);
+      const wtProfils = buildWtProfiles(d.countries);
+      net.wtPlayers = buildSpeciaux(sp).concat(wtProfils);
       btnPickerWt.textContent = `🌍 World Tour (${net.wtPlayers.length})`;
       populateTerrains();
       renderMyPlayerBanner();
@@ -689,7 +721,9 @@
         btn.appendChild(sb);
         btn.addEventListener('click', () => {
           if (locked) {
-            showToast(`🔒 ${p.name} : bats ${p.country} au World Tour pour débloquer ses deux joueurs.`, 3200);
+            showToast(p.special
+              ? `🔒 ${p.name} : personnage spécial, débloqué quand tu as battu les 115 pays du World Tour.`
+              : `🔒 ${p.name} : bats ${p.country} au World Tour pour débloquer ses deux joueurs.`, 3200);
             renderPlayerSheet({ canon: p.canon, wt: p.wt });
             return;
           }

@@ -1,0 +1,69 @@
+{
+ "premier": 231,
+ "joueurs": [
+  {
+   "wt": 231,
+   "s": "voyageurs_f",
+   "n": "Rosalie",
+   "g": "Gens du voyage",
+   "iso": "VOY",
+   "sexe": 0,
+   "style": 0,
+   "arch": 5,
+   "pt": 72,
+   "tr": 92,
+   "role": "Pointeuse",
+   "bio": "Championne de pointe issue de la communauté des gens du voyage, rodée aux grands concours de toute la France.",
+   "f": "speciaux/voyageurs_f.webp",
+   "pret": false
+  },
+  {
+   "wt": 232,
+   "s": "voyageurs_m",
+   "n": "Tony",
+   "g": "Gens du voyage",
+   "iso": "VOY",
+   "sexe": 1,
+   "style": 1,
+   "arch": 2,
+   "pt": 94,
+   "tr": 70,
+   "role": "Tireur",
+   "bio": "Tireur redouté des concours, issu de la communauté des gens du voyage : un carreau sur place à chaque mène.",
+   "f": "speciaux/voyageurs_m.webp",
+   "pret": false
+  },
+  {
+   "wt": 233,
+   "s": "floride_f",
+   "n": "Coco",
+   "g": "Floride",
+   "iso": "FLA",
+   "sexe": 0,
+   "style": 2,
+   "arch": 0,
+   "pt": 82,
+   "tr": 82,
+   "role": "Polyvalente",
+   "bio": "En cavale sous le soleil de Floride, elle a troqué les coups montés contre les coups de boule. Imprévisible.",
+   "f": "speciaux/floride_f.webp",
+   "pret": false
+  },
+  {
+   "wt": 234,
+   "s": "floride_m",
+   "n": "Ray",
+   "g": "Floride",
+   "iso": "FLA",
+   "sexe": 1,
+   "style": 1,
+   "arch": 3,
+   "pt": 96,
+   "tr": 76,
+   "role": "Tireur",
+   "bio": "Son complice de cavale : beau parleur, tireur à l'instinct, toujours un œil sur la sortie.",
+   "f": "speciaux/floride_m.webp",
+   "pret": false
+  }
+ ]
+}

@@ -38,7 +38,7 @@ def clean_member(m):
         wt = int(m.get("wt", 0) or 0)
     except (TypeError, ValueError):
         canon, wt = 0, 0
-    return {"canon": max(0, min(5, canon)), "wt": max(0, min(230, wt))}
+    return {"canon": max(0, min(5, canon)), "wt": max(0, min(234, wt))}  # 231..234 : spéciaux
 
 
 def clean_player(p):

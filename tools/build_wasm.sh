@@ -26,6 +26,7 @@ SOURCES=(
   "${REPO_ROOT}/src/gen/world_tour_data.c"
   "${REPO_ROOT}/src/gen/quiz_fanny.c"
   "${REPO_ROOT}/src/gen/ambiance_pays.c"
+  "${REPO_ROOT}/src/gen/speciaux_data.c"
   "${REPO_ROOT}/src/neogeo/aide.c"
   "${REPO_ROOT}/src/neogeo/ambiance.c"
   "${REPO_ROOT}/src/neogeo/camera.c"

@@ -139,14 +139,33 @@ u8 world_tour_pays_rang(u8 r)
     return r < WT_NB_PAYS ? ordre[r] : 0;
 }
 
+u8 world_tour_speciaux_debloques(void)
+{
+    return world_tour_nb_battus() >= WT_NB_PAYS;
+}
+
 u8 world_tour_joueur_debloque(u8 wtid)
 {
+    if (wtid >= WT_ID_SPECIAL && wtid <= WT_ID_MAX) return world_tour_speciaux_debloques();
     return (wtid >= 1 && wtid <= WT_NB_PAYS * 2) ? world_tour_pays_battu((u8)((wtid - 1) >> 1)) : 0;
+}
+
+const char *world_tour_origine(u8 wtid)
+{
+    if (wtid >= WT_ID_SPECIAL && wtid <= WT_ID_MAX) return WT_SPECIAUX[wtid - WT_ID_SPECIAL].groupe;
+    return (wtid >= 1 && wtid <= WT_NB_PAYS * 2) ? WT_PAYS[(wtid - 1) >> 1].nom : "";
+}
+
+const char *world_tour_iso(u8 wtid)
+{
+    if (wtid >= WT_ID_SPECIAL && wtid <= WT_ID_MAX) return WT_SPECIAUX[wtid - WT_ID_SPECIAL].iso;
+    return (wtid >= 1 && wtid <= WT_NB_PAYS * 2) ? WT_PAYS[(wtid - 1) >> 1].iso : "LEG";
 }
 
 const WtJoueur *world_tour_joueur(u8 wtid)
 {
     const WtPays *p;
+    if (wtid >= WT_ID_SPECIAL && wtid <= WT_ID_MAX) return &WT_SPECIAUX[wtid - WT_ID_SPECIAL].joueur;
     if (wtid < 1 || wtid > WT_NB_PAYS * 2) return 0;
     p = &WT_PAYS[(wtid - 1) >> 1];
     return ((wtid - 1) & 1) ? &p->homme : &p->femme;
@@ -450,6 +469,44 @@ static void wt_annoncer_deblocage(u8 pid)
         ihm_centre(26, PAL_JAUNE, buf);
     }
     for (t = 0; t < 240; t++) {
+        attendre_image();
+        if (t > 30 && ((bios_p1change | bios_p2change) & (CNT_A | CNT_B))) break;
+    }
+    video_masquer(HW_MONDE, HW_MAX);
+    web_compo_set(0);
+    ihm_effacer();
+}
+
+/* Les 115 pays battus : les personnages spéciaux rejoignent l'effectif (4 portraits). */
+static void wt_annoncer_speciaux(void)
+{
+    u8 wt6[6] = { 0, 0, 0, 0, 0, 0 }, k;
+    char buf[44], *q;
+    u16 t;
+    ihm_effacer();
+    video_masquer(HW_MONDE, HW_MAX);
+    son_jouer(SND_OVATION);
+    for (k = 0; k < WT_NB_SPECIAUX && k < 4; k++) wt6[k] = (u8)(WT_ID_SPECIAL + k);
+    web_compo_set(wt6);
+    for (k = 0; k < WT_NB_SPECIAUX && k < 4; k++) {
+        video_angle((u8)(128 + 16 * k));
+        video_sprite((u16)(HW_WT_PORTRAIT + 8 * k), PORTRAITS_ARCH[WT_SPECIAUX[k].joueur.archetype % NB_PERSOS],
+                     (s16)(14 + 76 * k), 44, 160);
+    }
+    video_angle(0);
+    ihm_centre(2, PAL_JAUNE, "WORLD TOUR TERMINE !");
+    ihm_centre(4, PAL_BLANC, "PERSONNAGES SPECIAUX DEBLOQUES");
+    for (k = 0; k + 1 < WT_NB_SPECIAUX; k += 2) {
+        q = copier(buf, WT_SPECIAUX[k].joueur.nom);
+        q = copier(q, " ET ");
+        q = copier(q, WT_SPECIAUX[k + 1].joueur.nom);
+        q = copier(q, " (");
+        q = copier(q, WT_SPECIAUX[k].groupe);
+        copier(q, ")");
+        ihm_centre((u8)(18 + k), PAL_BLANC, buf);
+    }
+    ihm_centre(24, PAL_BLEU, "A CHOISIR EN PARTIE LIBRE ET EN LIGNE");
+    for (t = 0; t < 300; t++) {
         attendre_image();
         if (t > 30 && ((bios_p1change | bios_p2change) & (CNT_A | CNT_B))) break;
     }
@@ -798,6 +855,7 @@ void world_tour_jouer(const OptionsJeu *base_opt)
                     bloc_wt.dernier_pays = pid;
                     wt_sauvegarder();
                     if (nouveau) wt_annoncer_deblocage(pid);
+                    if (nouveau && world_tour_nb_battus() == WT_NB_PAYS) wt_annoncer_speciaux();
                     /* Bonus : le quiz du pays, tant que sa tenue n'est pas gagnée (B : plus tard). */
                     if (!(bloc_wt.vaincus[pid] & WT_TENUE))
                         wt_quiz(base_opt, pid, t * 2654435761u + (u32)pid * 31u + 5u);

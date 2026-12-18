@@ -20,7 +20,7 @@ function cleanName(raw, fallback = 'JOUEUR') {
 function cleanMember(m) {
   return {
     canon: Math.max(0, Math.min(5, Number(m && m.canon) | 0)),
-    wt: Math.max(0, Math.min(230, Number(m && m.wt) | 0)),
+    wt: Math.max(0, Math.min(234, Number(m && m.wt) | 0)),   // 231..234 : personnages spéciaux
   };
 }
 

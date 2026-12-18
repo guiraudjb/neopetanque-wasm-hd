@@ -430,8 +430,8 @@ static const u16 PORTRAITS_COMPO[NB_PERSOS] = {
 
 /* Effectif disponible : les 6 légendes, puis les joueurs World Tour débloqués
    (pays battus, dans l'ordre de progression). */
-static u8 effectif_perso[NB_PERSOS + 230];
-static u8 effectif_wt[NB_PERSOS + 230];
+static u8 effectif_perso[NB_PERSOS + WT_ID_MAX];
+static u8 effectif_wt[NB_PERSOS + WT_ID_MAX];
 static u8 compo_prete;
 
 static char *ajouter(char *q, const char *t)
@@ -452,6 +452,12 @@ static u16 effectif_construire(void)
         effectif_perso[n] = (u8)(WT_PAYS[pid].femme.archetype % NB_PERSOS); effectif_wt[n] = (u8)(pid * 2 + 1); n++;
         effectif_perso[n] = (u8)(WT_PAYS[pid].homme.archetype % NB_PERSOS); effectif_wt[n] = (u8)(pid * 2 + 2); n++;
     }
+    if (world_tour_speciaux_debloques())               /* personnages spéciaux : fin du World Tour */
+        for (r = 0; r < WT_NB_SPECIAUX; r++) {
+            effectif_perso[n] = (u8)(WT_SPECIAUX[r].joueur.archetype % NB_PERSOS);
+            effectif_wt[n] = (u8)(WT_ID_SPECIAL + r);
+            n++;
+        }
     return n;
 }
 
@@ -518,7 +524,8 @@ static void compo_dessiner(const OptionsJeu *opt, u8 ligne, u8 nb, u16 n_eff)
     ihm_centre(2, PAL_JAUNE, "=== COMPOSITION DES EQUIPES ===");
     q = ajouter(buf, "JOUEURS DEBLOQUES : ");
     q = ihm_entier(q, (int32_t)n_eff, 1);
-    ajouter(q, "/236");
+    q = ajouter(q, "/");
+    ihm_entier(q, (int32_t)(NB_PERSOS + WT_ID_MAX), 1);
     ihm_centre(4, PAL_BLEU, buf);
 
     for (i = 0; i < 2 * nb; i++) {
@@ -531,7 +538,7 @@ static void compo_dessiner(const OptionsJeu *opt, u8 ligne, u8 nb, u16 n_eff)
         while (*t && l < 12) { *q++ = *t++; l++; }
         while (l < 12) { *q++ = ' '; l++; }
         *q++ = ' ';
-        q = ajouter(q, world_tour_joueur(w) ? WT_PAYS[(w - 1) >> 1].iso : "LEG");
+        q = ajouter(q, world_tour_iso(w));
         ajouter(q, " >");
         ihm_texte(2, y, i == ligne ? PAL_JAUNE : (ee ? PAL_ROUGE : PAL_BLANC), buf);
         y = (u8)(y + 2);
@@ -552,7 +559,7 @@ static void compo_dessiner(const OptionsJeu *opt, u8 ligne, u8 nb, u16 n_eff)
             q = ajouter(q, " TR:");
             ajouter(q, ETOILES[etoiles_nb(j->tr)]);
             ihm_centre(22, PAL_BLANC, buf);
-            ihm_centre(23, PAL_BLEU, WT_PAYS[(wt - 1) >> 1].nom);
+            ihm_centre(23, PAL_BLEU, world_tour_origine(wt));
         } else {
             ihm_centre(22, PAL_BLANC, STYLES_LEG[perso % NB_PERSOS]);
         }
