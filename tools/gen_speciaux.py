@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Personnages spéciaux (hors des 115 pays) : données, débloqués en fin de World Tour.
 
-Identifiants à la suite des 230 joueurs World Tour : 231, 232, 233, 234 (ordre femme, homme,
-femme, homme, comme les pays : (id - 1) & 1 donne le sexe). Tous sont des personnages originaux.
+Identifiants à la suite des 230 joueurs World Tour : 231, 232 (ordre femme, homme, comme les pays : (id - 1) & 1 donne le sexe). Tous sont des personnages originaux.
 
 Écrit :
   src/gen/speciaux_data.c/.h       WT_SPECIAUX[] pour le moteur
@@ -49,36 +48,12 @@ SPECIAUX = [
         "dos": ("the back of his short neat black hair, clean burgundy athletic polo shirt with gold collar and cuffs, "
                 "tailored charcoal athletic trousers, and white sneakers"),
     },
-    {
-        "slug": "floride_f", "nom": "Coco", "groupe": "Floride", "groupe_ascii": "FLORIDE", "iso": "FLA",
-        "style": 2, "archetype": 0, "pt": 82, "tr": 82,
-        "bio": "En cavale sous le soleil de Floride, elle a troqué les coups montés contre les coups de boule. Imprévisible.",
-        "adn_buste": ("Coco, a bold charismatic young woman on the run in sunny Florida, sun-kissed tan skin, mischievous "
-                      "green eyes, wavy copper-red shoulder-length hair under a hot-pink bandana, aviator sunglasses pushed "
-                      "up on her head, wearing a fitted pastel-pink sleeveless athletic top with turquoise trim "
-                      f"{NO_TEXT}"),
-        "bas": "light-blue denim capri trousers, and clean white athletic sneakers",
-        "dos": ("the back of her wavy copper-red hair under a hot-pink bandana, pastel-pink sleeveless top with turquoise "
-                "trim, light-blue denim capri trousers, and white sneakers"),
-    },
-    {
-        "slug": "floride_m", "nom": "Ray", "groupe": "Floride", "groupe_ascii": "FLORIDE", "iso": "FLA",
-        "style": 1, "archetype": 3, "pt": 96, "tr": 76,
-        "bio": "Son complice de cavale : beau parleur, tireur à l'instinct, toujours un œil sur la sortie.",
-        "adn_buste": ("Ray, a cocky charismatic young man on the run in sunny Florida, tanned skin, light stubble, "
-                      "slicked-back sandy-blond hair, a gold wristwatch, wearing an open turquoise palm-leaf print "
-                      f"short-sleeved shirt over a plain white tank top {NO_TEXT}"),
-        "bas": "light cream linen trousers, and clean white athletic sneakers",
-        "dos": ("the back of his slicked-back sandy-blond hair, turquoise palm-leaf print short-sleeved shirt, light cream "
-                "linen trousers, and white sneakers"),
-    },
 ]
 
 # Drapeaux des groupes : fl = disposition (comme les pays), fc = couleurs.
 # « rom » : drapeau rom (gens du voyage) : bleu en haut, vert en bas, roue rouge à 16 rayons.
 DRAPEAUX = {
     "VOY": ("rom", ["#1f5fb0", "#2e9a3e", "#d2232a"]),
-    "FLA": ("h3", ["#f472b6", "#2dd4bf", "#f59e0b"]),
 }
 
 # Terrains spéciaux : numérotés à la suite des 115 pays (wt_pays 116...), mêmes fichiers que les pays

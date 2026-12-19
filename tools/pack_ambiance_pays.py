@@ -28,6 +28,7 @@ import re
 import sys
 
 import numpy as np
+from scipy import ndimage
 from PIL import Image
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -72,6 +73,24 @@ def images_cycle(dossier_i2v):
     p = periode(frames)
     debut = 1                                    # l'image 0 est la base, encore figée
     return [frames[min(len(frames) - 1, debut + round(k * p / 6))] for k in range(6)]
+
+
+def nettoyer_parasites(im, part_min=0.01):
+    """Efface les îlots détachés de moins de part_min de la plus grande silhouette (pixels
+    parasites que Qwen laisse parfois sur les bords du fond magenta : sans cela le cadrage les
+    englobe et l'animal sort minuscule, entouré de points)."""
+    a = np.array(im.getchannel("A"))
+    lab, n = ndimage.label(a > 40, structure=np.ones((3, 3)))
+    if n <= 1:
+        return im
+    aires = ndimage.sum(np.ones_like(lab), lab, index=range(1, n + 1))
+    garder = np.zeros(n + 1, bool)
+    garder[1:] = aires >= part_min * aires.max()
+    # garder aussi le halo semi-transparent autour des îlots conservés
+    masque = ndimage.binary_dilation(garder[lab], iterations=2)
+    arr = np.array(im)
+    arr[~masque, 3] = 0
+    return Image.fromarray(arr)
 
 
 def poser(rgbas, centre=False):
@@ -131,7 +150,7 @@ def planche(src):
     """Planche RGBA + tailles utiles {emplacement: [w, h]}."""
     feuille = Image.new("RGBA", (COLS * CASE, ROWS * CASE), (0, 0, 0, 0))
     tailles = {}
-    detoure = {k: [chroma_key_hd(im) for im in v] for k, v in src.items()}
+    detoure = {k: [nettoyer_parasites(chroma_key_hd(im)) for im in v] for k, v in src.items()}
     # Chaque sujet a sa propre échelle (comme les sprites du jeu, ajustés à leur boîte) ; les
     # variantes fixes (picore, repos) n'ont pas forcément le cadrage de la marche.
     for r, k in enumerate(SLOTS):

@@ -6,7 +6,7 @@ et tir de dos), mais leur propre description au lieu de celle tirée d'un pays.
 Sortie : web/assets/wt/speciaux/<slug>.webp (même format 1960x1176 que les joueurs World Tour),
 puis tools/gen_speciaux.py est relancé pour marquer les planches prêtes.
 
-    python3 tools/gen_speciaux_persos.py            # les 4, sur gpu-a et gpu-b
+    python3 tools/gen_speciaux_persos.py            # les 2, sur gpu-a et gpu-b
     python3 tools/gen_speciaux_persos.py --only voyageurs_f
 """
 import argparse

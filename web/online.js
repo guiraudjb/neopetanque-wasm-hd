@@ -26,10 +26,10 @@
 
   const SOL_NAMES = ['Terre ocre', 'Gravier', 'Sable', 'Latérite', 'Temple'];
   const WT_STYLE_NAMES = ['Pointeur', 'Tireur', 'Polyvalent'];
-  // Personnages spéciaux (assets/wt/speciaux.json) : identifiants 231..234, débloqués quand les
+  // Personnages spéciaux (assets/wt/speciaux.json) : identifiants 231..232, débloqués quand les
   // 115 pays du World Tour sont battus.
   const WT_ID_SPECIAL = 231;
-  const WT_ID_MAX = 234;
+  const WT_ID_MAX = 232;
   const WT_STYLE_NAMES_F = ['Pointeuse', 'Tireuse', 'Polyvalente'];
   const RADAR_AXES = ['Point', 'Tir', 'Précision', 'Effet', 'Sang-froid'];
 

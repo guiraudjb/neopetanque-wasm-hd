@@ -506,8 +506,8 @@
 
   // World Tour (115 pays / 230 joueurs) : chargement paresseux zéro-bloat VRAM
   let wtManifest = null;
-  let speciaux = null;                // personnages spéciaux (identifiants 231..234)
-  const WT_ID_SPECIAL = 231, WT_ID_MAX = 234;
+  let speciaux = null;                // personnages spéciaux (identifiants 231..232)
+  const WT_ID_SPECIAL = 231, WT_ID_MAX = 232;
   let glWtDecorIdx = -1;
   let glWtAbordsIdx = -1;
   let glWtPortraitIdx = -1;

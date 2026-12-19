@@ -474,7 +474,9 @@ def bord(desc, gabarit):
     marche = quadrupede(d, gabarit, "walking")
     repos = {"depuis": "bord",
              "base": (f"Keep the EXACT same {sans_article(d)} from Picture 1, same colors, scale and comic ink style. Show it calmly "
-                      "RESTING (sitting or lying, whatever is natural for this animal) in pure side-profile facing RIGHT. " + STYLE)}
+                      "RESTING (sitting or lying, whatever is natural for this animal) in pure side-profile facing RIGHT. "
+                      "Anatomically correct: exactly ONE tail. If it has a tail, the tail from Picture 1 is now LOWERED and "
+                      "wrapped along its body: NO raised tail, never a second tail. Four legs, one head. " + STYLE)}
     return marche, repos
 
 

@@ -44,50 +44,6 @@
    ],
    "f": "speciaux/voyageurs_m.webp",
    "pret": true
-  },
-  {
-   "wt": 233,
-   "s": "floride_f",
-   "n": "Coco",
-   "g": "Floride",
-   "iso": "FLA",
-   "sexe": 0,
-   "style": 2,
-   "arch": 0,
-   "pt": 82,
-   "tr": 82,
-   "role": "Polyvalente",
-   "bio": "En cavale sous le soleil de Floride, elle a troqué les coups montés contre les coups de boule. Imprévisible.",
-   "fl": "h3",
-   "fc": [
-    "#f472b6",
-    "#2dd4bf",
-    "#f59e0b"
-   ],
-   "f": "speciaux/floride_f.webp",
-   "pret": true
-  },
-  {
-   "wt": 234,
-   "s": "floride_m",
-   "n": "Ray",
-   "g": "Floride",
-   "iso": "FLA",
-   "sexe": 1,
-   "style": 1,
-   "arch": 3,
-   "pt": 96,
-   "tr": 76,
-   "role": "Tireur",
-   "bio": "Son complice de cavale : beau parleur, tireur à l'instinct, toujours un œil sur la sortie.",
-   "fl": "h3",
-   "fc": [
-    "#f472b6",
-    "#2dd4bf",
-    "#f59e0b"
-   ],
-   "f": "speciaux/floride_m.webp",
-   "pret": true
   }
  ],
  "terrains": [
