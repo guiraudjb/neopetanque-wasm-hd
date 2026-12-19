@@ -1,0 +1,1745 @@
+{
+ "_doc": "Placement de l'ambiance de chaque pays (tools/gen_ambiance_placement.py -> src/gen/ambiance_placement.c). pied : [y min, amplitude] de la ligne des pieds des passants, en pixels virtuels (<= 95, l'horizon est à 96) ; humain : taille d'un homme en pixels virtuels quand ses pieds sont à y = 88, +4/150 par pixel plus bas (perspective) ; vol : [y min, amplitude] de la bande des oiseaux en vol ; animal, bord, oiseau : hauteur réelle en mètres de l'animal de fond, de l'animal du bord du terrain et de l'oiseau au sol (homme = 1,70 m) ; vol_px : envergure de l'oiseau en vol dans le ciel, en pixels virtuels. Vérifier avec tools/apercu_ambiance_pays.py. passants : false quand aucune bande du bas du décor n'est hors de l'eau (pas de passants ni d'animal de fond ; les oiseaux et le bord du terrain restent).",
+ "_defaut": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.6,
+  "bord": 0.3,
+  "oiseau": 0.3,
+  "vol_px": 16
+ },
+ "allemagne": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.3,
+  "bord": 0.15,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "andorre": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.8,
+  "bord": 0.28,
+  "oiseau": 0.32,
+  "vol_px": 15
+ },
+ "angleterre": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.3,
+  "bord": 0.22,
+  "oiseau": 0.14,
+  "vol_px": 10
+ },
+ "armenie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.75,
+  "bord": 0.3,
+  "oiseau": 0.3,
+  "vol_px": 14
+ },
+ "autriche": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.45,
+  "bord": 0.22,
+  "oiseau": 0.32,
+  "vol_px": 15
+ },
+ "belgique": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.62,
+  "bord": 0.3,
+  "oiseau": 0.3,
+  "vol_px": 14
+ },
+ "bulgarie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.1,
+  "bord": 0.3,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "danemark": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.38,
+  "bord": 0.32,
+  "oiseau": 0.45,
+  "vol_px": 18
+ },
+ "ecosse": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.3,
+  "bord": 0.28,
+  "oiseau": 0.35,
+  "vol_px": 15
+ },
+ "espagne": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.6,
+  "bord": 0.3,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "estonie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.4,
+  "bord": 0.3,
+  "oiseau": 0.17,
+  "vol_px": 10
+ },
+ "finlande": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.5,
+  "bord": 0.48,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "guernesey": {
+  "pied": [
+   91,
+   4
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.35,
+  "bord": 1.1,
+  "oiseau": 0.45,
+  "vol_px": 18
+ },
+ "hongrie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.42,
+  "bord": 0.62,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "irlande": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.8,
+  "bord": 0.62,
+  "oiseau": 0.14,
+  "vol_px": 10
+ },
+ "italie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.45,
+  "bord": 0.3,
+  "oiseau": 0.3,
+  "vol_px": 14
+ },
+ "jersey": {
+  "pied": [
+   90,
+   5
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.25,
+  "bord": 0.35,
+  "oiseau": 0.45,
+  "vol_px": 18
+ },
+ "lettonie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.0,
+  "bord": 0.3,
+  "oiseau": 0.18,
+  "vol_px": 10
+ },
+ "lituanie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.0,
+  "bord": 0.3,
+  "oiseau": 0.17,
+  "vol_px": 11
+ },
+ "luxembourg": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.38,
+  "bord": 0.3,
+  "oiseau": 0.3,
+  "vol_px": 14
+ },
+ "monaco": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.3,
+  "bord": 0.28,
+  "oiseau": 0.45,
+  "vol_px": 18
+ },
+ "norvege": {
+  "pied": [
+   91,
+   4
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.3,
+  "bord": 0.32,
+  "oiseau": 0.3,
+  "vol_px": 12
+ },
+ "pays_bas": {
+  "pied": [
+   90,
+   5
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.65,
+  "bord": 0.48,
+  "oiseau": 0.95,
+  "vol_px": 24
+ },
+ "pays_de_galles": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.75,
+  "bord": 0.3,
+  "oiseau": 0.55,
+  "vol_px": 22
+ },
+ "pologne": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.0,
+  "bord": 0.3,
+  "oiseau": 0.15,
+  "vol_px": 10
+ },
+ "portugal": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.52,
+  "bord": 0.3,
+  "oiseau": 0.45,
+  "vol_px": 18
+ },
+ "roumanie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.7,
+  "bord": 0.65,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "russie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.78,
+  "bord": 0.28,
+  "oiseau": 0.45,
+  "vol_px": 16
+ },
+ "saint_marin": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.0,
+  "bord": 0.3,
+  "oiseau": 0.17,
+  "vol_px": 11
+ },
+ "serbie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.65,
+  "bord": 0.3,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "slovaquie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.65,
+  "bord": 0.3,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "slovenie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.55,
+  "bord": 0.6,
+  "oiseau": 1.2,
+  "vol_px": 24
+ },
+ "suede": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.2,
+  "bord": 0.3,
+  "oiseau": 0.4,
+  "vol_px": 16
+ },
+ "suisse": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.45,
+  "bord": 0.75,
+  "oiseau": 0.32,
+  "vol_px": 15
+ },
+ "tchequie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.66,
+  "bord": 0.3,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "turquie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.3,
+  "bord": 0.75,
+  "oiseau": 0.45,
+  "vol_px": 18
+ },
+ "ukraine": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.0,
+  "bord": 0.3,
+  "oiseau": 0.17,
+  "vol_px": 10
+ },
+ "algerie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.7,
+  "bord": 0.3,
+  "oiseau": 0.3,
+  "vol_px": 14
+ },
+ "benin": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.5,
+  "bord": 0.48,
+  "oiseau": 0.5,
+  "vol_px": 18
+ },
+ "burkina_faso": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.1,
+  "bord": 0.55,
+  "oiseau": 0.5,
+  "vol_px": 14
+ },
+ "cameroun": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.65,
+  "bord": 0.12,
+  "oiseau": 0.33,
+  "vol_px": 15
+ },
+ "comores": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.4,
+  "bord": 0.55,
+  "oiseau": 0.9,
+  "vol_px": 24
+ },
+ "congo": {
+  "pied": [
+   89,
+   6
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.42,
+  "bord": 0.55,
+  "oiseau": 0.25,
+  "vol_px": 12
+ },
+ "cote_d_ivoire": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.65,
+  "bord": 0.12,
+  "oiseau": 0.5,
+  "vol_px": 18
+ },
+ "djibouti": {
+  "pied": [
+   89,
+   6
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.1,
+  "bord": 0.55,
+  "oiseau": 0.45,
+  "vol_px": 17
+ },
+ "egypte": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.1,
+  "bord": 0.3,
+  "oiseau": 0.28,
+  "vol_px": 14
+ },
+ "gabon": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.6,
+  "bord": 0.55,
+  "oiseau": 0.33,
+  "vol_px": 15
+ },
+ "guinee": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.2,
+  "bord": 0.55,
+  "oiseau": 0.5,
+  "vol_px": 18
+ },
+ "libye": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.1,
+  "bord": 0.22,
+  "oiseau": 0.3,
+  "vol_px": 14
+ },
+ "madagascar": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.3,
+  "bord": 0.45,
+  "oiseau": 0.13,
+  "vol_px": 9
+ },
+ "mali": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.1,
+  "bord": 0.55,
+  "oiseau": 0.5,
+  "vol_px": 14
+ },
+ "maurice": {
+  "pied": [
+   89,
+   6
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.8,
+  "bord": 0.6,
+  "oiseau": 0.4,
+  "vol_px": 20
+ },
+ "mauritanie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.1,
+  "bord": 0.22,
+  "oiseau": 0.45,
+  "vol_px": 17
+ },
+ "maroc": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.1,
+  "bord": 0.3,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "niger": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.1,
+  "bord": 0.55,
+  "oiseau": 0.5,
+  "vol_px": 14
+ },
+ "ouganda": {
+  "pied": [
+   91,
+   4
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.7,
+  "bord": 0.45,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "republique_centrafricaine": {
+  "pied": [
+   94,
+   1
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.9,
+  "bord": 0.55,
+  "oiseau": 0.33,
+  "vol_px": 15,
+  "passants": false
+ },
+ "republique_democratique_du_congo": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.6,
+  "bord": 0.55,
+  "oiseau": 0.33,
+  "vol_px": 15
+ },
+ "senegal": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.7,
+  "bord": 0.55,
+  "oiseau": 0.45,
+  "vol_px": 16
+ },
+ "seychelles": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.6,
+  "bord": 0.3,
+  "oiseau": 0.28,
+  "vol_px": 14
+ },
+ "tchad": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.1,
+  "bord": 0.55,
+  "oiseau": 0.5,
+  "vol_px": 14
+ },
+ "togo": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.5,
+  "bord": 0.12,
+  "oiseau": 0.5,
+  "vol_px": 18
+ },
+ "tunisie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.0,
+  "bord": 0.3,
+  "oiseau": 0.45,
+  "vol_px": 18
+ },
+ "zambie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.4,
+  "bord": 0.75,
+  "oiseau": 0.75,
+  "vol_px": 26
+ },
+ "afghanistan": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.72,
+  "bord": 0.75,
+  "oiseau": 0.33,
+  "vol_px": 13
+ },
+ "bangladesh": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.5,
+  "bord": 0.5,
+  "oiseau": 0.22,
+  "vol_px": 11
+ },
+ "brunei": {
+  "pied": [
+   90,
+   5
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.6,
+  "bord": 0.3,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "cambodge": {
+  "pied": [
+   90,
+   5
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.4,
+  "bord": 0.45,
+  "oiseau": 0.9,
+  "vol_px": 22
+ },
+ "chine": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.22,
+  "bord": 0.6,
+  "oiseau": 0.45,
+  "vol_px": 15
+ },
+ "coree_du_sud": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.5,
+  "bord": 0.3,
+  "oiseau": 0.45,
+  "vol_px": 15
+ },
+ "inde": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.4,
+  "bord": 0.45,
+  "oiseau": 1.0,
+  "vol_px": 22
+ },
+ "indonesie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.45,
+  "bord": 0.5,
+  "oiseau": 0.25,
+  "vol_px": 12
+ },
+ "iran": {
+  "pied": [
+   91,
+   4
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.28,
+  "bord": 0.7,
+  "oiseau": 0.28,
+  "vol_px": 14
+ },
+ "japon": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.4,
+  "bord": 0.3,
+  "oiseau": 1.4,
+  "vol_px": 26
+ },
+ "kazakhstan": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.45,
+  "bord": 2.0,
+  "oiseau": 0.85,
+  "vol_px": 26
+ },
+ "kirghizistan": {
+  "pied": [
+   90,
+   5
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.5,
+  "bord": 0.7,
+  "oiseau": 0.85,
+  "vol_px": 26
+ },
+ "laos": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.5,
+  "bord": 0.45,
+  "oiseau": 0.9,
+  "vol_px": 22
+ },
+ "malaisie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.5,
+  "bord": 0.3,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "mongolie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.35,
+  "bord": 2.0,
+  "oiseau": 0.85,
+  "vol_px": 26
+ },
+ "myanmar": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.4,
+  "bord": 0.3,
+  "oiseau": 0.15,
+  "vol_px": 10
+ },
+ "nepal": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.5,
+  "bord": 0.45,
+  "oiseau": 0.6,
+  "vol_px": 18
+ },
+ "pakistan": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.1,
+  "bord": 0.7,
+  "oiseau": 0.4,
+  "vol_px": 13
+ },
+ "philippines": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.4,
+  "bord": 0.5,
+  "oiseau": 0.95,
+  "vol_px": 26
+ },
+ "singapour": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.3,
+  "bord": 0.25,
+  "oiseau": 0.25,
+  "vol_px": 12
+ },
+ "taiwan": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.5,
+  "bord": 0.45,
+  "oiseau": 0.6,
+  "vol_px": 16
+ },
+ "thailande": {
+  "pied": [
+   89,
+   6
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.45,
+  "bord": 0.55,
+  "oiseau": 0.9,
+  "vol_px": 22
+ },
+ "turkmenistan": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.6,
+  "bord": 2.0,
+  "oiseau": 0.28,
+  "vol_px": 14
+ },
+ "vietnam": {
+  "pied": [
+   94,
+   1
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.5,
+  "bord": 0.55,
+  "oiseau": 0.9,
+  "vol_px": 22
+ },
+ "argentine": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.45,
+  "bord": 0.62,
+  "oiseau": 0.2,
+  "vol_px": 12
+ },
+ "bolivie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.8,
+  "bord": 1.4,
+  "oiseau": 1.1,
+  "vol_px": 26
+ },
+ "canada": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 2.3,
+  "bord": 0.35,
+  "oiseau": 0.8,
+  "vol_px": 22
+ },
+ "chili": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.7,
+  "bord": 0.55,
+  "oiseau": 1.1,
+  "vol_px": 26
+ },
+ "colombie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.1,
+  "bord": 0.25,
+  "oiseau": 0.85,
+  "vol_px": 20
+ },
+ "costa_rica": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.5,
+  "bord": 0.3,
+  "oiseau": 0.5,
+  "vol_px": 16
+ },
+ "cuba": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.26,
+  "bord": 0.5,
+  "oiseau": 1.0,
+  "vol_px": 24
+ },
+ "equateur": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.8,
+  "bord": 0.7,
+  "oiseau": 0.8,
+  "vol_px": 20
+ },
+ "etats_unis": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.58,
+  "bord": 0.22,
+  "oiseau": 0.9,
+  "vol_px": 24
+ },
+ "guatemala": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.1,
+  "bord": 0.55,
+  "oiseau": 0.35,
+  "vol_px": 16
+ },
+ "haiti": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.1,
+  "bord": 0.5,
+  "oiseau": 0.28,
+  "vol_px": 12
+ },
+ "mexique": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.2,
+  "bord": 0.25,
+  "oiseau": 0.85,
+  "vol_px": 24
+ },
+ "paraguay": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.55,
+  "bord": 0.3,
+  "oiseau": 0.6,
+  "vol_px": 18
+ },
+ "perou": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.4,
+  "bord": 1.8,
+  "oiseau": 1.1,
+  "vol_px": 26
+ },
+ "republique_dominicaine": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.1,
+  "bord": 0.5,
+  "oiseau": 0.18,
+  "vol_px": 10
+ },
+ "uruguay": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.45,
+  "bord": 0.55,
+  "oiseau": 0.33,
+  "vol_px": 15
+ },
+ "venezuela": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.55,
+  "bord": 0.55,
+  "oiseau": 0.6,
+  "vol_px": 20
+ },
+ "australie": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.5,
+  "bord": 0.65,
+  "oiseau": 0.45,
+  "vol_px": 16
+ },
+ "nouvelle_caledonie": {
+  "pied": [
+   94,
+   1
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 1.0,
+  "bord": 0.12,
+  "oiseau": 0.55,
+  "vol_px": 14,
+  "passants": false
+ },
+ "nouvelle_zelande": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.8,
+  "bord": 0.55,
+  "oiseau": 0.4,
+  "vol_px": 10
+ },
+ "tahiti": {
+  "pied": [
+   90,
+   5
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.5,
+  "bord": 0.5,
+  "oiseau": 0.3,
+  "vol_px": 15
+ },
+ "vanuatu": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.7,
+  "bord": 0.2,
+  "oiseau": 0.14,
+  "vol_px": 10
+ },
+ "wallis_et_futuna": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.7,
+  "bord": 0.5,
+  "oiseau": 0.3,
+  "vol_px": 15
+ },
+ "bresil": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.55,
+  "bord": 0.25,
+  "oiseau": 0.6,
+  "vol_px": 18
+ },
+ "israel": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.55,
+  "bord": 0.3,
+  "oiseau": 0.28,
+  "vol_px": 14
+ },
+ "liban": {
+  "pied": [
+   88,
+   7
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.7,
+  "bord": 0.3,
+  "oiseau": 0.45,
+  "vol_px": 16
+ },
+ "voyageurs": {
+  "pied": [
+   92,
+   3
+  ],
+  "humain": 28,
+  "vol": [
+   8,
+   38
+  ],
+  "animal": 0.7,
+  "bord": 0.15,
+  "oiseau": 0.45,
+  "vol_px": 15
+ }
+}

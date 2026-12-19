@@ -1232,6 +1232,9 @@
     state.countries = (data.countries || []).concat(specialCountries(sp));
     updateStats();
     applyFilters();
+    // controle.html?pays=N : ouvre directement le pays d'indice N (0 = Allemagne)
+    const qp = new URLSearchParams(location.search).get('pays');
+    if (qp != null && !state.paysUrlFait) { state.paysUrlFait = true; selectCountry(Number(qp)); }
     renderSelectedCountry();
   }
 
@@ -1505,20 +1508,41 @@
     }
   }
 
-  // Ambiance d'un pays : mêmes boîtes que les sprites génériques du moteur (ambiance.c, PAYS[]),
-  // images tirées de la planche du pays (case posée en bas de la boîte, au centre pour le vol).
-  function ambBiome(base) {
+  // Ambiance d'un pays : placement réglé pour son décor (assets/ambiance_placement.json, recopié
+  // dans ambiance/index.json « placement » par tools/gen_ambiance_placement.py), comme ambiance.c :
+  // bande de marche, zooms à y = 88 (boîte de 48 px), vol (boîte de 32 px), tailles réelles au bord.
+  function ambBiome(base, c) {
+    const key = c && c.special ? (c.terr ? String(c.terr.id) : null) : (c ? String(c.id) : null);
+    const pl = key && ambIndex && ambIndex.placement ? ambIndex.placement[key] : null;
+    if (!pl) {
+      return {
+        name: 'Pays', yMin: base.yMin, yAmp: base.yAmp, birdYMin: base.birdYMin, birdYAmp: base.birdYAmp, birdAmb: 4,
+        walkers: [
+          { amb: 0, speed: 3, pas: 5, zoom: 150, larg: 2, haut: 3 },
+          { amb: 1, speed: 4, pas: 5, zoom: 150, larg: 2, haut: 3 },
+          { amb: 2, speed: 6, pas: 4, zoom: 110, larg: 2, haut: 2 },
+        ],
+        bord: [
+          { amb: 3, x: -16, y: 156, size: 16, peck: true, dir: 1 },
+          { amb: 3, x: -24, y: 168, size: 18, peck: true, dir: -1 },
+          { amb: 6, walkAmb: 5, x: 332, y: 176, size: 26, sit: true, dir: -1 },
+        ],
+      };
+    }
+    const [piedMin, piedAmp, zH, zF, zA, pasA, vitA, volMin, volAmp, zVol, bordCm, oiseauCm] = pl;
     return {
-      name: 'Pays', yMin: base.yMin, yAmp: base.yAmp, birdYMin: base.birdYMin, birdYAmp: base.birdYAmp, birdAmb: 4,
-      walkers: [
-        { amb: 0, speed: 3, pas: 5, zoom: 150, larg: 2, haut: 3 },
-        { amb: 1, speed: 4, pas: 5, zoom: 150, larg: 2, haut: 3 },
-        { amb: 2, speed: 6, pas: 4, zoom: 110, larg: 2, haut: 2 },
+      name: 'Pays', yMin: piedMin, yAmp: piedAmp + 1, birdYMin: volMin, birdYAmp: volAmp, birdAmb: 4,
+      birdPx: (32 * (zVol + 1)) / 256,
+      walkers: piedAmp === 0 ? [] : [            // amp 0 : décor sans sol libre au premier plan
+        { amb: 0, speed: 3, pas: 5, z88: zH, larg: 2, haut: 3 },
+        { amb: 1, speed: 4, pas: 5, z88: zF, larg: 2, haut: 3 },
+        { amb: 2, speed: vitA, pas: pasA, z88: zA, larg: 2, haut: 3 },
       ],
+      // pixels par mètre au bord du terrain, selon la profondeur (anciennes tailles fixes : pigeon 0,38 m, chat 0,5 m)
       bord: [
-        { amb: 3, x: -16, y: 156, size: 16, peck: true, dir: 1 },
-        { amb: 3, x: -24, y: 168, size: 18, peck: true, dir: -1 },
-        { amb: 6, walkAmb: 5, x: 332, y: 176, size: 26, sit: true, dir: -1 },
+        { amb: 3, x: -16, y: 156, size: 42 * oiseauCm / 100, peck: true, dir: 1 },
+        { amb: 3, x: -24, y: 168, size: 47 * oiseauCm / 100, peck: true, dir: -1 },
+        { amb: 6, walkAmb: 5, x: 332, y: 176, size: 52 * bordCm / 100, sit: true, dir: -1 },
       ],
     };
   }
@@ -1526,18 +1550,22 @@
   function ambCell(index, t, slot, img) {
     const C = index.case;
     let row = slot, col = img % 6, key = index.slots[slot];
-    if (slot === 3 && img === 6) { key = 'oiseau_2'; [row, col] = index.fixes.oiseau_2; }
-    else if (slot === 6) { key = 'bord_repos'; [row, col] = index.fixes.bord_repos; }
+    let ref = null;
+    if (slot === 3 && img === 6) { key = 'oiseau_2'; [row, col] = index.fixes.oiseau_2; ref = t.oiseau; }
+    else if (slot === 6) { key = 'bord_repos'; [row, col] = index.fixes.bord_repos; ref = t.bord; }
     const sz = t[key];
     if (!sz) return null;
     const centre = slot === 4;
-    return [col * C + ((C - sz[0]) >> 1), row * C + (centre ? ((C - sz[1]) >> 1) : C - sz[1]), sz[0], sz[1], centre];
+    return [col * C + ((C - sz[0]) >> 1), row * C + (centre ? ((C - sz[1]) >> 1) : C - sz[1]), sz[0], sz[1], centre, ref];
   }
 
   function drawAmb(ctx, amb, slot, img, dx, dy, dw, dh, flip) {
     const cell = ambCell(ambIndex, amb.t, slot, img);
     if (!cell) return;
-    const k = Math.min(dw / cell[2], dh / cell[3]);
+    // comme ambDest (app.js) : au sol par la hauteur, pose fixe à la longueur de la marche, vol dans la boîte
+    const k = cell[4] ? Math.min(dw / cell[2], dh / cell[3])
+      : cell[5] ? (dh / cell[5][1]) * cell[5][0] / cell[2]
+      : dh / cell[3];
     const ow = cell[2] * k, oh = cell[3] * k;
     const x = dx + (dw - ow) / 2;
     const y = cell[4] ? dy + (dh - oh) / 2 : dy + dh - oh;
@@ -1562,7 +1590,7 @@
     const biomeIdx = Math.max(0, Math.min(4, opts.biomeIdx != null ? opts.biomeIdx : (opts.sol || 0)));
     const solIdx = Math.max(0, Math.min(4, opts.sol || 0));
     const amb = opts.amb && opts.amb.img ? opts.amb : null;
-    const biome = amb ? ambBiome(BIOME_AMBIANCE[biomeIdx]) : BIOME_AMBIANCE[biomeIdx];
+    const biome = amb ? ambBiome(BIOME_AMBIANCE[biomeIdx], opts.pays) : BIOME_AMBIANCE[biomeIdx];
     const tSec = nowMs * 0.001;
 
     // 1. Décor 16:9 (HW_DECOR : y = HORIZON - 112 = -16 .. +96, exactement comme scene.c)
@@ -1590,7 +1618,9 @@
         const dir = idx % 2 === 0 ? 1 : -1;
         const dy = Math.round(((idx + 0.5) / biome.walkers.length) * Math.max(1, biome.yAmp - 1));
         const feetY = biome.yMin + dy;
-        const zoom = Math.min(255, w.zoom + dy * 4);
+        const zoom = w.z88 != null
+          ? Math.max(6, Math.min(255, Math.trunc((w.z88 * (150 + 4 * (feetY - 88))) / 150)))
+          : Math.min(255, w.zoom + dy * 4);
         const vPixPerSec = (w.speed / 8) * 60; // exactement vitesse en 1/8 px par frame à 60 FPS
         const rawPhase = ((tSec * vPixPerSec + idx * 145 + (opts.seed || 0) * 37) % span);
         const px = dir > 0 ? (xMin + rawPhase) : (xMax - rawPhase);
@@ -1655,8 +1685,8 @@
           const bpas = Math.floor((Math.floor(bx) + 640) / 4) % birdRects.length;
           const baf = bDir < 0 ? ((birdRects.length - bpas) % birdRects.length) : bpas;
           const rect = birdRects[(baf + birdRects.length) % birdRects.length];
-          const dw = Math.round(16 * scaleU);
-          const dh = Math.round(16 * scaleU);
+          const dw = Math.round((amb && biome.birdPx ? biome.birdPx : 16) * scaleU);
+          const dh = dw;
           if (amb) drawAmb(ctx, amb, 4, rect, Math.round(ox + bx * scaleU), Math.round(by * scaleU), dw, dh, bDir < 0);
           else drawHdRect(ctx, rect, Math.round(ox + bx * scaleU), Math.round(by * scaleU), dw, dh, bDir < 0);
         }
@@ -1841,6 +1871,7 @@
     }
     drawAssembledScene(ctx, canvas.width, canvas.height, {
       amb,
+      pays: c,
       wtDecorImg: dec,
       wtAbordsImg: ab,
       sol: c.sol,

@@ -13,6 +13,7 @@
 #include "video.h"
 #include "camera.h"
 #include "ambiance_pays.h"
+#include "ambiance_placement.h"
 
 /* Ambiance d'un pays du World Tour (planche web/assets/wt/ambiance/NNN_slug.webp) : le moteur
    garde ses sprites génériques pour la taille et le placement, et marque chaque image d'un tag
@@ -22,6 +23,7 @@
 #define AMB_TAG(slot, img) ((u8)(32 + (slot) * 8 + (img)))
 static u8 pays_demande;     /* 1..AMB_NB_PAYS, pris par ambiance_init */
 static u8 pays_amb;         /* 0 : ambiance du terrain ; 1..AMB_NB_PAYS : du pays ou terrain spécial */
+static const AmbPlacement *pl;  /* placement propre au décor du pays (si pays_amb) */
 
 void ambiance_pays(int wt_pays)
 {
@@ -85,7 +87,7 @@ static const TypePassant ASIE[] = {
 static const TypePassant PAYS[] = {
     { SPR_VIEUX_BAGUETTE_1, 3, 5, 150, 0 },
     { SPR_DAME_PANIER_1,    4, 5, 150, 0 },
-    { SPR_CHIEN_1,          6, 4, 110, 0 },
+    { SPR_VIEUX_BAGUETTE_1, 6, 4, 110, 0 },     /* animal : boîte haute, vitesse et pas du placement */
 };
 static const TypePassant CHIEN_SUIVEUR = { SPR_CHIEN_1, 4, 4, 105, 0 };
 static const TypePassant *const TYPES[5] = { VILLAGE, PARC, PLAGE, AFRIQUE, ASIE };
@@ -129,9 +131,28 @@ static const TypePassant *type_de(const Passant *p)
     return pays_amb ? &PAYS[p->type] : &TYPES[terrain][p->type];
 }
 
+static u8 vitesse_de(const Passant *p)
+{
+    return (pays_amb && !p->compagnon && p->type == 2) ? pl->vit_animal : type_de(p)->vitesse;
+}
+
+static u8 pas_de(const Passant *p)
+{
+    return (pays_amb && !p->compagnon && p->type == 2) ? pl->pas_animal : type_de(p)->pas;
+}
+
+/* Zoom d'un passant du pays : taille réglée pour des pieds à y = 88, plus grand quand il marche
+   plus bas (plus près), comme l'ancien +4 par pixel autour d'un zoom de 150. */
+static u8 zoom_pays(u8 z88, s16 y)
+{
+    s16 z = (s16)(((s32)z88 * (150 + 4 * (y - 88))) / 150);
+    return (u8)(z < 6 ? 6 : (z > 255 ? 255 : z));
+}
+
 static void nouveau_passant(void)
 {
     u8 i;
+    if (pays_amb && !pl->pied_amp) return;          /* décor sans sol libre au premier plan (eau) */
     for (i = 0; i < NB_PASSANTS; i++) {
         Passant *p = &passants[i];
         if (p->actif) continue;
@@ -140,7 +161,11 @@ static void nouveau_passant(void)
         p->type = (u8)hasard(3);
         p->sens = hasard(2) ? 1 : -1;
         p->x8 = (s16)(p->sens > 0 ? PASS_IN_G * 8 : PASS_IN_D * 8);
-        {
+        if (pays_amb) {
+            const u8 z88[3] = { pl->z_homme, pl->z_femme, pl->z_animal };
+            p->y = (s16)(pl->pied_min + hasard(pl->pied_amp + 1));   /* sol du décor du pays */
+            p->zoom = zoom_pays(z88[p->type], p->y);
+        } else {
             u8 dy = (u8)hasard(PASSANT_Y_AMP[terrain]);
             p->y = (s16)(PASSANT_Y_MIN[terrain] + dy);       /* allée libre du décor (<= HORIZON - 1) */
             p->zoom = (u8)(type_de(p)->zoom + dy * 4);
@@ -162,6 +187,7 @@ void ambiance_init(int t, u32 graine)
     terrain = (u8)t;
     pays_amb = pays_demande;
     pays_demande = 0;
+    pl = &AMB_PLACEMENT[(pays_amb ? pays_amb : 1) - 1];
     alea ^= graine;
     for (i = 0; i <= NB_PASSANTS; i++) passants[i].actif = 0;
     oiseaux[0].actif = oiseaux[1].actif = 0;
@@ -183,7 +209,8 @@ void ambiance_fond(void)
             o->actif = 1;
             o->sens = hasard(2) ? 1 : -1;
             o->x8 = (s16)(o->sens > 0 ? OIS_IN_G * 8 : OIS_IN_D * 8);
-            o->y = (s16)(OISEAU_Y_MIN[terrain] + hasard(OISEAU_Y_AMP[terrain]));
+            o->y = pays_amb ? (s16)(pl->vol_min + hasard(pl->vol_amp))
+                            : (s16)(OISEAU_Y_MIN[terrain] + hasard(OISEAU_Y_AMP[terrain]));
             o->vitesse = (u8)(14 + hasard(10));
             break;
         }
@@ -193,7 +220,7 @@ void ambiance_fond(void)
     for (i = 0; i <= NB_PASSANTS; i++) {
         Passant *p = &passants[i];
         if (!p->actif) continue;
-        p->x8 = (s16)(p->x8 + p->sens * type_de(p)->vitesse);
+        p->x8 = (s16)(p->x8 + p->sens * vitesse_de(p));
         if (p->x8 < PASS_OUT_G * 8 || p->x8 > PASS_OUT_D * 8) { p->actif = 0; continue; }
         for (j = n; j > 0 && passants[ordre[j - 1]].y > p->y; j--) ordre[j] = ordre[j - 1];
         ordre[j] = i;
@@ -203,7 +230,7 @@ void ambiance_fond(void)
         const Passant *p = &passants[ordre[i]];
         const TypePassant *t = type_de(p);
         s16 px = (s16)(p->x8 >> 3);
-        u8 step = t->pas > 2 ? (u8)(t->pas - 2) : 2;
+        u8 step = pas_de(p) > 2 ? (u8)(pas_de(p) - 2) : 2;
         u8 pas = (u8)(((px + 640) / step) % 6);
         u8 af = p->sens < 0 ? (u8)((6 - pas) % 6) : pas;
         video_miroir(p->sens < 0);
@@ -212,7 +239,7 @@ void ambiance_fond(void)
     }
     for (i = 0; i < 2; i++) {
         Oiseau *o = &oiseaux[i];
-        u16 spr = (terrain == 2 && !pays_amb) ? SPR_MOUETTE_VOL_1 : SPR_OISEAU_VOL_1;
+        u16 spr = pays_amb ? SPR_PIGEON_1 : (terrain == 2 ? SPR_MOUETTE_VOL_1 : SPR_OISEAU_VOL_1);
         s16 ox;
         u8 bpas, baf;
         if (!o->actif) continue;
@@ -223,7 +250,7 @@ void ambiance_fond(void)
         baf = o->sens < 0 ? (u8)((6 - bpas) % 6) : bpas;
         video_miroir(o->sens < 0);
         video_angle(pays_amb ? AMB_TAG(4, baf) : baf);
-        hw = video_sprite(hw, spr, ox, (s16)(o->y + ((o->x8 >> 5) & 3)), ZOOM_PLEIN);
+        hw = video_sprite(hw, spr, ox, (s16)(o->y + ((o->x8 >> 5) & 3)), pays_amb ? pl->z_vol : ZOOM_PLEIN);
     }
     video_angle(0);
     video_miroir(0);
@@ -338,17 +365,20 @@ void ambiance_bord(const Camera *c, const Monde *m)
             /* Le sens d'affichage tient compte du sens de la caméra (mène aller vs retour). */
             u16 mir = (b->sens * c->sens) < 0 ? SCENE_MIROIR : 0;
             if (pays_amb) {
-                /* planche du pays : oiseau (marche, picore, vol) et animal du bord (marche, repos) */
+                /* planche du pays : oiseau (marche, picore, vol) et animal du bord (marche, repos), à
+                   leur hauteur réelle (boîte de 48 px ; le rendu web pose la case par sa hauteur, et
+                   les poses fixes, picore et repos, à la longueur de la pose de marche) */
+                fx h_oiseau = (fx)pl->oiseau_cm * 655, h_bord = (fx)pl->bord_cm * 655;
                 if (b->genre == BETE_OISEAU) {
-                    if (b->pose == POSE_ENVOL)
-                        scene_ajouter_rot(SPR_OISEAU_VOL_1 | mir, sx, sy, camera_zoom(FX(0.45), d, 16), d, AMB_TAG(4, b->img));
+                    if (b->pose == POSE_ENVOL)           /* envergure : environ 1,8 fois la hauteur */
+                        scene_ajouter_rot(SPR_PIGEON_1 | mir, sx, sy, camera_zoom(h_oiseau + (h_oiseau * 4) / 5, d, 32), d,
+                                          AMB_TAG(4, b->img));
                     else
-                        scene_ajouter_rot(SPR_PIGEON_1 | mir, sx, sy, camera_zoom(FX(0.38), d, 32), d,
+                        scene_ajouter_rot(SPR_VIEUX_BAGUETTE_1 | mir, sx, sy, camera_zoom(h_oiseau, d, 48), d,
                                           b->pose == POSE_MARCHE ? AMB_TAG(3, b->img) : (b->img ? AMB_TAG(3, 6) : AMB_TAG(3, 0)));
-                } else if (b->pose == POSE_REPOS) {
-                    scene_ajouter_rot(SPR_CHAT_ASSIS | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, AMB_TAG(6, 0));
                 } else {
-                    scene_ajouter_rot(SPR_CHAT_1 | mir, sx, sy, camera_zoom(FX(0.50), d, 32), d, AMB_TAG(5, b->img));
+                    scene_ajouter_rot(SPR_VIEUX_BAGUETTE_1 | mir, sx, sy, camera_zoom(h_bord, d, 48), d,
+                                      b->pose == POSE_REPOS ? AMB_TAG(6, 0) : AMB_TAG(5, b->img));
                 }
             } else if (b->genre == BETE_OISEAU) {
                 int mouette = terrain == 2;

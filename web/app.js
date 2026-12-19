@@ -523,20 +523,26 @@
   let ambDefs = new Set();
   const ambState = { pays: -1, ready: false, img: null, tex: -1, t: null };
   function ambTagged(def, angle) { return angle >= 32 && angle < 88 && ambDefs.has(def); }
-  // [sx, sy, w, h, centré] de la case d'un tag dans la planche du pays
+  // [sx, sy, w, h, centré, pose de marche de référence] de la case d'un tag dans la planche du pays
   function ambCell(angle) {
     const slot = (angle - 32) >> 3, img = angle & 7, C = ambIndex.case;
-    let row = slot, col = img % 6, key = ambIndex.slots[slot];
-    if (slot === 3 && img === 6) { key = 'oiseau_2'; [row, col] = ambIndex.fixes.oiseau_2; }
-    else if (slot === 6) { key = 'bord_repos'; [row, col] = ambIndex.fixes.bord_repos; }
+    let row = slot, col = img % 6, key = ambIndex.slots[slot], ref = null;
+    if (slot === 3 && img === 6) { key = 'oiseau_2'; [row, col] = ambIndex.fixes.oiseau_2; ref = ambState.t.oiseau; }
+    else if (slot === 6) { key = 'bord_repos'; [row, col] = ambIndex.fixes.bord_repos; ref = ambState.t.bord; }
     const t = ambState.t[key];
     if (!t) return null;
     const centre = slot === 4;
-    return [col * C + ((C - t[0]) >> 1), row * C + (centre ? ((C - t[1]) >> 1) : C - t[1]), t[0], t[1], centre];
+    return [col * C + ((C - t[0]) >> 1), row * C + (centre ? ((C - t[1]) >> 1) : C - t[1]), t[0], t[1], centre, ref];
   }
-  // rectangle d'arrivée : la case tient dans la boîte du sprite générique, posée en bas (vol : au centre)
+  // Rectangle d'arrivée. La boîte du sprite générique donne la taille voulue par le moteur
+  // (ambiance.c, placement du pays) : la case au sol est posée par sa HAUTEUR (un chameau reste
+  // plus haut qu'un homme, quelle que soit sa longueur), centrée et posée en bas ; une pose fixe
+  // (repos, picore) prend la longueur de la pose de marche de la même bête ; le vol tient dans la boîte.
   function ambDest(cell, dx, dy, dw, dh) {
-    const k = Math.min(dw / cell[2], dh / cell[3]);
+    const ref = cell[5];
+    const k = cell[4] ? Math.min(dw / cell[2], dh / cell[3])
+      : ref ? (dh / ref[1]) * ref[0] / cell[2]
+      : dh / cell[3];
     const ow = cell[2] * k, oh = cell[3] * k;
     const ox = dx + (dw - ow) / 2;
     const oy = cell[4] ? dy + (dh - oh) / 2 : dy + dh - oh;
@@ -1683,16 +1689,16 @@
         const dh = ((outH * SCALE_U) + 0.5) | 0;
         if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
 
-        if (ambTag && ambState.ready && ambState.tex >= 0) {
-          const cell = ambCell(angle);
+        if (ambTag) {      // case de la planche du pays ; rien tant qu'elle n'est pas chargée
+          const cell = ambState.ready && ambState.tex >= 0 ? ambCell(angle) : null;
           if (cell) {
             const aw = glTexW[ambState.tex], ah = glTexH[ambState.tex];
             const r = ambDest(cell, dx, dy, dw, dh);
             let u0 = cell[0] / aw, u1 = (cell[0] + cell[2]) / aw;
             if (miroir) { const tmp = u0; u0 = u1; u1 = tmp; }
             glPushQuad(ambState.tex, r[0], r[1], r[0] + r[2], r[1] + r[3], u0, cell[1] / ah, u1, (cell[1] + cell[3]) / ah);
-            continue;
           }
+          continue;
         }
 
         if (glHudFrameIdx >= 0 && angle >= 1 && angle <= 4 && portraitSet.has(def)) {
@@ -1892,8 +1898,8 @@
         const dh = ((outH * SCALE_U) + 0.5) | 0;
         if (dx + dw <= 0 || dx >= CANVAS_W || dy + dh <= 0 || dy >= CANVAS_H) continue;
 
-        if (ambTag && ambState.ready && ambState.img) {
-          const cell = ambCell(angle);
+        if (ambTag) {      // case de la planche du pays ; rien tant qu'elle n'est pas chargée
+          const cell = ambState.ready && ambState.img ? ambCell(angle) : null;
           if (cell) {
             const r = ambDest(cell, dx, dy, dw, dh);
             if (miroir) {
@@ -1903,8 +1909,8 @@
             } else {
               ctx.drawImage(ambState.img, cell[0], cell[1], cell[2], cell[3], r[0], r[1], r[2], r[3]);
             }
-            continue;
           }
+          continue;
         }
 
         if (angle >= 1 && angle <= 4 && portraitSet.has(def)) {
