@@ -44,6 +44,7 @@ int monde_ajouter(Monde *m, TypeObjet type, int8_t equipe)
     o->rebonds = 0;
     o->lancer = 0;
     o->touche = 0;
+    o->dessus = 0;
     o->retro = 0;
     if (type == OBJ_BUT) { o->rayon = RAYON_BUT;   o->masse = MASSE_BUT; }
     else                 { o->rayon = RAYON_BOULE; o->masse = MASSE_BOULE; }
@@ -77,6 +78,7 @@ void physique_lancer(Monde *m, int i, fx x0, fx y0, fx dx, fx dy, fx v,
     o->rebonds = 0;
     o->lancer = (uint8_t)lancer;
     o->touche = 0;
+    o->dessus = 0;
     o->retro = 0;
 }
 
@@ -189,6 +191,8 @@ static void collision(Objet *a, Objet *b)
         a->vx -= fx_mul(ja, nx); a->vy -= fx_mul(ja, ny); a->vz -= fx_mul(ja, nz);
         b->vx += fx_mul(jb, nx); b->vy += fx_mul(jb, ny); b->vz += fx_mul(jb, nz);
     }
+    if (!a->touche && !b->touche && a->type == OBJ_BOULE && b->type == OBJ_BOULE && fx_abs(nz) >= NZ_DESSUS)
+        a->dessus = b->dessus = 1;
     a->touche = b->touche = 1;
 
     {

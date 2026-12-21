@@ -4,18 +4,18 @@
  */
 'use strict';
 
-const SHELL_CACHE  = 'neopetanque-shell-v54';
+const SHELL_CACHE  = 'neopetanque-shell-v55';
 const ASSETS_CACHE = 'neopetanque-assets-v50';
 
 const SHELL_FILES = [
   './',
   './index.html',
-  './style.css?v=54',
-  './app.js?v=54',
-  './online.js?v=54',
-  './pwa.js?v=54',
-  './manifest.json?v=54',
-  './core/neopetanque.js?v=54',
+  './style.css?v=55',
+  './app.js?v=55',
+  './online.js?v=55',
+  './pwa.js?v=55',
+  './manifest.json?v=55',
+  './core/neopetanque.js?v=55',
   './core/neopetanque.wasm',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -90,6 +90,7 @@ self.addEventListener('fetch', (event) => {
         if (hit) return hit;
         // Planches de gestes et atlas remplacés au fil de l'eau : une autre version en cache ne sert que hors ligne
         const evolutif = url.pathname.includes('/assets/wt/persos/') || url.pathname.includes('/assets/wt/fanny/gestes/') ||
+          url.pathname.includes('/assets/wt/fanny/bustes/') ||
           url.pathname.includes('/atlas_');
         const ancien = await cache.match(req, { ignoreSearch: true });
         if (ancien && !evolutif) return ancien;

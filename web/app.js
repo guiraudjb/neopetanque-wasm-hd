@@ -586,6 +586,7 @@
     quiz: { pays: -1, img: null, ready: false, tex: -1, req: 0 },
     tenue: { pays: -1, img: null, ready: false, tex: -1, req: 0 },
     gestes: { pays: -1, img: null, ready: false, tex: -1, req: 0 },
+    bustes: { pays: -1, img: null, ready: false, tex: -1, req: 0, gb: null },   // joie / déception, voir integrer_bustes_tenues.py
   };
   // Fanny en jeu (attente, pointer, tirer) dans la tenue portée : planche 1960x456, mêmes cases que les
   // lignes 720 et 948 des planches World Tour. null : sprite d'origine (réactions, ou planche absente).
@@ -624,6 +625,13 @@
       img.src = `assets/wt/fanny/gestes/${num}.webp?v=${gesteVer(c.gt)}`;
       return;
     }
+    if (slot === 'bustes') {
+      const c = wtManifest && wtManifest.countries && wtManifest.countries[pays];
+      if (!c || !c.gb) { st.pays = -1; return; }          // pas encore de bustes : Fanny en tenue classique
+      st.gb = c.gb;
+      img.src = `assets/wt/fanny/bustes/${num}.webp?v=${gesteVer(c.gb[0])}`;
+      return;
+    }
     img.src = `assets/wt/fanny/${num}.webp?v=${MUSIC_VER}`;
   }
   // Mode triche, seulement en local (localhost, 127.0.0.1, *.localhost) : un bouton « Gagner »
@@ -654,6 +662,7 @@
     fannyTenuePays = pays;
     fannyCharger('tenue', pays);
     fannyCharger('gestes', pays);
+    fannyCharger('bustes', pays);
   };
 
   // Voix du quiz : clés séparées par des virgules, lues l'une après l'autre ; '' coupe.
@@ -772,6 +781,11 @@
         if (c >= 0) rang = c;
         else if (male ? wtState.sheetMReady : wtState.sheetFReady) return null;
       }
+    }
+    const fb = fannyImg.bustes;
+    if (rang === 0 && angle < 128 && fb.ready) {          // Fanny dans la tenue portée
+      const k = (angle & 15) % 6, w = fb.gb[1];
+      return [[fb.tex, (k % 3) * w, (((off - 1) * 2) + ((k / 3) | 0)) * 499, w, 499, fb.img], fb.gb[1 + off]];
     }
     const d = WT_PERSO_BASES[rang] + off;
     const demi = hdReac[d];
@@ -2015,7 +2029,7 @@
 
         const rc = reacCase(def, angle);
         if (rc) {
-          const rr = rc[0], ra = hdAtlases[rr[0]];
+          const rr = rc[0], ra = rr[5] || hdAtlases[rr[0]];
           if (!ra) continue;
           const p = reacDest(rc, dx, dw, dh, reacSeule(sprCount, (k) => u16[(sprBase + k * SPR_CMD_BYTES) >>> 1]));
           ctx.setTransform(miroir ? -1 : 1, 0, 0, 1, miroir ? p[0] + p[1] : p[0], dy);
@@ -2697,7 +2711,7 @@
       const manifest = await manifestRes.json();
       if (musRes.ok) musiquesData = await musRes.json();
       if (wtRes && wtRes.ok) wtManifest = await wtRes.json();
-      if (fannyTenuePays >= 0) fannyCharger('gestes', fannyTenuePays);   // tenue annoncée avant le manifeste
+      if (fannyTenuePays >= 0) { fannyCharger('gestes', fannyTenuePays); fannyCharger('bustes', fannyTenuePays); }   // tenue annoncée avant le manifeste
       if (spRes && spRes.ok) {
         try { speciaux = await spRes.json(); } catch { speciaux = null; }
       }
@@ -2772,7 +2786,7 @@
         ambState.tex = glTextures.length;
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
         if (ambState.ready && ambState.img) glUpdateDynamicTex(ambState.tex, ambState.img);
-        for (const st of [fannyImg.quiz, fannyImg.tenue, fannyImg.gestes]) {
+        for (const st of [fannyImg.quiz, fannyImg.tenue, fannyImg.gestes, fannyImg.bustes]) {
           st.tex = glTextures.length;
           glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
           if (st.ready && st.img) glUpdateDynamicTex(st.tex, st.img);

@@ -1,10 +1,10 @@
 /* Cinématiques de coups remarquables, façon manga : gros plan de profil.
    Tirs :
      CINE_CARREAU   : la boule adverse s'envole, celle du tireur reste exactement à sa place ;
-     CINE_PATINE    : la boule du tireur patine en arrière après l'impact (rétro) ;
+     CINE_PATINE    : la boule du tireur recule après l'impact ;
      CINE_CHOC      : impact classique, les deux boules partent ;
      CINE_PALET     : quasi-carreau, la boule du tireur glisse court et reste dans le jeu ;
-     CINE_CASQUETTE : plongeon plein fer sur la boule collée devant le but sans toucher le but ;
+     CINE_CASQUETTE : tir raté, la boule coiffe la cible par le dessus et passe ; la cible ne bouge pas ;
      CINE_DOUBLE    : deux boules adverses éjectées en un seul tir ;
      CINE_BUT_NOYE  : le tireur fracasse le cochonnet hors limites pour sauver la mène ;
      CINE_SAUTEE    : haute cloche par-dessus une boule-obstacle pour frapper la cible derrière.
@@ -74,7 +74,8 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
     u16 t, fin_choc = (type == CINE_CHOC || type == CINE_DOUBLE) ? T_CHOC + 16 : T_CHOC + 12;
     u16 duree = fin_choc + 100;
     s16 cible_x = type == CINE_SAUTEE ? 216 : type == CINE_DOUBLE ? 176 : type == CINE_CASQUETTE ? 172 : CIBLE_X;
-    s16 contact_x = (s16)(cible_x - (type == CINE_BUT_NOYE ? 70 : 96));
+    s16 contact_x = (s16)(cible_x - (type == CINE_BUT_NOYE ? 70 : type == CINE_CASQUETTE ? 30 : 96));
+    s16 contact_y = type == CINE_CASQUETTE ? BOULE_Y - 90 : BOULE_Y;
     s16 ax = -48, ay = 0, bx = cible_x, by = BOULE_Y;
     s16 b2x = (s16)(cible_x + 76), b2y = BOULE_Y;
     u16 pa = 0, pb = 0;
@@ -90,7 +91,7 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
         break;
     case CINE_CASQUETTE:
         def_txt = SPR_CINE_TXT_CASQUETTE; voix = SND_VOIX_CASQUETTE;
-        expl = "CUEILLIE AU FER SANS TOUCHER LE BUT !";
+        expl = "EFFLEUREE SUR LE DESSUS : ELLE RESTE LA";
         break;
     case CINE_DOUBLE:
         def_txt = SPR_CINE_TXT_DOUBLE; voix = SND_VOIX_DOUBLE;
@@ -98,7 +99,7 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
         break;
     case CINE_BUT_NOYE:
         def_txt = SPR_CINE_TXT_BUT_NOYE; voix = SND_VOIX_BUT_NOYE;
-        expl = "MENE ANNULEE : BEAU SAUVETAGE AU BUT !";
+        expl = "LE COCHONNET EST SORTI DU JEU !";
         break;
     case CINE_SAUTEE:
         def_txt = SPR_CINE_TXT_SAUTEE; voix = SND_VOIX_SAUTEE;
@@ -108,8 +109,8 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
         def_txt = carreau ? SPR_CINE_TXT_CARREAU : SPR_CINE_TXT_TIR;
         voix = carreau ? SND_VOIX_CARREAU : SND_VOIX_TIR;
         expl = type == CINE_CARREAU ? "LA BOULE ADVERSE S'ENVOLE, LA VOTRE RESTE !"
-             : type == CINE_PATINE  ? "EFFET RETRO : LA BOULE RECULE APRES LE CHOC"
-                                    : "CHOC PLEIN FER : LA BOULE ADVERSE EST CHASSEE";
+             : type == CINE_PATINE  ? "LA BOULE DU TIREUR RECULE APRES LE CHOC"
+                                    : "LA BOULE ADVERSE EST CHASSEE";
         break;
     }
 
@@ -125,7 +126,7 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
         s16 sy = choc && (t - T_CHOC) < 16 ? (s16)(SEC[t - T_CHOC] / 2) : 0;
         if (t < T_CHOC) {
             s32 q = T_CHOC - t;
-            s16 y_haut = type == CINE_SAUTEE ? 14 : type == CINE_CASQUETTE ? 16 : 36;
+            s16 y_haut = type == CINE_SAUTEE ? 14 : type == CINE_CASQUETTE ? -30 : 36;
             ax = (s16)(-48 + ((s32)(contact_x + 48) * t) / T_CHOC);
             if (type == CINE_SAUTEE) {
                 /* Haute cloche : passe bien au-dessus de la boule-obstacle en x = 96. */
@@ -133,16 +134,23 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
                 s32 arc = (mid * mid * (BOULE_Y - y_haut)) / ((T_CHOC / 2) * (T_CHOC / 2));
                 ay = (s16)(y_haut + arc);
             } else {
-                ay = (s16)(BOULE_Y - (s16)((q * q * (BOULE_Y - y_haut)) / (T_CHOC * T_CHOC)));
+                ay = (s16)(contact_y - (s16)((q * q * (contact_y - y_haut)) / (T_CHOC * T_CHOC)));
             }
             if (t % 2 == 0) pa++;
             defile += 10;
         } else if (choc) {
-            ax = contact_x; ay = BOULE_Y;
+            ax = contact_x; ay = contact_y;
             if (t == T_CHOC) son_jouer(SND_CHOC);
         } else {
-            if (d == 1) son_jouer(SND_APPLAUDISSEMENTS);
-            if (type == CINE_CARREAU) {
+            if (d == 1) son_jouer(type == CINE_CASQUETTE ? SND_DECEPTION : SND_APPLAUDISSEMENTS);
+            if (type == CINE_CASQUETTE) {
+                /* La boule du tireur rebondit par-dessus la cible, qui tremble à peine, et file. */
+                ax = (s16)(contact_x + d * 5);
+                ay = (s16)(contact_y - d * 3 + (d * d) / 8);
+                if (ay > BOULE_Y) ay = BOULE_Y;
+                bx = (s16)(cible_x + (d < 16 ? SEC[d] / 2 : 0));
+                if (d % 2 == 0) pa++;
+            } else if (type == CINE_CARREAU) {
                 ax = (s16)(contact_x + (d < 16 ? d * 6 : 96));
                 if (d < 28 && d % 2 == 0) pa++;
                 bx = (s16)(cible_x + d * 11);
@@ -174,7 +182,7 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
                 by = (s16)(BUT_Y - d * 8 + (d * d) / 6);
                 if (d % 2 == 0) pa++;
             } else {
-                /* CINE_CHOC, CINE_CASQUETTE, CINE_SAUTEE */
+                /* CINE_CHOC, CINE_SAUTEE */
                 ax = (s16)(contact_x + d * 6);
                 bx = (s16)(cible_x + d * 12);
                 by = (s16)(BOULE_Y - d * 5 + (d * d) / 4);
@@ -191,10 +199,6 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
             s16 x = (s16)(-(s16)(((defile % 96) + 96) % 96));
             hw = video_sprite(hw, SPR_CINE_VITESSE, x, 0, ZOOM_PLEIN);
             hw = video_sprite(hw, SPR_CINE_SOL, 0, SOL_Y, ZOOM_PLEIN);
-        }
-        if (type == CINE_CASQUETTE) {
-            /* Le cochonnet juste derrière la cible reste totalement immobile ! */
-            hw = video_sprite(hw, SPR_CINE_BUT, (s16)(cible_x + 54), BUT_Y, ZOOM_PLEIN);
         }
         if (type == CINE_SAUTEE) {
             /* Boule-obstacle posée au premier plan devant la cible : la boule A passe par-dessus. */
@@ -214,14 +218,15 @@ void cine_tir(u8 type, u8 carreau, u8 interruptible)
         if (ax > -90 && ax < 380) boule(SPR_CINE_BOULE_A_0, (s16)(ax + sx), (s16)(ay + sy), pa);
         if (choc) {
             u8 k;
-            s16 ix = (s16)(contact_x + 48);
-            hw = video_sprite(hw, SPR_CINE_ETOILE_1 + ((t / 3) & 1), (s16)(ix - 64), (s16)(BOULE_Y - 64), ZOOM_PLEIN);
-            if (type == CINE_CHOC || type == CINE_DOUBLE || type == CINE_BUT_NOYE || type == CINE_CASQUETTE || type == CINE_SAUTEE) {
+            s16 ix = type == CINE_CASQUETTE ? (s16)(contact_x + 15) : (s16)(contact_x + 48);
+            s16 iy = type == CINE_CASQUETTE ? BOULE_Y - 45 : BOULE_Y;
+            hw = video_sprite(hw, SPR_CINE_ETOILE_1 + ((t / 3) & 1), (s16)(ix - 64), (s16)(iy - 64), ZOOM_PLEIN);
+            if (type == CINE_CHOC || type == CINE_DOUBLE || type == CINE_BUT_NOYE || type == CINE_SAUTEE) {
                 s16 r = (s16)((t - T_CHOC) * 3);
                 for (k = 0; k < 6; k++)
                     hw = video_sprite(hw, ((t + k) & 2) ? SPR_ETINCELLE_1 : SPR_ETINCELLE_2,
                                       (s16)(ix - 8 + DIR[k][0] * r / 2),
-                                      (s16)(BOULE_Y - 8 + DIR[k][1] * r / 2), ZOOM_PLEIN);
+                                      (s16)(iy - 8 + DIR[k][1] * r / 2), ZOOM_PLEIN);
             }
         }
         if (t >= fin_choc + 8) texte_def(def_txt, (u16)(d - 8));
@@ -261,7 +266,7 @@ void cine_point(u8 type, u8 interruptible)
         break;
     case CINE_DEVANT:
         arret = DEVANT_BX - 98; def_txt = SPR_CINE_TXT_DEVANT; voix = SND_VOIX_DEVANT;
-        expl = "DEVANT LA BOULE ADVERSE : TIR PIEGE";
+        expl = "DEVANT LA BOULE ADVERSE : TIR GENE";
         break;
     case CINE_BOULE_DEVANT:
         arret = BUT_X - 98; def_txt = SPR_CINE_TXT_BOULE_DEVANT; voix = SND_VOIX_BOULE_DEVANT;

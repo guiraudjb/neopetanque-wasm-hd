@@ -803,7 +803,7 @@ static void lancer(fx puissance, fx ecart)
     {   /* « touchée » vaut pour ce lancer seulement : sinon une boule heurtée plus tôt dans la
            mène ferait passer un tir manqué pour un tir réussi (verdict, cinématique). */
         u8 i;
-        for (i = 0; i < J.mene.monde.n; i++) J.mene.monde.obj[i].touche = 0;
+        for (i = 0; i < J.mene.monde.n; i++) J.mene.monde.obj[i].touche = J.mene.monde.obj[i].dessus = 0;
     }
     coup_jouer(&J.mene.monde, J.obj, x0, y0, &c, puissance, ecart);
     J.replay = J.mene.monde;
@@ -881,7 +881,7 @@ static void afficher_hud_visee(void)
     ihm_icone_lancer(J.lancer);
     if (!MODE_EPREUVE) afficher_point();
     if (!J.lance_but && !MODE_EPREUVE)
-        ihm_texte(1, 26, PAL_BLEU, "B:TIR C:EFFET D:CIBLE");
+        ihm_texte(1, 26, PAL_BLEU, "B:TYPE C:EFFET D:CIBLE");
 }
 
 static void etat_visee(void)
@@ -967,7 +967,7 @@ static void etat_visee(void)
                 J.jauge = 0;
                 ihm_effacer_ligne(26);
                 jauge_place();
-                ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER");
+                ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER   ");
                 return;
             }
         }
@@ -1068,7 +1068,7 @@ static void etat_visee(void)
             J.phase = 0;
             J.jauge = 0;
             jauge_place();
-            ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER  ");
+            ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER   ");
             if (J.opt.en_ligne) web_net_send_aim(J.vx, J.vy, J.lancer, J.effet, 1);
             return;
         }
@@ -1173,16 +1173,44 @@ static int carreau(void)
            (!objet_en_jeu(c) || fx_norme(c->x - J.cible_x, c->y - J.cible_y) > FX(0.5));
 }
 
-/* Cinématique après un tir réussi (cine.c) : but noyé, doublé, sautée, casquette, carreau,
-   palet, boule qui patine en arrière, ou choc.
+/* Doublé : au moins deux boules adverses nettement dégagées sur le même tir. */
+static int tir_double(void)
+{
+    u8 i, nb = 0;
+    for (i = 1; i < J.replay.n; i++) {
+        const Objet *av = &J.replay.obj[i], *ap = &J.mene.monde.obj[i];
+        if (i == J.obj || !objet_en_jeu(av) || av->equipe == J.equipe || !ap->touche) continue;
+        if (!objet_en_jeu(ap) || fx_norme(ap->x - av->x, ap->y - av->y) >= FX(0.25)) nb++;
+    }
+    return nb >= 2;
+}
+
+/* Tir à la sautée : au fer par-dessus une boule écran devant la cible, sans la toucher. */
+static int tir_sautee(void)
+{
+    u8 i;
+    if (J.lancer != LANCER_FER) return 0;
+    for (i = 1; i < J.replay.n; i++) {
+        const Objet *av = &J.replay.obj[i];
+        fx lon, lat;
+        if (i == J.obj || i == (u8)J.cible || !objet_en_jeu(av)) continue;
+        if (J.mene.monde.obj[i].touche) continue;
+        lon = J.mene.sens > 0 ? J.cible_y - av->y : av->y - J.cible_y;
+        lat = fx_abs(J.cible_x - av->x);
+        if (lon >= FX(0.08) && lon <= FX(0.65) && lat <= FX(0.12)) return 1;
+    }
+    return 0;
+}
+
+/* Cinématique après un tir (cine.c) : but noyé, carreau, doublé, sautée, palet, boule qui
+   recule, choc, ou casquette (tir raté). Le carreau, tir parfait, passe avant les autres.
    « En arrière » : la boule du tireur finit en deçà de l'endroit où était la boule visée. */
 static u8 type_cine(const Objet *o)
 {
     s8 apres, gain;
-    fx dy;
+    fx dy, dep;
     int recul, cible_degagee;
     const Objet *c;
-    u8 i, nb;
 
     apres = bilan(J.equipe);
     gain = (s8)(apres - J.bilan_avant);
@@ -1194,58 +1222,36 @@ static u8 type_cine(const Objet *o)
 
     if (!J.tir || o->etat == ETAT_NULLE || but_nul(&J.mene)) return CINE_AUCUNE;
 
-    /* 2. Doublé : au moins deux boules adverses nettement dégagées sur le même tir. */
-    nb = 0;
-    for (i = 1; i < J.replay.n; i++) {
-        const Objet *av = &J.replay.obj[i], *ap = &J.mene.monde.obj[i];
-        if (i == J.obj || !objet_en_jeu(av) || av->equipe == J.equipe || !ap->touche) continue;
-        if (!objet_en_jeu(ap) || fx_norme(ap->x - av->x, ap->y - av->y) >= FX(0.25)) nb++;
-    }
-    if (nb >= 2 && gain >= 0) return CINE_DOUBLE;
+    dy = o->y - J.cible_y;
+    recul = J.mene.sens > 0 ? dy < -FX(0.05) : dy > FX(0.05);
+
+    /* 2. Carreau : toujours annoncé comme tel, même près du but, en doublé ou à la sautée. */
+    if (carreau()) return recul ? CINE_PATINE : CINE_CARREAU;
+
+    /* 3. Doublé. */
+    if (gain >= 0 && tir_double()) return CINE_DOUBLE;
 
     if (J.cible <= 0 || !J.mene.monde.obj[J.cible].touche) return CINE_AUCUNE;
 #ifdef CINE_TOUJOURS
     return CINE_CHOC;               /* essai : chaque tir qui touche a sa cinématique */
 #endif
     c = &J.mene.monde.obj[J.cible];
-    cible_degagee = !objet_en_jeu(c) || fx_norme(c->x - J.cible_x, c->y - J.cible_y) >= FX(0.25);
-    dy = o->y - J.cible_y;
-    recul = J.mene.sens > 0 ? dy < -FX(0.05) : dy > FX(0.05);
+    dep = fx_norme(c->x - J.cible_x, c->y - J.cible_y);
+    cible_degagee = !objet_en_jeu(c) || dep >= FX(0.25);
 
-    /* 3. Tir à la sautée : au fer par-dessus une boule écran devant la cible, sans la toucher. */
-    if (J.lancer == LANCER_FER && cible_degagee && (gain > 0 || carreau())) {
-        for (i = 1; i < J.replay.n; i++) {
-            const Objet *av = &J.replay.obj[i];
-            fx lon, lat;
-            if (i == J.obj || i == (u8)J.cible || !objet_en_jeu(av)) continue;
-            if (J.mene.monde.obj[i].touche) continue;
-            lon = J.mene.sens > 0 ? J.cible_y - av->y : av->y - J.cible_y;
-            lat = fx_abs(J.cible_x - av->x);
-            if (lon >= FX(0.08) && lon <= FX(0.65) && lat <= FX(0.12))
-                return CINE_SAUTEE;
-        }
-    }
+    /* 4. Tir à la sautée. */
+    if (cible_degagee && gain > 0 && tir_sautee()) return CINE_SAUTEE;
 
-    /* 4. Casquette : tir au fer sur une boule collée au but, sans déplacer le cochonnet. */
-    if (J.lancer == LANCER_FER && cible_degagee && objet_en_jeu(&J.replay.obj[0]) && (gain > 0 || carreau())) {
-        fx d_but_av = fx_norme(J.cible_x - J.replay.obj[0].x, J.cible_y - J.replay.obj[0].y);
-        fx d_but_mvt = fx_norme(J.mene.monde.obj[0].x - J.replay.obj[0].x,
-                                J.mene.monde.obj[0].y - J.replay.obj[0].y);
-        if (d_but_av <= FX(0.25) && d_but_mvt < FX(0.03))
-            return CINE_CASQUETTE;
-    }
-
-    /* 5. Carreau / recul. */
-    if (carreau()) return recul ? CINE_PATINE : CINE_CARREAU;
-
-    /* 6. Palet : la boule du tireur reste près de l'impact (15 à 38 cm), cible bien dégagée. */
+    /* 5. Palet : la boule du tireur reste près de l'impact (15 à 38 cm), cible bien dégagée. */
     if (objet_en_jeu(o) && fx_norme(o->x - J.cible_x, o->y - J.cible_y) < FX(0.38) &&
-        (!objet_en_jeu(c) || fx_norme(c->x - J.cible_x, c->y - J.cible_y) > FX(0.5)) &&
-        apres > 0)
+        (!objet_en_jeu(c) || dep > FX(0.5)) && apres > 0)
         return CINE_PALET;
 
-    /* 7. Tir réussi classique. */
+    /* 6. Tir réussi classique. */
     if (gain > 0 && apres > 0) return recul ? CINE_PATINE : CINE_CHOC;
+
+    /* 7. Casquette, tir raté : la boule visée est coiffée par le dessus et ne bouge presque pas. */
+    if (gain <= 0 && c->dessus && objet_en_jeu(c) && dep < FX(0.05)) return CINE_CASQUETTE;
     return CINE_AUCUNE;
 }
 
@@ -1371,10 +1377,13 @@ static void donner_bonus(u8 cine, u8 point)
     if (J.equipe != 0 || !humain(0) || J.opt.mode != MODE_HISTOIRE) return;
     switch (cine) {
     case CINE_CARREAU:
-    case CINE_PATINE:       gain = carreau() ? BONUS_CARREAU : BONUS_TIR; break;
+    case CINE_PATINE:
+        gain = !carreau()   ? BONUS_TIR
+             : tir_double() ? BONUS_DOUBLE
+             : tir_sautee() ? BONUS_SAUTEE : BONUS_CARREAU;
+        break;
     case CINE_CHOC:         gain = BONUS_TIR; break;
     case CINE_PALET:        gain = BONUS_PALET; break;
-    case CINE_CASQUETTE:    gain = BONUS_CASQUETTE; break;
     case CINE_DOUBLE:       gain = BONUS_DOUBLE; break;
     case CINE_BUT_NOYE:     gain = BONUS_BUT_NOYE; break;
     case CINE_SAUTEE:       gain = BONUS_SAUTEE; break;
@@ -1819,15 +1828,19 @@ static void etat_vol(void)
         }
         verdict(o);
         if (!prefs_get()->ralenti && !est_demo()) J.ralenti = 0;
-        if (c == CINE_PALET || c == CINE_CASQUETTE || c == CINE_DOUBLE ||
+        if (c == CINE_CASQUETTE) {                  /* tir raté : pas de joie, pas de ralenti */
+            ihm_bandeau(PAL_ROUGE, "CASQUETTE !");
+            son_jouer(SND_DECEPTION);
+            J.reac = POSE_DECEPTION;
+        } else if (c == CINE_PALET || c == CINE_DOUBLE ||
             c == CINE_BUT_NOYE || c == CINE_SAUTEE) {
             static const char *const NOMS_TIR[] = {
-                "PALET !", "CASQUETTE !", "DOUBLE !", "BUT NOYE !", "SAUTEE !"
+                "PALET !", "", "DOUBLE !", "BUT NOYE !", "SAUTEE !"
             };
             ihm_bandeau(PAL_JAUNE, NOMS_TIR[c - CINE_PALET]);
             son_jouer(SND_APPLAUDISSEMENTS);
             J.reac = POSE_JOIE;
-            if ((c == CINE_DOUBLE || c == CINE_CASQUETTE || c == CINE_SAUTEE) &&
+            if ((c == CINE_DOUBLE || c == CINE_SAUTEE) &&
                 (prefs_get()->ralenti || est_demo()))
                 J.ralenti = 1;
         } else if (bp != CINE_AUCUNE) {
@@ -2258,7 +2271,7 @@ static void pause_reprendre(void)
         if (MODE_EPREUVE) ihm_ligne(7, PAL_BLANC, MODE_QUIZ ? "D : CIBLE SUIVANTE" : "D : VISER LA CIBLE");
         if (J.etat == E_JAUGE) {
             ihm_jauge(J.jauge);
-            ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER");
+            ihm_texte(1, 26, PAL_BLEU, "A:LANCER  B:ANNULER   ");
         } else {
             afficher_hud_visee();
         }

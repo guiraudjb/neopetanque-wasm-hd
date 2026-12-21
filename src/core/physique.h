@@ -17,6 +17,7 @@
 #define MASSE_BUT      18
 #define RESTITUTION    FX(0.85)     /* choc acier/acier */
 #define RESTIT_BUT     FX(0.70)     /* choc boule/bois */
+#define NZ_DESSUS      FX(0.70)     /* choc par le dessus : contact à 45° au moins au-dessus de l'horizontale */
 #define K_RETRO        FX(0.40)     /* rétro : part de vitesse horizontale gardée en plus au 1er impact */
 #define E_RETRO        FX(0.50)     /* rétro : rebond amorti en plus */
 
@@ -66,6 +67,7 @@ typedef struct {
     uint8_t rebonds;
     uint8_t lancer;     /* TypeLancer */
     uint8_t touche;     /* a heurté un autre objet pendant ce lancer */
+    uint8_t dessus;     /* premier choc entre deux boules pris par le dessus (casquette possible) */
     uint8_t retro;      /* lancé avec rétro (effet arrière) : la boule mord au 1er impact */
 } Objet;
 
