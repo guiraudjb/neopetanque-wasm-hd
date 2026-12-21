@@ -2029,6 +2029,8 @@ static void dessiner(void)
     for (i = 0; i < m->n; i++) {
         const Objet *o = &m->obj[i];
         if (!objet_en_jeu(o)) continue;
+        /* élan : la boule est dans la main du joueur (dessinée avec sa pose), elle n'apparaît seule qu'au lâcher */
+        if (J.etat == E_VOL && i == J.obj && J.minuteur < DUREE_ELAN) continue;
         if (!(d = camera_projeter(&J.cam, o->x, o->y, o->z, &sx, &sy))) continue;
         if (o->type == OBJ_BUT) {
             u8 ang = (u8)((J.rot_mode[i] << 6) | (((J.rot_phase[i] >> 4) & 15) << 2));

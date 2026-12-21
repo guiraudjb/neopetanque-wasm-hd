@@ -4,18 +4,18 @@
  */
 'use strict';
 
-const SHELL_CACHE  = 'neopetanque-shell-v52';
+const SHELL_CACHE  = 'neopetanque-shell-v53';
 const ASSETS_CACHE = 'neopetanque-assets-v50';
 
 const SHELL_FILES = [
   './',
   './index.html',
-  './style.css?v=52',
-  './app.js?v=52',
-  './online.js?v=52',
-  './pwa.js?v=52',
-  './manifest.json?v=52',
-  './core/neopetanque.js?v=52',
+  './style.css?v=53',
+  './app.js?v=53',
+  './online.js?v=53',
+  './pwa.js?v=53',
+  './manifest.json?v=53',
+  './core/neopetanque.js?v=53',
   './core/neopetanque.wasm',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -86,15 +86,23 @@ self.addEventListener('fetch', (event) => {
   if (isHeavyAsset(url.pathname)) {
     event.respondWith(
       caches.open(ASSETS_CACHE).then(async (cache) => {
-        const hit = await cache.match(req, { ignoreSearch: false }) || await cache.match(req, { ignoreSearch: true });
+        const hit = await cache.match(req, { ignoreSearch: false });
         if (hit) return hit;
+        // Planches de gestes et atlas remplacés au fil de l'eau : une autre version en cache ne sert que hors ligne
+        const evolutif = url.pathname.includes('/assets/wt/persos/') || url.pathname.includes('/assets/wt/fanny/gestes/') ||
+          url.pathname.includes('/atlas_');
+        const ancien = await cache.match(req, { ignoreSearch: true });
+        if (ancien && !evolutif) return ancien;
         try {
           const resp = await fetch(req);
+          if (!resp.ok && ancien) return ancien;
           if (resp && resp.ok && resp.status === 200) {
+            if (ancien) await cache.delete(req, { ignoreSearch: true });
             cache.put(req, resp.clone()).catch(() => {});
           }
           return resp;
         } catch (err) {
+          if (ancien) return ancien;
           throw err;
         }
       })

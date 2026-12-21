@@ -102,6 +102,8 @@
   const WT_INTRO_BASES = [229, 259, 266, 273, 377, 384];
   const WT_SHEET_W = 1960;
   const WT_SHEET_H = 1176;
+  // Planches de gestes : la version (gf, gm, gt) est tenue par pays dans assets/wt/manifest.json (tools/integrer_gestes.py).
+  const gesteVer = (n) => (n ? `${MUSIC_VER}g${n}` : MUSIC_VER);
 
   const KEY_P1 = {
     ArrowUp: CNT.UP, KeyW: CNT.UP,
@@ -582,7 +584,17 @@
   const fannyImg = {
     quiz: { pays: -1, img: null, ready: false, tex: -1, req: 0 },
     tenue: { pays: -1, img: null, ready: false, tex: -1, req: 0 },
+    gestes: { pays: -1, img: null, ready: false, tex: -1, req: 0 },
   };
+  // Fanny en jeu (attente, pointer, tirer) dans la tenue portée : planche 1960x456, mêmes cases que les
+  // lignes 720 et 948 des planches World Tour. null : sprite d'origine (réactions, ou planche absente).
+  function fannyGesteCell(def, angle) {
+    if (!fannyImg.gestes.ready || angle >= 128) return null;
+    const off = def - WT_PERSO_BASES[0];
+    if (off < 0 || off >= 21 || off === 1 || off === 2) return null;
+    const c = wtSheetCell(def, angle);
+    return [c[0], c[1] - 720, c[2], c[3]];
+  }
   // Buste pour l'écran VS : 64 % de la largeur de l'image, hauteur au format du sprite.
   function fannyBusteVs(dw, dh) {
     const cw = 0.64, ch = Math.min(0.6, cw * (512 / 704) * (dh / Math.max(1, dw)));
@@ -604,7 +616,14 @@
       if (useWebGL) glUpdateDynamicTex(st.tex, img);
       st.ready = true;
     };
-    img.src = `assets/wt/fanny/${String(pays + 1).padStart(3, '0')}.webp?v=${MUSIC_VER}`;
+    const num = String(pays + 1).padStart(3, '0');
+    if (slot === 'gestes') {
+      const c = wtManifest && wtManifest.countries && wtManifest.countries[pays];
+      if (!c || !c.gt) { st.pays = -1; return; }          // tenue sans planche de gestes, ou manifeste pas encore lu
+      img.src = `assets/wt/fanny/gestes/${num}.webp?v=${gesteVer(c.gt)}`;
+      return;
+    }
+    img.src = `assets/wt/fanny/${num}.webp?v=${MUSIC_VER}`;
   }
   // Mode triche, seulement en local (localhost, 127.0.0.1, *.localhost) : un bouton « Gagner »
   // termine la partie, l'épreuve ou la question du quiz en cours sur une victoire du joueur.
@@ -629,7 +648,12 @@
   }
 
   window.__neoFannyQuiz = (pays) => fannyCharger('quiz', pays);
-  window.__neoFannyTenue = (pays) => fannyCharger('tenue', pays);
+  let fannyTenuePays = -1;
+  window.__neoFannyTenue = (pays) => {
+    fannyTenuePays = pays;
+    fannyCharger('tenue', pays);
+    fannyCharger('gestes', pays);
+  };
 
   // Voix du quiz : clés séparées par des virgules, lues l'une après l'autre ; '' coupe.
   let quizVoixReq = 0;
@@ -960,7 +984,7 @@
     const male = (id - 1) & 1;
     const c = wtManifest.countries[pays];
     if (!c || !((c.ps || 0) & (male ? 2 : 1))) return '';
-    return `assets/wt/persos/${String(pays + 1).padStart(3, '0')}_${c.s}_${male ? 'm' : 'f'}.webp?v=${MUSIC_VER}`;
+    return `assets/wt/persos/${String(pays + 1).padStart(3, '0')}_${c.s}_${male ? 'm' : 'f'}.webp?v=${gesteVer(male ? c.gm : c.gf)}`;
   }
 
   function compoLoadSlots() {
@@ -1086,13 +1110,13 @@
     const psMask = wtState.decorOnly ? 0 : (c.ps || 0);
     if ((psMask & 1) && !wtState.sheetFReady) {
       const sfKey = `pf_${num}_${c.s}`;
-      const sfUrl = `assets/wt/persos/${num}_${c.s}_f.webp?v=${MUSIC_VER}`;
+      const sfUrl = `assets/wt/persos/${num}_${c.s}_f.webp?v=${gesteVer(c.gf)}`;
       if (wtImgCache.has(sfKey)) applySheetF(wtImgCache.get(sfKey));
       else loadImage(sfUrl, 0).then((img) => { wtCachePut(sfKey, img); applySheetF(img); }).catch(() => {});
     }
     if ((psMask & 2) && !wtState.sheetMReady && advMode >= 1) {
       const smKey = `pm_${num}_${c.s}`;
-      const smUrl = `assets/wt/persos/${num}_${c.s}_m.webp?v=${MUSIC_VER}`;
+      const smUrl = `assets/wt/persos/${num}_${c.s}_m.webp?v=${gesteVer(c.gm)}`;
       if (wtImgCache.has(smKey)) applySheetM(wtImgCache.get(smKey));
       else loadImage(smUrl, 0).then((img) => { wtCachePut(smKey, img); applySheetM(img); }).catch(() => {});
     }
@@ -1795,6 +1819,14 @@
           }
         }
 
+        const cg = fannyGesteCell(def, angle);
+        if (cg) {
+          let u0 = cg[0] / 1960, u1 = (cg[0] + cg[2]) / 1960;
+          if (miroir) { const tmp = u0; u0 = u1; u1 = tmp; }
+          glPushQuad(fannyImg.gestes.tex, dx, dy, dx + dw, dy + dh, u0, cg[1] / 456, u1, (cg[1] + cg[3]) / 456);
+          continue;
+        }
+
         const rotInfo = hdRot[def];
         if (rotInfo) {
           const ti = rotInfo[0];
@@ -2007,6 +2039,18 @@
                           (FANNY_BUSTE[3] - FANNY_BUSTE[1]) * ih, dx, dy, dw, dh);
             continue;
           }
+        }
+
+        const cg = fannyGesteCell(def, angle);
+        if (cg) {
+          if (miroir) {
+            ctx.setTransform(-1, 0, 0, 1, dx + dw, dy);
+            ctx.drawImage(fannyImg.gestes.img, cg[0], cg[1], cg[2], cg[3], 0, 0, dw, dh);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+          } else {
+            ctx.drawImage(fannyImg.gestes.img, cg[0], cg[1], cg[2], cg[3], dx, dy, dw, dh);
+          }
+          continue;
         }
 
         const rotInfo = hdRot[def];
@@ -2574,6 +2618,7 @@
       const manifest = await manifestRes.json();
       if (musRes.ok) musiquesData = await musRes.json();
       if (wtRes && wtRes.ok) wtManifest = await wtRes.json();
+      if (fannyTenuePays >= 0) fannyCharger('gestes', fannyTenuePays);   // tenue annoncée avant le manifeste
       if (spRes && spRes.ok) {
         try { speciaux = await spRes.json(); } catch { speciaux = null; }
       }
@@ -2647,7 +2692,7 @@
         ambState.tex = glTextures.length;
         glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
         if (ambState.ready && ambState.img) glUpdateDynamicTex(ambState.tex, ambState.img);
-        for (const st of [fannyImg.quiz, fannyImg.tenue]) {
+        for (const st of [fannyImg.quiz, fannyImg.tenue, fannyImg.gestes]) {
           st.tex = glTextures.length;
           glTextures.push(glCreateDynamicTex()); glTexW.push(1); glTexH.push(1);
           if (st.ready && st.img) glUpdateDynamicTex(st.tex, st.img);

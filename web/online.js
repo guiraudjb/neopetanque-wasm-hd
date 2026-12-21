@@ -522,7 +522,7 @@
           // vignette : planche commune (tools/gen_vignettes_wt.py) ; portrait HD : planche d'animation
           photoUrl: hasSheet ? VIGNETTES_URL : CANON_PLAYERS[arch % 6].photoUrl,
           vigIdx: hasSheet ? wtId - 1 : -1,
-          sheetUrl: hasSheet ? `assets/wt/persos/${num}_${c.s}_${it.sexTag}.webp` : '',
+          sheetUrl: hasSheet ? `assets/wt/persos/${num}_${c.s}_${it.sexTag}.webp${c['g' + it.sexTag] ? `?v=g${c['g' + it.sexTag]}` : ''}` : '',
           isSheet: false,
           fallbackCanon: baseCanon,
         });
