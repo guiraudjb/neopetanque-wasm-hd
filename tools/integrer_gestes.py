@@ -50,9 +50,16 @@ def lire_geste(dossier):
 def nettoyer(c):
     """Efface les restes violets du fond détachés du corps (main floue en plein balancier)."""
     a = np.asarray(c).copy()
+    p = a.astype(int)
+    voile = (np.minimum(p[..., 0], p[..., 2]) - p[..., 1] > 30) & (p[..., 3] > 0)
+    e, n = ndimage.label(voile)          # traînée violette translucide, même collée au corps
+    for i in range(1, n + 1):
+        z = e == i
+        if z.sum() > 80 and a[z][:, 3].mean() < 140:
+            a[ndimage.binary_dilation(z, iterations=2) & (a[..., 3] < 140)] = 0
     e, n = ndimage.label(a[..., 3] > 24)
     if n < 2:
-        return c
+        return Image.fromarray(a, "RGBA")
     t = ndimage.sum(np.ones_like(e), e, range(1, n + 1))
     p = a.astype(int)
     violet = np.minimum(p[..., 0], p[..., 2]) - p[..., 1] > 45
