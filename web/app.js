@@ -499,6 +499,7 @@
   let hdSprites = [];
   let hdRot = [];
   let hdAnim = [];
+  let hdReac = {};
   let wideSet = new Set();
   let tileWideSet = new Set();
   let portraitSet = new Set();
@@ -739,6 +740,62 @@
       }
     }
     return null;
+  }
+
+  // Les 4 joueurs du World Tour qui sont des personnages principaux : planche -> rang dans WT_PERSO_BASES.
+  function canonDe(pays, male) {
+    if (pays === 12) return male ? 1 : 0;       // France : Marius, Fanny
+    if (pays === 59 && !male) return 4;         // Sénégal : Amina
+    if (pays === 86 && !male) return 5;         // Thaïlande : Mei
+    return -1;
+  }
+
+  // Bustes joie / déception des personnages principaux : cases d'atlas plus larges que le sprite (bras levés).
+  // Rend [case, demi-largeur de la pose finale] ou null (autre sprite, ou planche d'un joueur du World Tour).
+  function reacCase(def, angle) {
+    let rang = -1, off = 0;
+    for (let i = 0; i < WT_PERSO_BASES.length; i++) {
+      off = def - WT_PERSO_BASES[i];
+      if (off === 1 || off === 2) { rang = i; break; }
+    }
+    if (rang < 0) return null;
+    if (angle >= 128) {
+      const sl = (angle - 128) >> 4;
+      if (compoState.active) {
+        const id = compoState.ids[sl];
+        const c = id && id < WT_ID_SPECIAL ? canonDe((id - 1) >> 1, (id - 1) & 1) : -1;
+        if (c >= 0) rang = c;
+        else if (compoState.ready[sl]) return null;
+      } else if (wtState.pays >= 0 && !wtState.decorOnly) {
+        const male = angle >= 144;
+        const c = canonDe(wtState.pays, male);
+        if (c >= 0) rang = c;
+        else if (male ? wtState.sheetMReady : wtState.sheetFReady) return null;
+      }
+    }
+    const d = WT_PERSO_BASES[rang] + off;
+    const demi = hdReac[d];
+    return demi && hdAnim[d] ? [hdAnim[d][(angle & 15) % 6], demi] : null;
+  }
+
+  // Place du buste : même hauteur et même centre que le sprite ; seul, il est décalé pour garder les poings à l'écran.
+  function reacDest(rc, dx, dw, dh, seul) {
+    const w = (dh * rc[0][3] / rc[0][4]) | 0;
+    let cx = dx + dw / 2;
+    if (seul) cx = Math.max(cx, rc[1] * dh);
+    return [(cx - w / 2) | 0, w];
+  }
+
+  // Un seul gros plan de réaction dans la liste d'affichage ?
+  function reacSeule(n, defDe) {
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      const d = defDe(i);
+      for (let j = 0; j < WT_PERSO_BASES.length; j++) {
+        if (d === WT_PERSO_BASES[j] + 1 || d === WT_PERSO_BASES[j] + 2) k++;
+      }
+    }
+    return k < 2;
   }
 
   function glCreateDynamicTex() {
@@ -1725,6 +1782,17 @@
           continue;
         }
 
+        const rc = reacCase(def, angle);
+        if (rc) {
+          const rr = rc[0], aw = glTexW[rr[0]], ah = glTexH[rr[0]];
+          if (!aw) continue;
+          const p = reacDest(rc, dx, dw, dh, reacSeule(sprCount, (k) => u16[(sprBase + k * SPR_CMD_BYTES) >>> 1]));
+          let u0 = rr[1] / aw, u1 = (rr[1] + rr[3]) / aw;
+          if (miroir) { const tmp = u0; u0 = u1; u1 = tmp; }
+          glPushQuad(rr[0], p[0], dy, p[0] + p[1], dy + dh, u0, rr[2] / ah, u1, (rr[2] + rr[4]) / ah);
+          continue;
+        }
+
         if (glHudFrameIdx >= 0 && angle >= 1 && angle <= 4 && portraitSet.has(def)) {
           const slot = angle - 1;
           const padF = Math.max(2, (dw * 0.06) | 0);
@@ -1942,6 +2010,17 @@
               ctx.drawImage(ambState.img, cell[0], cell[1], cell[2], cell[3], r[0], r[1], r[2], r[3]);
             }
           }
+          continue;
+        }
+
+        const rc = reacCase(def, angle);
+        if (rc) {
+          const rr = rc[0], ra = hdAtlases[rr[0]];
+          if (!ra) continue;
+          const p = reacDest(rc, dx, dw, dh, reacSeule(sprCount, (k) => u16[(sprBase + k * SPR_CMD_BYTES) >>> 1]));
+          ctx.setTransform(miroir ? -1 : 1, 0, 0, 1, miroir ? p[0] + p[1] : p[0], dy);
+          ctx.drawImage(ra, rr[1], rr[2], rr[3], rr[4], 0, 0, p[1], dh);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
           continue;
         }
 
@@ -2640,6 +2719,7 @@
         for (const [k, v] of Object.entries(manifest.rot)) hdRot[Number(k)] = v;
       }
       hdAnim = [];
+      hdReac = manifest.reac || {};
       if (manifest.anim) {
         for (const [k, v] of Object.entries(manifest.anim)) hdAnim[Number(k)] = v;
       }

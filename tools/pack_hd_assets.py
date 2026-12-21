@@ -1081,7 +1081,7 @@ def render_proc_hd(nom, taille):
 
 # ---------------------------------------------------------------- empaquetage en atlas WebP
 
-def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_frames=None, portrait_ids=None):
+def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_frames=None, portrait_ids=None, reac=None):
     """Empaquette les images RGBA dans des atlas WebP <= 2048x2048 (shelf packing trié par hauteur)."""
     os.makedirs(out_dir, exist_ok=True)
     # Nettoyer les anciens atlas
@@ -1260,6 +1260,7 @@ def pack_atlases(images_by_idx, aliases, wide_ids, tile_wide_ids, out_dir, anim_
         "portraits": sorted(portrait_ids or []),
         "rot": rot_manifest,
         "anim": anim_manifest,
+        "reac": reac or {},
     }
     m_path = os.path.join(out_dir, "manifest.json")
     with open(m_path, "w", encoding="utf-8") as f:
@@ -1367,6 +1368,7 @@ def main():
 
     # 1c) Pré-traitement groupé des réactions animées Wan 2.2 (joie & déception, 6 frames -> boîte unifiée)
     anim_frames = {}
+    reac = {}           # demi-largeur de la pose finale / hauteur de case (bustes larges, voir integrer_bustes.py)
     for perso in ("fanny", "marius", "kader", "lucien", "amina", "mei"):
         for emo in ("joie", "deception"):
             sid = f"{perso}_{emo}"
@@ -1374,6 +1376,16 @@ def main():
                 continue
             fpaths = [os.path.join(HD_BRUT, f"{sid}_{k}.png") for k in range(1, 7)]
             if not all(os.path.exists(fp) for fp in fpaths):
+                continue
+            larges = [Image.open(fp) for fp in fpaths]
+            if all(im.mode == "RGBA" for im in larges):      # calques larges déjà cadrés : la hauteur fait l'échelle
+                idx, sp = by_id[sid]
+                th_px = round(sp["taille"][1] * INTRO_SCALE)
+                hd_hits += 6
+                anim_frames[idx] = [resize_premult(im, round(im.width * th_px / im.height), th_px, sharpen=True) for im in larges]
+                images[idx] = anim_frames[idx][-1]
+                bb = images[idx].getchannel("A").point(lambda v: 255 * (v > 60)).getbbox()
+                reac[str(idx)] = round(max(images[idx].width / 2 - bb[0], bb[2] - images[idx].width / 2) / th_px, 3)
                 continue
             raw_list = []
             boxes = []
@@ -1547,7 +1559,7 @@ def main():
                 tile_wide_ids.add(idx)
 
     print(f"Sprites HD Krea2/Canon utilisés : {hd_hits}, fallbacks : {hd_fallbacks}, anims réactions : {len(anim_frames)}")
-    pack_atlases(images, aliases, wide_ids, tile_wide_ids, OUT_DIR, anim_frames=anim_frames, portrait_ids=portrait_ids)
+    pack_atlases(images, aliases, wide_ids, tile_wide_ids, OUT_DIR, anim_frames=anim_frames, portrait_ids=portrait_ids, reac=reac)
 
 
 if __name__ == "__main__":

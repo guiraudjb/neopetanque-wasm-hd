@@ -313,6 +313,7 @@ def main():
         "portraits": manifest_hd.get("portraits", []),
         "rot": rot_manifest,
         "anim": anim_tv,
+        "reac": manifest_hd.get("reac", {}),
     }
     with open(os.path.join(OUT_TV, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest_tv, f, separators=(",", ":"))
