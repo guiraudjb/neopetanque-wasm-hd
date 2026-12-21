@@ -55,7 +55,9 @@ def nettoyer(c):
     e, n = ndimage.label(voile)          # traînée violette translucide, même collée au corps
     for i in range(1, n + 1):
         z = e == i
-        if z.sum() > 80 and a[z][:, 3].mean() < 140:
+        al, vif = a[z][:, 3].mean(), (np.minimum(p[z][:, 0], p[z][:, 2]) - p[z][:, 1]).mean() > 100
+        if z.sum() > 80 and al < 140 or z.sum() > 40 and vif and al < 200:
+            a[z] = 0
             a[ndimage.binary_dilation(z, iterations=2) & (a[..., 3] < 140)] = 0
     e, n = ndimage.label(a[..., 3] > 24)
     if n < 2:
