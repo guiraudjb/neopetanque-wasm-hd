@@ -145,7 +145,9 @@ def main():
     fait = json.load(open(f_etat)) if os.path.exists(f_etat) else {}
     tmp = os.path.join(a.source, "integration_tmp")
     os.makedirs(tmp, exist_ok=True)
-    taches, bilan = [], {}
+    f_vus = os.path.join(tmp, "vus.json")       # ce que montrent les planches du dernier contrôle
+    vus = json.load(open(f_vus)) if a.appliquer and os.path.exists(f_vus) else {}
+    taches, bilan, ids = [], {}, {}
     for genre, d in LOTS:
         lot = json.load(open(os.path.join(a.source, d, "lot.json")))
 
@@ -156,6 +158,9 @@ def main():
         noms = sorted({k.split(":")[0] for k in lot})
         prets = [n for n in noms if et[f"{n}:pointe"] == et[f"{n}:tir"] == "termine"]
         neufs = [n for n in prets if fait.get(f"{genre}:{n}") != [lot[f"{n}:pointe"], lot[f"{n}:tir"]]]
+        if a.appliquer:                         # rien de ce qui s'est terminé depuis, donc jamais regardé
+            neufs = [n for n in neufs if vus.get(f"{genre}:{n}") == [lot[f"{n}:pointe"], lot[f"{n}:tir"]]]
+        ids.update({f"{genre}:{n}": [lot[f"{n}:pointe"], lot[f"{n}:tir"]] for n in neufs})
         bilan[genre] = (len(noms), len(prets), len(neufs), [k for k, v in et.items() if v in ("echec", "annule")])
         taches += [(genre, n, *(os.path.join(a.source, "travaux", lot[f"{n}:{g}"]) for g in ("pointe", "tir")), tmp) for n in neufs]
     for genre, (n, p, f, ko) in bilan.items():
@@ -168,6 +173,7 @@ def main():
             print(f"  ! {g}:{n} : {err or ' ; '.join(pb)}")
     res = [r for r in res if not r[3]]
     if not a.appliquer:
+        json.dump({f"{g}:{n}": ids[f"{g}:{n}"] for g, n, _, _ in res}, open(f_vus, "w"), indent=0)
         for old in glob.glob(os.path.join(tmp, "planche_*.png")):
             os.remove(old)
         for p in range(0, len(res), 8):
@@ -199,8 +205,7 @@ def main():
         im.save(f + ".tmp", "WEBP", quality=82, method=5)
         os.replace(f + ".tmp", f)
         c[cle] = int(c.get(cle, 0)) + 1
-        lot = json.load(open(os.path.join(a.source, dict(LOTS)[g], "lot.json")))
-        fait[f"{g}:{n}"] = [lot[f"{n}:pointe"], lot[f"{n}:tir"]]
+        fait[f"{g}:{n}"] = ids[f"{g}:{n}"]
     with open(f_man + ".tmp", "w", encoding="utf-8") as f:
         json.dump(man, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(f_man + ".tmp", f_man)
